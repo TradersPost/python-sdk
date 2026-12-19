@@ -6,7 +6,7 @@ read and change your account, strategies, subscriptions, orders and positions fr
 | | |
 |---|---|
 | Package | `traderspost` (PyPI) |
-| Requires | Python 3.9 or newer |
+| Requires | Python 3.10 or newer |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
 | Status | **Preview.** Not published to PyPI yet. |
 
