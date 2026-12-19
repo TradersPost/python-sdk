@@ -45,7 +45,7 @@ class TickersApi:
 
 
     @validate_call
-    def tickers_get(
+    def get_ticker(
         self,
         id: Annotated[UUID, Field(description="The id of the ticker.")],
         _request_timeout: Union[
@@ -89,7 +89,7 @@ class TickersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._tickers_get_serialize(
+        _param = self._get_ticker_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -119,7 +119,7 @@ class TickersApi:
 
 
     @validate_call
-    def tickers_get_with_http_info(
+    def get_ticker_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the ticker.")],
         _request_timeout: Union[
@@ -163,7 +163,7 @@ class TickersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._tickers_get_serialize(
+        _param = self._get_ticker_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -193,7 +193,7 @@ class TickersApi:
 
 
     @validate_call
-    def tickers_get_without_preload_content(
+    def get_ticker_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the ticker.")],
         _request_timeout: Union[
@@ -237,7 +237,7 @@ class TickersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._tickers_get_serialize(
+        _param = self._get_ticker_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -262,7 +262,7 @@ class TickersApi:
         return response_data.response
 
 
-    def _tickers_get_serialize(
+    def _get_ticker_serialize(
         self,
         id,
         _request_auth,
@@ -329,7 +329,7 @@ class TickersApi:
 
 
     @validate_call
-    def tickers_list(
+    def list_tickers(
         self,
         query: Annotated[Optional[Annotated[str, Field(strict=True, max_length=40)]], Field(description="Only tickers whose name starts with this, whatever the case: `SP` finds SPY and SPX.")] = None,
         exchange: Annotated[Optional[Exchange], Field(description="Only tickers of this exchange: AMEX, ARCA, BATS, BELFOX, CBOE, CBOED, CBOEF, CBOT, CDE, CFE, CME, COMEX, COINBASED, CRYPTO, ENDEX, EUREX, FOREX, FTA, FTXU, HKFE, ICE, ICECRYPTO, ICEUS, ICEEU, ICEEUSOFT, IDEM, IPE, KSE, LIFEU, LMEOTC, MATIF, MEFFRV, MGE, MONEP, NASDAQ, NSE, NYBOT, NYMEX, NYSE, NYSELIFFE, OMS, OSE.JPN, OTC, PHLX, SGX, SMALL, SMFE, SNFE.")] = None,
@@ -394,7 +394,7 @@ class TickersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._tickers_list_serialize(
+        _param = self._list_tickers_serialize(
             query=query,
             exchange=exchange,
             asset_class=asset_class,
@@ -433,7 +433,7 @@ class TickersApi:
 
 
     @validate_call
-    def tickers_list_with_http_info(
+    def list_tickers_with_http_info(
         self,
         query: Annotated[Optional[Annotated[str, Field(strict=True, max_length=40)]], Field(description="Only tickers whose name starts with this, whatever the case: `SP` finds SPY and SPX.")] = None,
         exchange: Annotated[Optional[Exchange], Field(description="Only tickers of this exchange: AMEX, ARCA, BATS, BELFOX, CBOE, CBOED, CBOEF, CBOT, CDE, CFE, CME, COMEX, COINBASED, CRYPTO, ENDEX, EUREX, FOREX, FTA, FTXU, HKFE, ICE, ICECRYPTO, ICEUS, ICEEU, ICEEUSOFT, IDEM, IPE, KSE, LIFEU, LMEOTC, MATIF, MEFFRV, MGE, MONEP, NASDAQ, NSE, NYBOT, NYMEX, NYSE, NYSELIFFE, OMS, OSE.JPN, OTC, PHLX, SGX, SMALL, SMFE, SNFE.")] = None,
@@ -498,7 +498,7 @@ class TickersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._tickers_list_serialize(
+        _param = self._list_tickers_serialize(
             query=query,
             exchange=exchange,
             asset_class=asset_class,
@@ -537,7 +537,7 @@ class TickersApi:
 
 
     @validate_call
-    def tickers_list_without_preload_content(
+    def list_tickers_without_preload_content(
         self,
         query: Annotated[Optional[Annotated[str, Field(strict=True, max_length=40)]], Field(description="Only tickers whose name starts with this, whatever the case: `SP` finds SPY and SPX.")] = None,
         exchange: Annotated[Optional[Exchange], Field(description="Only tickers of this exchange: AMEX, ARCA, BATS, BELFOX, CBOE, CBOED, CBOEF, CBOT, CDE, CFE, CME, COMEX, COINBASED, CRYPTO, ENDEX, EUREX, FOREX, FTA, FTXU, HKFE, ICE, ICECRYPTO, ICEUS, ICEEU, ICEEUSOFT, IDEM, IPE, KSE, LIFEU, LMEOTC, MATIF, MEFFRV, MGE, MONEP, NASDAQ, NSE, NYBOT, NYMEX, NYSE, NYSELIFFE, OMS, OSE.JPN, OTC, PHLX, SGX, SMALL, SMFE, SNFE.")] = None,
@@ -602,7 +602,7 @@ class TickersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._tickers_list_serialize(
+        _param = self._list_tickers_serialize(
             query=query,
             exchange=exchange,
             asset_class=asset_class,
@@ -636,7 +636,7 @@ class TickersApi:
         return response_data.response
 
 
-    def _tickers_list_serialize(
+    def _list_tickers_serialize(
         self,
         query,
         exchange,

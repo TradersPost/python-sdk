@@ -35,7 +35,7 @@ class ContractTest(unittest.TestCase):
         return ApiClient(Configuration(host=BASE_URL, access_token=token))
 
     def test_generated_account_get_sends_the_bearer_token_and_parses_the_account(self):
-        account = AccountApi(self.generated(TOKEN)).account_get()
+        account = AccountApi(self.generated(TOKEN)).get_account()
 
         self.assertEqual("9a4c2e17-3d58-4b60-a1f9-7c0e5d8b3a26", account.id)
         self.assertEqual("Wage Capital", account.name)
@@ -48,13 +48,13 @@ class ContractTest(unittest.TestCase):
 
     def test_generated_account_get_with_a_wrong_token_raises_unauthorized(self):
         with self.assertRaises(UnauthorizedException) as raised:
-            AccountApi(self.generated("wrong-token")).account_get()
+            AccountApi(self.generated("wrong-token")).get_account()
 
         self.assertEqual(401, raised.exception.status)
         self.assertEqual("invalid_token", json.loads(raised.exception.body)["code"])
 
     def test_generated_strategies_enable_passes_the_idempotency_key(self):
-        outcome = StrategiesApi(self.generated(TOKEN)).strategies_enable(STRATEGY_ID, idempotency_key=KEY)
+        outcome = StrategiesApi(self.generated(TOKEN)).enable_strategy(STRATEGY_ID, idempotency_key=KEY)
 
         self.assertTrue(outcome.actual_instance.result.enabled)
         self.assertTrue(outcome.actual_instance.result.changed)
@@ -66,7 +66,7 @@ class ContractTest(unittest.TestCase):
         self.assertEqual("Bearer " + TOKEN, seen[0]["headers"]["authorization"])
 
     def test_generated_strategies_enable_dry_run_answers_the_previewed_branch(self):
-        outcome = StrategiesApi(self.generated(TOKEN)).strategies_enable(STRATEGY_ID, dry_run=True)
+        outcome = StrategiesApi(self.generated(TOKEN)).enable_strategy(STRATEGY_ID, dry_run=True)
 
         previewed = outcome.actual_instance
         self.assertIsInstance(previewed, StrategiesEnablePreviewed)

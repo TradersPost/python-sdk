@@ -53,7 +53,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_approve(
+    def approve_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -103,7 +103,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_approve_serialize(
+        _param = self._approve_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -138,7 +138,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_approve_with_http_info(
+    def approve_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -188,7 +188,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_approve_serialize(
+        _param = self._approve_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -223,7 +223,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_approve_without_preload_content(
+    def approve_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -273,7 +273,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_approve_serialize(
+        _param = self._approve_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -303,7 +303,7 @@ class TradesApi:
         return response_data.response
 
 
-    def _trades_approve_serialize(
+    def _approve_trade_serialize(
         self,
         id,
         idempotency_key,
@@ -378,7 +378,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_get(
+    def get_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         _request_timeout: Union[
@@ -422,7 +422,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_get_serialize(
+        _param = self._get_trade_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -452,7 +452,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_get_with_http_info(
+    def get_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         _request_timeout: Union[
@@ -496,7 +496,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_get_serialize(
+        _param = self._get_trade_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -526,7 +526,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_get_without_preload_content(
+    def get_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         _request_timeout: Union[
@@ -570,7 +570,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_get_serialize(
+        _param = self._get_trade_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -595,7 +595,7 @@ class TradesApi:
         return response_data.response
 
 
-    def _trades_get_serialize(
+    def _get_trade_serialize(
         self,
         id,
         _request_auth,
@@ -662,7 +662,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_list(
+    def list_trades(
         self,
         id: Annotated[Optional[UUID], Field(description="Only the trade with this id.")] = None,
         connection_account_id: Annotated[Optional[UUID], Field(description="Only the trades made on this connection account.")] = None,
@@ -748,7 +748,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_list_serialize(
+        _param = self._list_trades_serialize(
             id=id,
             connection_account_id=connection_account_id,
             mode=mode,
@@ -794,7 +794,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_list_with_http_info(
+    def list_trades_with_http_info(
         self,
         id: Annotated[Optional[UUID], Field(description="Only the trade with this id.")] = None,
         connection_account_id: Annotated[Optional[UUID], Field(description="Only the trades made on this connection account.")] = None,
@@ -880,7 +880,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_list_serialize(
+        _param = self._list_trades_serialize(
             id=id,
             connection_account_id=connection_account_id,
             mode=mode,
@@ -926,7 +926,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_list_without_preload_content(
+    def list_trades_without_preload_content(
         self,
         id: Annotated[Optional[UUID], Field(description="Only the trade with this id.")] = None,
         connection_account_id: Annotated[Optional[UUID], Field(description="Only the trades made on this connection account.")] = None,
@@ -1012,7 +1012,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_list_serialize(
+        _param = self._list_trades_serialize(
             id=id,
             connection_account_id=connection_account_id,
             mode=mode,
@@ -1053,7 +1053,7 @@ class TradesApi:
         return response_data.response
 
 
-    def _trades_list_serialize(
+    def _list_trades_serialize(
         self,
         id,
         connection_account_id,
@@ -1192,7 +1192,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_mark_read(
+    def mark_trade_read(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1242,7 +1242,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_mark_read_serialize(
+        _param = self._mark_trade_read_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1277,7 +1277,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_mark_read_with_http_info(
+    def mark_trade_read_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1327,7 +1327,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_mark_read_serialize(
+        _param = self._mark_trade_read_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1362,7 +1362,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_mark_read_without_preload_content(
+    def mark_trade_read_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1412,7 +1412,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_mark_read_serialize(
+        _param = self._mark_trade_read_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1442,7 +1442,7 @@ class TradesApi:
         return response_data.response
 
 
-    def _trades_mark_read_serialize(
+    def _mark_trade_read_serialize(
         self,
         id,
         idempotency_key,
@@ -1517,7 +1517,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_reject(
+    def reject_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1567,7 +1567,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_reject_serialize(
+        _param = self._reject_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1602,7 +1602,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_reject_with_http_info(
+    def reject_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1652,7 +1652,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_reject_serialize(
+        _param = self._reject_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1687,7 +1687,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_reject_without_preload_content(
+    def reject_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1737,7 +1737,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_reject_serialize(
+        _param = self._reject_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1767,7 +1767,7 @@ class TradesApi:
         return response_data.response
 
 
-    def _trades_reject_serialize(
+    def _reject_trade_serialize(
         self,
         id,
         idempotency_key,
@@ -1842,7 +1842,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_retry(
+    def retry_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -1892,7 +1892,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_retry_serialize(
+        _param = self._retry_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1927,7 +1927,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_retry_with_http_info(
+    def retry_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -1977,7 +1977,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_retry_serialize(
+        _param = self._retry_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2012,7 +2012,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_retry_without_preload_content(
+    def retry_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -2062,7 +2062,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_retry_serialize(
+        _param = self._retry_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2092,7 +2092,7 @@ class TradesApi:
         return response_data.response
 
 
-    def _trades_retry_serialize(
+    def _retry_trade_serialize(
         self,
         id,
         idempotency_key,
@@ -2167,7 +2167,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_unqueue(
+    def unqueue_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2217,7 +2217,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_unqueue_serialize(
+        _param = self._unqueue_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2252,7 +2252,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_unqueue_with_http_info(
+    def unqueue_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2302,7 +2302,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_unqueue_serialize(
+        _param = self._unqueue_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2337,7 +2337,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_unqueue_without_preload_content(
+    def unqueue_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2387,7 +2387,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_unqueue_serialize(
+        _param = self._unqueue_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2417,7 +2417,7 @@ class TradesApi:
         return response_data.response
 
 
-    def _trades_unqueue_serialize(
+    def _unqueue_trade_serialize(
         self,
         id,
         idempotency_key,
@@ -2492,7 +2492,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_update(
+    def update_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2545,7 +2545,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_update_serialize(
+        _param = self._update_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2583,7 +2583,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_update_with_http_info(
+    def update_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2636,7 +2636,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_update_serialize(
+        _param = self._update_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2674,7 +2674,7 @@ class TradesApi:
 
 
     @validate_call
-    def trades_update_without_preload_content(
+    def update_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2727,7 +2727,7 @@ class TradesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._trades_update_serialize(
+        _param = self._update_trade_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2760,7 +2760,7 @@ class TradesApi:
         return response_data.response
 
 
-    def _trades_update_serialize(
+    def _update_trade_serialize(
         self,
         id,
         idempotency_key,

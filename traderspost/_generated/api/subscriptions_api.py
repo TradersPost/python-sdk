@@ -59,7 +59,620 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_create(
+    def check_subscription_live_readiness(
+        self,
+        id: Annotated[UUID, Field(description="The id of the subscription.")],
+        check_live_readiness_input: Optional[CheckLiveReadinessInput] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> LiveReadiness:
+        """Check a subscription before it goes live
+
+        The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. `ready` is false when anything is in `blockers`, a disabled subscription included, and `next` lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (`live_account`); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. `connection_id` defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the `read:trading` scope.
+
+        :param id: The id of the subscription. (required)
+        :type id: UUID
+        :param check_live_readiness_input:
+        :type check_live_readiness_input: CheckLiveReadinessInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._check_subscription_live_readiness_serialize(
+            id=id,
+            check_live_readiness_input=check_live_readiness_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "LiveReadiness",
+            '400': "Problem",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '413': "Problem",
+            '415': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '503': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def check_subscription_live_readiness_with_http_info(
+        self,
+        id: Annotated[UUID, Field(description="The id of the subscription.")],
+        check_live_readiness_input: Optional[CheckLiveReadinessInput] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[LiveReadiness]:
+        """Check a subscription before it goes live
+
+        The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. `ready` is false when anything is in `blockers`, a disabled subscription included, and `next` lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (`live_account`); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. `connection_id` defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the `read:trading` scope.
+
+        :param id: The id of the subscription. (required)
+        :type id: UUID
+        :param check_live_readiness_input:
+        :type check_live_readiness_input: CheckLiveReadinessInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._check_subscription_live_readiness_serialize(
+            id=id,
+            check_live_readiness_input=check_live_readiness_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "LiveReadiness",
+            '400': "Problem",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '413': "Problem",
+            '415': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '503': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def check_subscription_live_readiness_without_preload_content(
+        self,
+        id: Annotated[UUID, Field(description="The id of the subscription.")],
+        check_live_readiness_input: Optional[CheckLiveReadinessInput] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Check a subscription before it goes live
+
+        The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. `ready` is false when anything is in `blockers`, a disabled subscription included, and `next` lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (`live_account`); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. `connection_id` defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the `read:trading` scope.
+
+        :param id: The id of the subscription. (required)
+        :type id: UUID
+        :param check_live_readiness_input:
+        :type check_live_readiness_input: CheckLiveReadinessInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._check_subscription_live_readiness_serialize(
+            id=id,
+            check_live_readiness_input=check_live_readiness_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "LiveReadiness",
+            '400': "Problem",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '413': "Problem",
+            '415': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '503': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _check_subscription_live_readiness_serialize(
+        self,
+        id,
+        check_live_readiness_input,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if check_live_readiness_input is not None:
+            _body_params = check_live_readiness_input
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            self.api_client._set_header(_header_params, 'Content-Type', _content_type)
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                self.api_client._set_header(_header_params, 'Content-Type', _default_content_type)
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'oauth2', 
+            'bearerAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/subscriptions/{id}/live-readiness',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def check_subscription_ticker_rollover(
+        self,
+        subscription_id: Annotated[Optional[UUID], Field(description="Only the tickers of this subscription. Left out, the tickers of every subscription of the account.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> TickerRolloverCheck:
+        """Check the futures contracts of the subscriptions
+
+        Compares the futures contracts the subscriptions trade to the platform's front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send `subscription_id` to check one subscription, left out it checks every subscription of the account.  Needs the `read:trading` scope.
+
+        :param subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
+        :type subscription_id: UUID
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._check_subscription_ticker_rollover_serialize(
+            subscription_id=subscription_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "TickerRolloverCheck",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '503': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def check_subscription_ticker_rollover_with_http_info(
+        self,
+        subscription_id: Annotated[Optional[UUID], Field(description="Only the tickers of this subscription. Left out, the tickers of every subscription of the account.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[TickerRolloverCheck]:
+        """Check the futures contracts of the subscriptions
+
+        Compares the futures contracts the subscriptions trade to the platform's front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send `subscription_id` to check one subscription, left out it checks every subscription of the account.  Needs the `read:trading` scope.
+
+        :param subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
+        :type subscription_id: UUID
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._check_subscription_ticker_rollover_serialize(
+            subscription_id=subscription_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "TickerRolloverCheck",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '503': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def check_subscription_ticker_rollover_without_preload_content(
+        self,
+        subscription_id: Annotated[Optional[UUID], Field(description="Only the tickers of this subscription. Left out, the tickers of every subscription of the account.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Check the futures contracts of the subscriptions
+
+        Compares the futures contracts the subscriptions trade to the platform's front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send `subscription_id` to check one subscription, left out it checks every subscription of the account.  Needs the `read:trading` scope.
+
+        :param subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
+        :type subscription_id: UUID
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._check_subscription_ticker_rollover_serialize(
+            subscription_id=subscription_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "TickerRolloverCheck",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '503': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _check_subscription_ticker_rollover_serialize(
+        self,
+        subscription_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if subscription_id is not None:
+            
+            _query_params.append(('subscription_id', subscription_id))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'oauth2', 
+            'bearerAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/subscriptions/ticker-rollover',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def create_subscription(
         self,
         create_subscription_input: CreateSubscriptionInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -109,7 +722,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_create_serialize(
+        _param = self._create_subscription_serialize(
             create_subscription_input=create_subscription_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -146,7 +759,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_create_with_http_info(
+    def create_subscription_with_http_info(
         self,
         create_subscription_input: CreateSubscriptionInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -196,7 +809,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_create_serialize(
+        _param = self._create_subscription_serialize(
             create_subscription_input=create_subscription_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -233,7 +846,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_create_without_preload_content(
+    def create_subscription_without_preload_content(
         self,
         create_subscription_input: CreateSubscriptionInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -283,7 +896,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_create_serialize(
+        _param = self._create_subscription_serialize(
             create_subscription_input=create_subscription_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -315,7 +928,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_create_serialize(
+    def _create_subscription_serialize(
         self,
         create_subscription_input,
         idempotency_key,
@@ -403,7 +1016,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_delete(
+    def delete_subscription(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -453,7 +1066,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_delete_serialize(
+        _param = self._delete_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -488,7 +1101,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_delete_with_http_info(
+    def delete_subscription_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -538,7 +1151,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_delete_serialize(
+        _param = self._delete_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -573,7 +1186,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_delete_without_preload_content(
+    def delete_subscription_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -623,7 +1236,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_delete_serialize(
+        _param = self._delete_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -653,7 +1266,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_delete_serialize(
+    def _delete_subscription_serialize(
         self,
         id,
         idempotency_key,
@@ -728,7 +1341,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_delete_many(
+    def delete_subscriptions(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -778,7 +1391,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_delete_many_serialize(
+        _param = self._delete_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -815,7 +1428,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_delete_many_with_http_info(
+    def delete_subscriptions_with_http_info(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -865,7 +1478,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_delete_many_serialize(
+        _param = self._delete_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -902,7 +1515,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_delete_many_without_preload_content(
+    def delete_subscriptions_without_preload_content(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -952,7 +1565,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_delete_many_serialize(
+        _param = self._delete_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -984,7 +1597,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_delete_many_serialize(
+    def _delete_subscriptions_serialize(
         self,
         ids_input,
         idempotency_key,
@@ -1072,7 +1685,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_disable(
+    def disable_subscription(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1122,7 +1735,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_disable_serialize(
+        _param = self._disable_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1157,7 +1770,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_disable_with_http_info(
+    def disable_subscription_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1207,7 +1820,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_disable_serialize(
+        _param = self._disable_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1242,7 +1855,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_disable_without_preload_content(
+    def disable_subscription_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1292,7 +1905,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_disable_serialize(
+        _param = self._disable_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1322,7 +1935,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_disable_serialize(
+    def _disable_subscription_serialize(
         self,
         id,
         idempotency_key,
@@ -1397,7 +2010,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_disable_many(
+    def disable_subscriptions(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1447,7 +2060,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_disable_many_serialize(
+        _param = self._disable_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1484,7 +2097,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_disable_many_with_http_info(
+    def disable_subscriptions_with_http_info(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1534,7 +2147,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_disable_many_serialize(
+        _param = self._disable_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1571,7 +2184,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_disable_many_without_preload_content(
+    def disable_subscriptions_without_preload_content(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1621,7 +2234,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_disable_many_serialize(
+        _param = self._disable_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1653,7 +2266,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_disable_many_serialize(
+    def _disable_subscriptions_serialize(
         self,
         ids_input,
         idempotency_key,
@@ -1741,7 +2354,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_enable(
+    def enable_subscription(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1791,7 +2404,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_enable_serialize(
+        _param = self._enable_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1826,7 +2439,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_enable_with_http_info(
+    def enable_subscription_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1876,7 +2489,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_enable_serialize(
+        _param = self._enable_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1911,7 +2524,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_enable_without_preload_content(
+    def enable_subscription_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1961,7 +2574,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_enable_serialize(
+        _param = self._enable_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1991,7 +2604,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_enable_serialize(
+    def _enable_subscription_serialize(
         self,
         id,
         idempotency_key,
@@ -2066,7 +2679,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_enable_many(
+    def enable_subscriptions(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2116,7 +2729,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_enable_many_serialize(
+        _param = self._enable_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2153,7 +2766,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_enable_many_with_http_info(
+    def enable_subscriptions_with_http_info(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2203,7 +2816,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_enable_many_serialize(
+        _param = self._enable_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2240,7 +2853,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_enable_many_without_preload_content(
+    def enable_subscriptions_without_preload_content(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2290,7 +2903,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_enable_many_serialize(
+        _param = self._enable_subscriptions_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2322,7 +2935,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_enable_many_serialize(
+    def _enable_subscriptions_serialize(
         self,
         ids_input,
         idempotency_key,
@@ -2410,7 +3023,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_get(
+    def get_subscription(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         _request_timeout: Union[
@@ -2454,7 +3067,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_get_serialize(
+        _param = self._get_subscription_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2484,7 +3097,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_get_with_http_info(
+    def get_subscription_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         _request_timeout: Union[
@@ -2528,7 +3141,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_get_serialize(
+        _param = self._get_subscription_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2558,7 +3171,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_get_without_preload_content(
+    def get_subscription_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         _request_timeout: Union[
@@ -2602,7 +3215,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_get_serialize(
+        _param = self._get_subscription_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2627,7 +3240,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_get_serialize(
+    def _get_subscription_serialize(
         self,
         id,
         _request_auth,
@@ -2694,7 +3307,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_list(
+    def list_subscriptions(
         self,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only subscriptions whose name contains this, whatever the case.")] = None,
         connection_account_id: Annotated[Optional[UUID], Field(description="Only the subscriptions that trade on this connection account.")] = None,
@@ -2774,7 +3387,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_list_serialize(
+        _param = self._list_subscriptions_serialize(
             name=name,
             connection_account_id=connection_account_id,
             mode=mode,
@@ -2818,7 +3431,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_list_with_http_info(
+    def list_subscriptions_with_http_info(
         self,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only subscriptions whose name contains this, whatever the case.")] = None,
         connection_account_id: Annotated[Optional[UUID], Field(description="Only the subscriptions that trade on this connection account.")] = None,
@@ -2898,7 +3511,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_list_serialize(
+        _param = self._list_subscriptions_serialize(
             name=name,
             connection_account_id=connection_account_id,
             mode=mode,
@@ -2942,7 +3555,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_list_without_preload_content(
+    def list_subscriptions_without_preload_content(
         self,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only subscriptions whose name contains this, whatever the case.")] = None,
         connection_account_id: Annotated[Optional[UUID], Field(description="Only the subscriptions that trade on this connection account.")] = None,
@@ -3022,7 +3635,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_list_serialize(
+        _param = self._list_subscriptions_serialize(
             name=name,
             connection_account_id=connection_account_id,
             mode=mode,
@@ -3061,7 +3674,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_list_serialize(
+    def _list_subscriptions_serialize(
         self,
         name,
         connection_account_id,
@@ -3190,620 +3803,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_live_readiness_check(
-        self,
-        id: Annotated[UUID, Field(description="The id of the subscription.")],
-        check_live_readiness_input: Optional[CheckLiveReadinessInput] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> LiveReadiness:
-        """Check a subscription before it goes live
-
-        The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. `ready` is false when anything is in `blockers`, a disabled subscription included, and `next` lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (`live_account`); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. `connection_id` defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the `read:trading` scope.
-
-        :param id: The id of the subscription. (required)
-        :type id: UUID
-        :param check_live_readiness_input:
-        :type check_live_readiness_input: CheckLiveReadinessInput
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._subscriptions_live_readiness_check_serialize(
-            id=id,
-            check_live_readiness_input=check_live_readiness_input,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "LiveReadiness",
-            '400': "Problem",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '413': "Problem",
-            '415': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '503': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def subscriptions_live_readiness_check_with_http_info(
-        self,
-        id: Annotated[UUID, Field(description="The id of the subscription.")],
-        check_live_readiness_input: Optional[CheckLiveReadinessInput] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[LiveReadiness]:
-        """Check a subscription before it goes live
-
-        The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. `ready` is false when anything is in `blockers`, a disabled subscription included, and `next` lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (`live_account`); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. `connection_id` defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the `read:trading` scope.
-
-        :param id: The id of the subscription. (required)
-        :type id: UUID
-        :param check_live_readiness_input:
-        :type check_live_readiness_input: CheckLiveReadinessInput
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._subscriptions_live_readiness_check_serialize(
-            id=id,
-            check_live_readiness_input=check_live_readiness_input,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "LiveReadiness",
-            '400': "Problem",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '413': "Problem",
-            '415': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '503': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def subscriptions_live_readiness_check_without_preload_content(
-        self,
-        id: Annotated[UUID, Field(description="The id of the subscription.")],
-        check_live_readiness_input: Optional[CheckLiveReadinessInput] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Check a subscription before it goes live
-
-        The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. `ready` is false when anything is in `blockers`, a disabled subscription included, and `next` lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (`live_account`); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. `connection_id` defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the `read:trading` scope.
-
-        :param id: The id of the subscription. (required)
-        :type id: UUID
-        :param check_live_readiness_input:
-        :type check_live_readiness_input: CheckLiveReadinessInput
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._subscriptions_live_readiness_check_serialize(
-            id=id,
-            check_live_readiness_input=check_live_readiness_input,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "LiveReadiness",
-            '400': "Problem",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '413': "Problem",
-            '415': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '503': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _subscriptions_live_readiness_check_serialize(
-        self,
-        id,
-        check_live_readiness_input,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if id is not None:
-            _path_params['id'] = id
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-        if check_live_readiness_input is not None:
-            _body_params = check_live_readiness_input
-
-
-        # set the HTTP header `Accept`
-        if not any(key.lower() == 'accept' for key in _header_params):
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            self.api_client._set_header(_header_params, 'Content-Type', _content_type)
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                self.api_client._set_header(_header_params, 'Content-Type', _default_content_type)
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'oauth2', 
-            'bearerAuth'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/subscriptions/{id}/live-readiness',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def subscriptions_ticker_rollover_check(
-        self,
-        subscription_id: Annotated[Optional[UUID], Field(description="Only the tickers of this subscription. Left out, the tickers of every subscription of the account.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> TickerRolloverCheck:
-        """Check the futures contracts of the subscriptions
-
-        Compares the futures contracts the subscriptions trade to the platform's front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send `subscription_id` to check one subscription, left out it checks every subscription of the account.  Needs the `read:trading` scope.
-
-        :param subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
-        :type subscription_id: UUID
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._subscriptions_ticker_rollover_check_serialize(
-            subscription_id=subscription_id,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "TickerRolloverCheck",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '503': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def subscriptions_ticker_rollover_check_with_http_info(
-        self,
-        subscription_id: Annotated[Optional[UUID], Field(description="Only the tickers of this subscription. Left out, the tickers of every subscription of the account.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[TickerRolloverCheck]:
-        """Check the futures contracts of the subscriptions
-
-        Compares the futures contracts the subscriptions trade to the platform's front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send `subscription_id` to check one subscription, left out it checks every subscription of the account.  Needs the `read:trading` scope.
-
-        :param subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
-        :type subscription_id: UUID
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._subscriptions_ticker_rollover_check_serialize(
-            subscription_id=subscription_id,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "TickerRolloverCheck",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '503': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def subscriptions_ticker_rollover_check_without_preload_content(
-        self,
-        subscription_id: Annotated[Optional[UUID], Field(description="Only the tickers of this subscription. Left out, the tickers of every subscription of the account.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Check the futures contracts of the subscriptions
-
-        Compares the futures contracts the subscriptions trade to the platform's front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send `subscription_id` to check one subscription, left out it checks every subscription of the account.  Needs the `read:trading` scope.
-
-        :param subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
-        :type subscription_id: UUID
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._subscriptions_ticker_rollover_check_serialize(
-            subscription_id=subscription_id,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "TickerRolloverCheck",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '503': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _subscriptions_ticker_rollover_check_serialize(
-        self,
-        subscription_id,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        if subscription_id is not None:
-            
-            _query_params.append(('subscription_id', subscription_id))
-            
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-
-
-        # set the HTTP header `Accept`
-        if not any(key.lower() == 'accept' for key in _header_params):
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'oauth2', 
-            'bearerAuth'
-        ]
-
-        return self.api_client.param_serialize(
-            method='GET',
-            resource_path='/v1/subscriptions/ticker-rollover',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def subscriptions_update(
+    def update_subscription(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3856,7 +3856,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_update_serialize(
+        _param = self._update_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3894,7 +3894,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_update_with_http_info(
+    def update_subscription_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3947,7 +3947,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_update_serialize(
+        _param = self._update_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3985,7 +3985,7 @@ class SubscriptionsApi:
 
 
     @validate_call
-    def subscriptions_update_without_preload_content(
+    def update_subscription_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the subscription.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -4038,7 +4038,7 @@ class SubscriptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._subscriptions_update_serialize(
+        _param = self._update_subscription_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -4071,7 +4071,7 @@ class SubscriptionsApi:
         return response_data.response
 
 
-    def _subscriptions_update_serialize(
+    def _update_subscription_serialize(
         self,
         id,
         idempotency_key,

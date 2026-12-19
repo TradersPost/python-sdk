@@ -20,155 +20,155 @@ from traderspost._generated.api.trades_api import TradesApi
 class Account:
     def __init__(self, api_client: ApiClient) -> None:
         api = AccountApi(api_client)
-        self.get = api.account_get
+        self.get = api.get_account
 
 
 class Brokers:
     def __init__(self, api_client: ApiClient) -> None:
         api = BrokersApi(api_client)
-        self.get = api.brokers_get
-        self.get_capabilities = api.brokers_capabilities_get
-        self.list = api.brokers_list
+        self.get = api.get_broker
+        self.get_capabilities = api.get_broker_capabilities
+        self.list = api.list_brokers
 
 
 class ConnectionAccounts:
     def __init__(self, api_client: ApiClient) -> None:
         api = ConnectionAccountsApi(api_client)
-        self.delete = api.connection_accounts_delete
-        self.delete_many = api.connection_accounts_delete_many
-        self.disable = api.connection_accounts_disable
-        self.disable_many = api.connection_accounts_disable_many
-        self.enable = api.connection_accounts_enable
-        self.enable_many = api.connection_accounts_enable_many
-        self.get = api.connection_accounts_get
-        self.get_broker_account = api.connection_accounts_broker_account_get
-        self.list = api.connection_accounts_list
-        self.lock = api.connection_accounts_lock
-        self.lock_many = api.connection_accounts_lock_many
-        self.reset = api.connection_accounts_reset
-        self.verify = api.connection_accounts_verify
+        self.delete = api.delete_connection_account
+        self.delete_many = api.delete_connection_accounts
+        self.disable = api.disable_connection_account
+        self.disable_many = api.disable_connection_accounts
+        self.enable = api.enable_connection_account
+        self.enable_many = api.enable_connection_accounts
+        self.get = api.get_connection_account
+        self.get_broker_account = api.get_connection_account_broker_account
+        self.list = api.list_connection_accounts
+        self.lock = api.lock_connection_account
+        self.lock_many = api.lock_connection_accounts
+        self.reset = api.reset_connection_account
+        self.verify = api.verify_connection_account
 
 
 class Connections:
     def __init__(self, api_client: ApiClient) -> None:
         api = ConnectionsApi(api_client)
-        self.create = api.connections_create
-        self.delete = api.connections_delete
-        self.delete_many = api.connections_delete_many
-        self.disable = api.connections_disable
-        self.disable_many = api.connections_disable_many
-        self.enable = api.connections_enable
-        self.enable_many = api.connections_enable_many
-        self.get = api.connections_get
-        self.list = api.connections_list
-        self.lock = api.connections_lock
-        self.lock_many = api.connections_lock_many
+        self.create = api.create_connection
+        self.delete = api.delete_connection
+        self.delete_many = api.delete_connections
+        self.disable = api.disable_connection
+        self.disable_many = api.disable_connections
+        self.enable = api.enable_connection
+        self.enable_many = api.enable_connections
+        self.get = api.get_connection
+        self.list = api.list_connections
+        self.lock = api.lock_connection
+        self.lock_many = api.lock_connections
 
 
 class Options:
     def __init__(self, api_client: ApiClient) -> None:
         api = OptionsApi(api_client)
-        self.list_expirations = api.connection_accounts_options_expirations_list
-        self.list_strikes = api.connection_accounts_options_strikes_list
+        self.list_expirations = api.list_connection_account_option_expirations
+        self.list_strikes = api.list_connection_account_option_strikes
 
 
 class Orders:
     def __init__(self, api_client: ApiClient) -> None:
         api = OrdersApi(api_client)
-        self.cancel = api.connection_accounts_orders_cancel
-        self.cancel_all = api.connection_accounts_orders_cancel_all
-        self.create = api.connection_accounts_orders_create
-        self.get = api.connection_accounts_orders_get
-        self.list = api.connection_accounts_orders_list
-        self.modify = api.connection_accounts_orders_modify
+        self.cancel = api.cancel_connection_account_order
+        self.cancel_all = api.cancel_all_connection_account_orders
+        self.create = api.create_connection_account_order
+        self.get = api.get_connection_account_order
+        self.list = api.list_connection_account_orders
+        self.modify = api.modify_connection_account_order
 
 
 class Positions:
     def __init__(self, api_client: ApiClient) -> None:
         api = PositionsApi(api_client)
-        self.close = api.connection_accounts_positions_close
-        self.close_all = api.connection_accounts_positions_close_all
-        self.get = api.connection_accounts_positions_get
-        self.list = api.connection_accounts_positions_list
+        self.close = api.close_connection_account_position
+        self.close_all = api.close_all_connection_account_positions
+        self.get = api.get_connection_account_position
+        self.list = api.list_connection_account_positions
 
 
 class Quotes:
     def __init__(self, api_client: ApiClient) -> None:
         api = QuotesApi(api_client)
-        self.get = api.connection_accounts_quotes_get
-        self.list = api.connection_accounts_quotes_list
+        self.get = api.get_connection_account_quote
+        self.list = api.list_connection_account_quotes
 
 
 class Signals:
     def __init__(self, api_client: ApiClient) -> None:
         api = SignalsApi(api_client)
-        self.build = api.signals_build
-        self.get = api.signals_get
-        self.list = api.signals_list
-        self.submit = api.signals_submit
+        self.build = api.build_signal
+        self.get = api.get_signal
+        self.list = api.list_signals
+        self.submit = api.submit_signal
 
 
 class Strategies:
     def __init__(self, api_client: ApiClient) -> None:
         api = StrategiesApi(api_client)
-        self.create = api.strategies_create
-        self.delete = api.strategies_delete
-        self.delete_access_many = api.strategies_access_delete_many
-        self.delete_many = api.strategies_delete_many
-        self.disable = api.strategies_disable
-        self.disable_many = api.strategies_disable_many
-        self.enable = api.strategies_enable
-        self.enable_many = api.strategies_enable_many
-        self.get = api.strategies_get
-        self.get_webhook = api.strategies_webhook_get
-        self.grant_access = api.strategies_access_grant
-        self.list = api.strategies_list
-        self.list_access = api.strategies_access_list
-        self.rotate_webhook = api.strategies_webhook_rotate
-        self.update = api.strategies_update
+        self.create = api.create_strategy
+        self.delete = api.delete_strategy
+        self.delete_access_many = api.delete_strategy_accesses
+        self.delete_many = api.delete_strategies
+        self.disable = api.disable_strategy
+        self.disable_many = api.disable_strategies
+        self.enable = api.enable_strategy
+        self.enable_many = api.enable_strategies
+        self.get = api.get_strategy
+        self.get_webhook = api.get_strategy_webhook
+        self.grant_access = api.grant_strategy_access
+        self.list = api.list_strategies
+        self.list_access = api.list_strategy_access
+        self.rotate_webhook = api.rotate_strategy_webhook
+        self.update = api.update_strategy
 
 
 class Streaming:
     def __init__(self, api_client: ApiClient) -> None:
         api = StreamingApi(api_client)
-        self.open = api.streaming_sessions_create
+        self.open = api.create_streaming_session
 
 
 class Subscriptions:
     def __init__(self, api_client: ApiClient) -> None:
         api = SubscriptionsApi(api_client)
-        self.check_live_readiness = api.subscriptions_live_readiness_check
-        self.check_ticker_rollover = api.subscriptions_ticker_rollover_check
-        self.create = api.subscriptions_create
-        self.delete = api.subscriptions_delete
-        self.delete_many = api.subscriptions_delete_many
-        self.disable = api.subscriptions_disable
-        self.disable_many = api.subscriptions_disable_many
-        self.enable = api.subscriptions_enable
-        self.enable_many = api.subscriptions_enable_many
-        self.get = api.subscriptions_get
-        self.list = api.subscriptions_list
-        self.update = api.subscriptions_update
+        self.check_live_readiness = api.check_subscription_live_readiness
+        self.check_ticker_rollover = api.check_subscription_ticker_rollover
+        self.create = api.create_subscription
+        self.delete = api.delete_subscription
+        self.delete_many = api.delete_subscriptions
+        self.disable = api.disable_subscription
+        self.disable_many = api.disable_subscriptions
+        self.enable = api.enable_subscription
+        self.enable_many = api.enable_subscriptions
+        self.get = api.get_subscription
+        self.list = api.list_subscriptions
+        self.update = api.update_subscription
 
 
 class Tickers:
     def __init__(self, api_client: ApiClient) -> None:
         api = TickersApi(api_client)
-        self.get = api.tickers_get
-        self.list = api.tickers_list
+        self.get = api.get_ticker
+        self.list = api.list_tickers
 
 
 class Trades:
     def __init__(self, api_client: ApiClient) -> None:
         api = TradesApi(api_client)
-        self.approve = api.trades_approve
-        self.get = api.trades_get
-        self.list = api.trades_list
-        self.mark_read = api.trades_mark_read
-        self.reject = api.trades_reject
-        self.retry = api.trades_retry
-        self.unqueue = api.trades_unqueue
-        self.update = api.trades_update
+        self.approve = api.approve_trade
+        self.get = api.get_trade
+        self.list = api.list_trades
+        self.mark_read = api.mark_trade_read
+        self.reject = api.reject_trade
+        self.retry = api.retry_trade
+        self.unqueue = api.unqueue_trade
+        self.update = api.update_trade
 
 
 class Operations:

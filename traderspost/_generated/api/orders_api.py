@@ -50,370 +50,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_cancel(
-        self,
-        id: Annotated[UUID, Field(description="The id of the connection account.")],
-        order_id: Annotated[StrictStr, Field(description="The id of the order.")],
-        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ConnectionAccountsOrdersCancelOutcome:
-        """Cancel an order of a connection account
-
-        Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status `submitted`: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 `order_cancel_failed`, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With `dry_run=true` it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
-
-        :param id: The id of the connection account. (required)
-        :type id: UUID
-        :param order_id: The id of the order. (required)
-        :type order_id: str
-        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-        :type mode: TradingMode
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
-        :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
-        :type dry_run: bool
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._connection_accounts_orders_cancel_serialize(
-            id=id,
-            order_id=order_id,
-            mode=mode,
-            idempotency_key=idempotency_key,
-            dry_run=dry_run,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ConnectionAccountsOrdersCancelOutcome",
-            '400': "Problem",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '409': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '502': "Problem",
-            '503': "Problem",
-            '504': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def connection_accounts_orders_cancel_with_http_info(
-        self,
-        id: Annotated[UUID, Field(description="The id of the connection account.")],
-        order_id: Annotated[StrictStr, Field(description="The id of the order.")],
-        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ConnectionAccountsOrdersCancelOutcome]:
-        """Cancel an order of a connection account
-
-        Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status `submitted`: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 `order_cancel_failed`, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With `dry_run=true` it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
-
-        :param id: The id of the connection account. (required)
-        :type id: UUID
-        :param order_id: The id of the order. (required)
-        :type order_id: str
-        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-        :type mode: TradingMode
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
-        :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
-        :type dry_run: bool
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._connection_accounts_orders_cancel_serialize(
-            id=id,
-            order_id=order_id,
-            mode=mode,
-            idempotency_key=idempotency_key,
-            dry_run=dry_run,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ConnectionAccountsOrdersCancelOutcome",
-            '400': "Problem",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '409': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '502': "Problem",
-            '503': "Problem",
-            '504': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def connection_accounts_orders_cancel_without_preload_content(
-        self,
-        id: Annotated[UUID, Field(description="The id of the connection account.")],
-        order_id: Annotated[StrictStr, Field(description="The id of the order.")],
-        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Cancel an order of a connection account
-
-        Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status `submitted`: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 `order_cancel_failed`, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With `dry_run=true` it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
-
-        :param id: The id of the connection account. (required)
-        :type id: UUID
-        :param order_id: The id of the order. (required)
-        :type order_id: str
-        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-        :type mode: TradingMode
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
-        :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
-        :type dry_run: bool
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._connection_accounts_orders_cancel_serialize(
-            id=id,
-            order_id=order_id,
-            mode=mode,
-            idempotency_key=idempotency_key,
-            dry_run=dry_run,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ConnectionAccountsOrdersCancelOutcome",
-            '400': "Problem",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '409': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '502': "Problem",
-            '503': "Problem",
-            '504': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _connection_accounts_orders_cancel_serialize(
-        self,
-        id,
-        order_id,
-        mode,
-        idempotency_key,
-        dry_run,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if id is not None:
-            _path_params['id'] = id
-        if order_id is not None:
-            _path_params['order_id'] = order_id
-        # process the query parameters
-        if mode is not None:
-            
-            _query_params.append(('mode', mode.value))
-            
-        if dry_run is not None:
-            
-            _query_params.append(('dry_run', dry_run))
-            
-        # process the header parameters
-        if idempotency_key is not None:
-            self.api_client._set_header(_header_params, 'Idempotency-Key', idempotency_key)
-        # process the form parameters
-        # process the body parameter
-
-
-        # set the HTTP header `Accept`
-        if not any(key.lower() == 'accept' for key in _header_params):
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'oauth2', 
-            'bearerAuth'
-        ]
-
-        return self.api_client.param_serialize(
-            method='DELETE',
-            resource_path='/v1/connection-accounts/{id}/orders/{order_id}',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def connection_accounts_orders_cancel_all(
+    def cancel_all_connection_account_orders(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -472,7 +109,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_cancel_all_serialize(
+        _param = self._cancel_all_connection_account_orders_serialize(
             id=id,
             mode=mode,
             symbols=symbols,
@@ -512,7 +149,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_cancel_all_with_http_info(
+    def cancel_all_connection_account_orders_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -571,7 +208,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_cancel_all_serialize(
+        _param = self._cancel_all_connection_account_orders_serialize(
             id=id,
             mode=mode,
             symbols=symbols,
@@ -611,7 +248,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_cancel_all_without_preload_content(
+    def cancel_all_connection_account_orders_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -670,7 +307,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_cancel_all_serialize(
+        _param = self._cancel_all_connection_account_orders_serialize(
             id=id,
             mode=mode,
             symbols=symbols,
@@ -705,7 +342,7 @@ class OrdersApi:
         return response_data.response
 
 
-    def _connection_accounts_orders_cancel_all_serialize(
+    def _cancel_all_connection_account_orders_serialize(
         self,
         id,
         mode,
@@ -795,7 +432,370 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_create(
+    def cancel_connection_account_order(
+        self,
+        id: Annotated[UUID, Field(description="The id of the connection account.")],
+        order_id: Annotated[StrictStr, Field(description="The id of the order.")],
+        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ConnectionAccountsOrdersCancelOutcome:
+        """Cancel an order of a connection account
+
+        Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status `submitted`: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 `order_cancel_failed`, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With `dry_run=true` it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
+
+        :param id: The id of the connection account. (required)
+        :type id: UUID
+        :param order_id: The id of the order. (required)
+        :type order_id: str
+        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
+        :type mode: TradingMode
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :type idempotency_key: str
+        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :type dry_run: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._cancel_connection_account_order_serialize(
+            id=id,
+            order_id=order_id,
+            mode=mode,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ConnectionAccountsOrdersCancelOutcome",
+            '400': "Problem",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '502': "Problem",
+            '503': "Problem",
+            '504': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def cancel_connection_account_order_with_http_info(
+        self,
+        id: Annotated[UUID, Field(description="The id of the connection account.")],
+        order_id: Annotated[StrictStr, Field(description="The id of the order.")],
+        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ConnectionAccountsOrdersCancelOutcome]:
+        """Cancel an order of a connection account
+
+        Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status `submitted`: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 `order_cancel_failed`, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With `dry_run=true` it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
+
+        :param id: The id of the connection account. (required)
+        :type id: UUID
+        :param order_id: The id of the order. (required)
+        :type order_id: str
+        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
+        :type mode: TradingMode
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :type idempotency_key: str
+        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :type dry_run: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._cancel_connection_account_order_serialize(
+            id=id,
+            order_id=order_id,
+            mode=mode,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ConnectionAccountsOrdersCancelOutcome",
+            '400': "Problem",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '502': "Problem",
+            '503': "Problem",
+            '504': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def cancel_connection_account_order_without_preload_content(
+        self,
+        id: Annotated[UUID, Field(description="The id of the connection account.")],
+        order_id: Annotated[StrictStr, Field(description="The id of the order.")],
+        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Cancel an order of a connection account
+
+        Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status `submitted`: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 `order_cancel_failed`, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With `dry_run=true` it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
+
+        :param id: The id of the connection account. (required)
+        :type id: UUID
+        :param order_id: The id of the order. (required)
+        :type order_id: str
+        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
+        :type mode: TradingMode
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :type idempotency_key: str
+        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :type dry_run: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._cancel_connection_account_order_serialize(
+            id=id,
+            order_id=order_id,
+            mode=mode,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ConnectionAccountsOrdersCancelOutcome",
+            '400': "Problem",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '502': "Problem",
+            '503': "Problem",
+            '504': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _cancel_connection_account_order_serialize(
+        self,
+        id,
+        order_id,
+        mode,
+        idempotency_key,
+        dry_run,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        if order_id is not None:
+            _path_params['order_id'] = order_id
+        # process the query parameters
+        if mode is not None:
+            
+            _query_params.append(('mode', mode.value))
+            
+        if dry_run is not None:
+            
+            _query_params.append(('dry_run', dry_run))
+            
+        # process the header parameters
+        if idempotency_key is not None:
+            self.api_client._set_header(_header_params, 'Idempotency-Key', idempotency_key)
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'oauth2', 
+            'bearerAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='DELETE',
+            resource_path='/v1/connection-accounts/{id}/orders/{order_id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def create_connection_account_order(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         create_order_input: CreateOrderInput,
@@ -848,7 +848,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_create_serialize(
+        _param = self._create_connection_account_order_serialize(
             id=id,
             create_order_input=create_order_input,
             idempotency_key=idempotency_key,
@@ -889,7 +889,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_create_with_http_info(
+    def create_connection_account_order_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         create_order_input: CreateOrderInput,
@@ -942,7 +942,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_create_serialize(
+        _param = self._create_connection_account_order_serialize(
             id=id,
             create_order_input=create_order_input,
             idempotency_key=idempotency_key,
@@ -983,7 +983,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_create_without_preload_content(
+    def create_connection_account_order_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         create_order_input: CreateOrderInput,
@@ -1036,7 +1036,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_create_serialize(
+        _param = self._create_connection_account_order_serialize(
             id=id,
             create_order_input=create_order_input,
             idempotency_key=idempotency_key,
@@ -1072,7 +1072,7 @@ class OrdersApi:
         return response_data.response
 
 
-    def _connection_accounts_orders_create_serialize(
+    def _create_connection_account_order_serialize(
         self,
         id,
         create_order_input,
@@ -1163,7 +1163,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_get(
+    def get_connection_account_order(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         order_id: Annotated[StrictStr, Field(description="The id of the order.")],
@@ -1213,7 +1213,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_get_serialize(
+        _param = self._get_connection_account_order_serialize(
             id=id,
             order_id=order_id,
             mode=mode,
@@ -1249,7 +1249,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_get_with_http_info(
+    def get_connection_account_order_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         order_id: Annotated[StrictStr, Field(description="The id of the order.")],
@@ -1299,7 +1299,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_get_serialize(
+        _param = self._get_connection_account_order_serialize(
             id=id,
             order_id=order_id,
             mode=mode,
@@ -1335,7 +1335,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_get_without_preload_content(
+    def get_connection_account_order_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         order_id: Annotated[StrictStr, Field(description="The id of the order.")],
@@ -1385,7 +1385,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_get_serialize(
+        _param = self._get_connection_account_order_serialize(
             id=id,
             order_id=order_id,
             mode=mode,
@@ -1416,7 +1416,7 @@ class OrdersApi:
         return response_data.response
 
 
-    def _connection_accounts_orders_get_serialize(
+    def _get_connection_account_order_serialize(
         self,
         id,
         order_id,
@@ -1491,7 +1491,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_list(
+    def list_connection_account_orders(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -1553,7 +1553,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_list_serialize(
+        _param = self._list_connection_account_orders_serialize(
             id=id,
             mode=mode,
             status=status,
@@ -1594,7 +1594,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_list_with_http_info(
+    def list_connection_account_orders_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -1656,7 +1656,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_list_serialize(
+        _param = self._list_connection_account_orders_serialize(
             id=id,
             mode=mode,
             status=status,
@@ -1697,7 +1697,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_list_without_preload_content(
+    def list_connection_account_orders_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -1759,7 +1759,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_list_serialize(
+        _param = self._list_connection_account_orders_serialize(
             id=id,
             mode=mode,
             status=status,
@@ -1795,7 +1795,7 @@ class OrdersApi:
         return response_data.response
 
 
-    def _connection_accounts_orders_list_serialize(
+    def _list_connection_account_orders_serialize(
         self,
         id,
         mode,
@@ -1892,7 +1892,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_modify(
+    def modify_connection_account_order(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         order_id: Annotated[StrictStr, Field(description="The id of the order.")],
@@ -1948,7 +1948,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_modify_serialize(
+        _param = self._modify_connection_account_order_serialize(
             id=id,
             order_id=order_id,
             idempotency_key=idempotency_key,
@@ -1989,7 +1989,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_modify_with_http_info(
+    def modify_connection_account_order_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         order_id: Annotated[StrictStr, Field(description="The id of the order.")],
@@ -2045,7 +2045,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_modify_serialize(
+        _param = self._modify_connection_account_order_serialize(
             id=id,
             order_id=order_id,
             idempotency_key=idempotency_key,
@@ -2086,7 +2086,7 @@ class OrdersApi:
 
 
     @validate_call
-    def connection_accounts_orders_modify_without_preload_content(
+    def modify_connection_account_order_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         order_id: Annotated[StrictStr, Field(description="The id of the order.")],
@@ -2142,7 +2142,7 @@ class OrdersApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_orders_modify_serialize(
+        _param = self._modify_connection_account_order_serialize(
             id=id,
             order_id=order_id,
             idempotency_key=idempotency_key,
@@ -2178,7 +2178,7 @@ class OrdersApi:
         return response_data.response
 
 
-    def _connection_accounts_orders_modify_serialize(
+    def _modify_connection_account_order_serialize(
         self,
         id,
         order_id,

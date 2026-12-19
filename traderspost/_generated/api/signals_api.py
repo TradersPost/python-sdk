@@ -48,7 +48,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_build(
+    def build_signal(
         self,
         build_signal_input: BuildSignalInput,
         _request_timeout: Union[
@@ -92,7 +92,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_build_serialize(
+        _param = self._build_signal_serialize(
             build_signal_input=build_signal_input,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -126,7 +126,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_build_with_http_info(
+    def build_signal_with_http_info(
         self,
         build_signal_input: BuildSignalInput,
         _request_timeout: Union[
@@ -170,7 +170,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_build_serialize(
+        _param = self._build_signal_serialize(
             build_signal_input=build_signal_input,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -204,7 +204,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_build_without_preload_content(
+    def build_signal_without_preload_content(
         self,
         build_signal_input: BuildSignalInput,
         _request_timeout: Union[
@@ -248,7 +248,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_build_serialize(
+        _param = self._build_signal_serialize(
             build_signal_input=build_signal_input,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -277,7 +277,7 @@ class SignalsApi:
         return response_data.response
 
 
-    def _signals_build_serialize(
+    def _build_signal_serialize(
         self,
         build_signal_input,
         _request_auth,
@@ -357,7 +357,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_get(
+    def get_signal(
         self,
         id: Annotated[UUID, Field(description="The id of the signal.")],
         _request_timeout: Union[
@@ -401,7 +401,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_get_serialize(
+        _param = self._get_signal_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -431,7 +431,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_get_with_http_info(
+    def get_signal_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the signal.")],
         _request_timeout: Union[
@@ -475,7 +475,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_get_serialize(
+        _param = self._get_signal_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -505,7 +505,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_get_without_preload_content(
+    def get_signal_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the signal.")],
         _request_timeout: Union[
@@ -549,7 +549,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_get_serialize(
+        _param = self._get_signal_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -574,7 +574,7 @@ class SignalsApi:
         return response_data.response
 
 
-    def _signals_get_serialize(
+    def _get_signal_serialize(
         self,
         id,
         _request_auth,
@@ -641,7 +641,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_list(
+    def list_signals(
         self,
         strategy_id: Annotated[Optional[UUID], Field(description="Only the signals sent to the webhooks of this strategy.")] = None,
         webhook_id: Annotated[Optional[UUID], Field(description="Only the signals sent to this webhook.")] = None,
@@ -712,7 +712,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_list_serialize(
+        _param = self._list_signals_serialize(
             strategy_id=strategy_id,
             webhook_id=webhook_id,
             symbol=symbol,
@@ -753,7 +753,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_list_with_http_info(
+    def list_signals_with_http_info(
         self,
         strategy_id: Annotated[Optional[UUID], Field(description="Only the signals sent to the webhooks of this strategy.")] = None,
         webhook_id: Annotated[Optional[UUID], Field(description="Only the signals sent to this webhook.")] = None,
@@ -824,7 +824,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_list_serialize(
+        _param = self._list_signals_serialize(
             strategy_id=strategy_id,
             webhook_id=webhook_id,
             symbol=symbol,
@@ -865,7 +865,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_list_without_preload_content(
+    def list_signals_without_preload_content(
         self,
         strategy_id: Annotated[Optional[UUID], Field(description="Only the signals sent to the webhooks of this strategy.")] = None,
         webhook_id: Annotated[Optional[UUID], Field(description="Only the signals sent to this webhook.")] = None,
@@ -936,7 +936,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_list_serialize(
+        _param = self._list_signals_serialize(
             strategy_id=strategy_id,
             webhook_id=webhook_id,
             symbol=symbol,
@@ -972,7 +972,7 @@ class SignalsApi:
         return response_data.response
 
 
-    def _signals_list_serialize(
+    def _list_signals_serialize(
         self,
         strategy_id,
         webhook_id,
@@ -1086,7 +1086,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_submit(
+    def submit_signal(
         self,
         submit_signal_input: SubmitSignalInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -1136,7 +1136,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_submit_serialize(
+        _param = self._submit_signal_serialize(
             submit_signal_input=submit_signal_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1174,7 +1174,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_submit_with_http_info(
+    def submit_signal_with_http_info(
         self,
         submit_signal_input: SubmitSignalInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -1224,7 +1224,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_submit_serialize(
+        _param = self._submit_signal_serialize(
             submit_signal_input=submit_signal_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1262,7 +1262,7 @@ class SignalsApi:
 
 
     @validate_call
-    def signals_submit_without_preload_content(
+    def submit_signal_without_preload_content(
         self,
         submit_signal_input: SubmitSignalInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -1312,7 +1312,7 @@ class SignalsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._signals_submit_serialize(
+        _param = self._submit_signal_serialize(
             submit_signal_input=submit_signal_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1345,7 +1345,7 @@ class SignalsApi:
         return response_data.response
 
 
-    def _signals_submit_serialize(
+    def _submit_signal_serialize(
         self,
         submit_signal_input,
         idempotency_key,

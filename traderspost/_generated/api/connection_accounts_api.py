@@ -59,320 +59,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_broker_account_get(
-        self,
-        id: Annotated[UUID, Field(description="The id of the connection account.")],
-        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> BrokerAccount:
-        """Get the broker account
-
-        The broker's own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: `cash` for a broker that does not report cash, `buying_power` for one that does not report buying power. A broker that reports neither is a 422.  Needs the `read:trading` scope.
-
-        :param id: The id of the connection account. (required)
-        :type id: UUID
-        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-        :type mode: TradingMode
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._connection_accounts_broker_account_get_serialize(
-            id=id,
-            mode=mode,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "BrokerAccount",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '409': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '502': "Problem",
-            '503': "Problem",
-            '504': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def connection_accounts_broker_account_get_with_http_info(
-        self,
-        id: Annotated[UUID, Field(description="The id of the connection account.")],
-        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[BrokerAccount]:
-        """Get the broker account
-
-        The broker's own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: `cash` for a broker that does not report cash, `buying_power` for one that does not report buying power. A broker that reports neither is a 422.  Needs the `read:trading` scope.
-
-        :param id: The id of the connection account. (required)
-        :type id: UUID
-        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-        :type mode: TradingMode
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._connection_accounts_broker_account_get_serialize(
-            id=id,
-            mode=mode,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "BrokerAccount",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '409': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '502': "Problem",
-            '503': "Problem",
-            '504': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def connection_accounts_broker_account_get_without_preload_content(
-        self,
-        id: Annotated[UUID, Field(description="The id of the connection account.")],
-        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Get the broker account
-
-        The broker's own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: `cash` for a broker that does not report cash, `buying_power` for one that does not report buying power. A broker that reports neither is a 422.  Needs the `read:trading` scope.
-
-        :param id: The id of the connection account. (required)
-        :type id: UUID
-        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-        :type mode: TradingMode
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._connection_accounts_broker_account_get_serialize(
-            id=id,
-            mode=mode,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "BrokerAccount",
-            '401': "Problem",
-            '402': "Problem",
-            '403': "Problem",
-            '404': "Problem",
-            '409': "Problem",
-            '422': "Problem",
-            '429': "Problem",
-            '500': "Problem",
-            '502': "Problem",
-            '503': "Problem",
-            '504': "Problem",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _connection_accounts_broker_account_get_serialize(
-        self,
-        id,
-        mode,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if id is not None:
-            _path_params['id'] = id
-        # process the query parameters
-        if mode is not None:
-            
-            _query_params.append(('mode', mode.value))
-            
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-
-
-        # set the HTTP header `Accept`
-        if not any(key.lower() == 'accept' for key in _header_params):
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'oauth2', 
-            'bearerAuth'
-        ]
-
-        return self.api_client.param_serialize(
-            method='GET',
-            resource_path='/v1/connection-accounts/{id}/broker-account',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def connection_accounts_delete(
+    def delete_connection_account(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -425,7 +112,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_delete_serialize(
+        _param = self._delete_connection_account_serialize(
             id=id,
             mode=mode,
             idempotency_key=idempotency_key,
@@ -461,7 +148,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_delete_with_http_info(
+    def delete_connection_account_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -514,7 +201,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_delete_serialize(
+        _param = self._delete_connection_account_serialize(
             id=id,
             mode=mode,
             idempotency_key=idempotency_key,
@@ -550,7 +237,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_delete_without_preload_content(
+    def delete_connection_account_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -603,7 +290,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_delete_serialize(
+        _param = self._delete_connection_account_serialize(
             id=id,
             mode=mode,
             idempotency_key=idempotency_key,
@@ -634,7 +321,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_delete_serialize(
+    def _delete_connection_account_serialize(
         self,
         id,
         mode,
@@ -714,7 +401,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_delete_many(
+    def delete_connection_accounts(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -764,7 +451,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_delete_many_serialize(
+        _param = self._delete_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -801,7 +488,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_delete_many_with_http_info(
+    def delete_connection_accounts_with_http_info(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -851,7 +538,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_delete_many_serialize(
+        _param = self._delete_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -888,7 +575,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_delete_many_without_preload_content(
+    def delete_connection_accounts_without_preload_content(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -938,7 +625,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_delete_many_serialize(
+        _param = self._delete_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -970,7 +657,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_delete_many_serialize(
+    def _delete_connection_accounts_serialize(
         self,
         connection_accounts_input,
         idempotency_key,
@@ -1058,7 +745,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_disable(
+    def disable_connection_account(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1111,7 +798,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_disable_serialize(
+        _param = self._disable_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1149,7 +836,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_disable_with_http_info(
+    def disable_connection_account_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1202,7 +889,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_disable_serialize(
+        _param = self._disable_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1240,7 +927,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_disable_without_preload_content(
+    def disable_connection_account_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1293,7 +980,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_disable_serialize(
+        _param = self._disable_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1326,7 +1013,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_disable_serialize(
+    def _disable_connection_account_serialize(
         self,
         id,
         idempotency_key,
@@ -1417,7 +1104,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_disable_many(
+    def disable_connection_accounts(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1467,7 +1154,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_disable_many_serialize(
+        _param = self._disable_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1504,7 +1191,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_disable_many_with_http_info(
+    def disable_connection_accounts_with_http_info(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1554,7 +1241,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_disable_many_serialize(
+        _param = self._disable_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1591,7 +1278,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_disable_many_without_preload_content(
+    def disable_connection_accounts_without_preload_content(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1641,7 +1328,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_disable_many_serialize(
+        _param = self._disable_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1673,7 +1360,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_disable_many_serialize(
+    def _disable_connection_accounts_serialize(
         self,
         connection_accounts_input,
         idempotency_key,
@@ -1761,7 +1448,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_enable(
+    def enable_connection_account(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1814,7 +1501,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_enable_serialize(
+        _param = self._enable_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1852,7 +1539,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_enable_with_http_info(
+    def enable_connection_account_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1905,7 +1592,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_enable_serialize(
+        _param = self._enable_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1943,7 +1630,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_enable_without_preload_content(
+    def enable_connection_account_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1996,7 +1683,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_enable_serialize(
+        _param = self._enable_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2029,7 +1716,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_enable_serialize(
+    def _enable_connection_account_serialize(
         self,
         id,
         idempotency_key,
@@ -2120,7 +1807,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_enable_many(
+    def enable_connection_accounts(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2170,7 +1857,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_enable_many_serialize(
+        _param = self._enable_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2207,7 +1894,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_enable_many_with_http_info(
+    def enable_connection_accounts_with_http_info(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2257,7 +1944,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_enable_many_serialize(
+        _param = self._enable_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2294,7 +1981,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_enable_many_without_preload_content(
+    def enable_connection_accounts_without_preload_content(
         self,
         connection_accounts_input: ConnectionAccountsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2344,7 +2031,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_enable_many_serialize(
+        _param = self._enable_connection_accounts_serialize(
             connection_accounts_input=connection_accounts_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2376,7 +2063,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_enable_many_serialize(
+    def _enable_connection_accounts_serialize(
         self,
         connection_accounts_input,
         idempotency_key,
@@ -2464,7 +2151,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_get(
+    def get_connection_account(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -2511,7 +2198,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_get_serialize(
+        _param = self._get_connection_account_serialize(
             id=id,
             mode=mode,
             _request_auth=_request_auth,
@@ -2543,7 +2230,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_get_with_http_info(
+    def get_connection_account_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -2590,7 +2277,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_get_serialize(
+        _param = self._get_connection_account_serialize(
             id=id,
             mode=mode,
             _request_auth=_request_auth,
@@ -2622,7 +2309,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_get_without_preload_content(
+    def get_connection_account_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -2669,7 +2356,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_get_serialize(
+        _param = self._get_connection_account_serialize(
             id=id,
             mode=mode,
             _request_auth=_request_auth,
@@ -2696,7 +2383,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_get_serialize(
+    def _get_connection_account_serialize(
         self,
         id,
         mode,
@@ -2768,7 +2455,320 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_list(
+    def get_connection_account_broker_account(
+        self,
+        id: Annotated[UUID, Field(description="The id of the connection account.")],
+        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> BrokerAccount:
+        """Get the broker account
+
+        The broker's own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: `cash` for a broker that does not report cash, `buying_power` for one that does not report buying power. A broker that reports neither is a 422.  Needs the `read:trading` scope.
+
+        :param id: The id of the connection account. (required)
+        :type id: UUID
+        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
+        :type mode: TradingMode
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_connection_account_broker_account_serialize(
+            id=id,
+            mode=mode,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BrokerAccount",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '502': "Problem",
+            '503': "Problem",
+            '504': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_connection_account_broker_account_with_http_info(
+        self,
+        id: Annotated[UUID, Field(description="The id of the connection account.")],
+        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[BrokerAccount]:
+        """Get the broker account
+
+        The broker's own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: `cash` for a broker that does not report cash, `buying_power` for one that does not report buying power. A broker that reports neither is a 422.  Needs the `read:trading` scope.
+
+        :param id: The id of the connection account. (required)
+        :type id: UUID
+        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
+        :type mode: TradingMode
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_connection_account_broker_account_serialize(
+            id=id,
+            mode=mode,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BrokerAccount",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '502': "Problem",
+            '503': "Problem",
+            '504': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_connection_account_broker_account_without_preload_content(
+        self,
+        id: Annotated[UUID, Field(description="The id of the connection account.")],
+        mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get the broker account
+
+        The broker's own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: `cash` for a broker that does not report cash, `buying_power` for one that does not report buying power. A broker that reports neither is a 422.  Needs the `read:trading` scope.
+
+        :param id: The id of the connection account. (required)
+        :type id: UUID
+        :param mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
+        :type mode: TradingMode
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_connection_account_broker_account_serialize(
+            id=id,
+            mode=mode,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BrokerAccount",
+            '401': "Problem",
+            '402': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '500': "Problem",
+            '502': "Problem",
+            '503': "Problem",
+            '504': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_connection_account_broker_account_serialize(
+        self,
+        id,
+        mode,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if mode is not None:
+            
+            _query_params.append(('mode', mode.value))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'oauth2', 
+            'bearerAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/connection-accounts/{id}/broker-account',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def list_connection_accounts(
         self,
         connection_id: Annotated[Optional[UUID], Field(description="Only the accounts of this connection.")] = None,
         mode: Annotated[Optional[TradingMode], Field(description="Only the accounts that trade in this mode (paper or live), enabled or not. Left out, every account the list shows.")] = None,
@@ -2827,7 +2827,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_list_serialize(
+        _param = self._list_connection_accounts_serialize(
             connection_id=connection_id,
             mode=mode,
             name=name,
@@ -2864,7 +2864,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_list_with_http_info(
+    def list_connection_accounts_with_http_info(
         self,
         connection_id: Annotated[Optional[UUID], Field(description="Only the accounts of this connection.")] = None,
         mode: Annotated[Optional[TradingMode], Field(description="Only the accounts that trade in this mode (paper or live), enabled or not. Left out, every account the list shows.")] = None,
@@ -2923,7 +2923,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_list_serialize(
+        _param = self._list_connection_accounts_serialize(
             connection_id=connection_id,
             mode=mode,
             name=name,
@@ -2960,7 +2960,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_list_without_preload_content(
+    def list_connection_accounts_without_preload_content(
         self,
         connection_id: Annotated[Optional[UUID], Field(description="Only the accounts of this connection.")] = None,
         mode: Annotated[Optional[TradingMode], Field(description="Only the accounts that trade in this mode (paper or live), enabled or not. Left out, every account the list shows.")] = None,
@@ -3019,7 +3019,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_list_serialize(
+        _param = self._list_connection_accounts_serialize(
             connection_id=connection_id,
             mode=mode,
             name=name,
@@ -3051,7 +3051,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_list_serialize(
+    def _list_connection_accounts_serialize(
         self,
         connection_id,
         mode,
@@ -3145,7 +3145,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_lock(
+    def lock_connection_account(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3198,7 +3198,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_lock_serialize(
+        _param = self._lock_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3236,7 +3236,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_lock_with_http_info(
+    def lock_connection_account_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3289,7 +3289,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_lock_serialize(
+        _param = self._lock_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3327,7 +3327,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_lock_without_preload_content(
+    def lock_connection_account_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3380,7 +3380,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_lock_serialize(
+        _param = self._lock_connection_account_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3413,7 +3413,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_lock_serialize(
+    def _lock_connection_account_serialize(
         self,
         id,
         idempotency_key,
@@ -3504,7 +3504,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_lock_many(
+    def lock_connection_accounts(
         self,
         lock_connections_input: LockConnectionsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3554,7 +3554,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_lock_many_serialize(
+        _param = self._lock_connection_accounts_serialize(
             lock_connections_input=lock_connections_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3591,7 +3591,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_lock_many_with_http_info(
+    def lock_connection_accounts_with_http_info(
         self,
         lock_connections_input: LockConnectionsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3641,7 +3641,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_lock_many_serialize(
+        _param = self._lock_connection_accounts_serialize(
             lock_connections_input=lock_connections_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3678,7 +3678,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_lock_many_without_preload_content(
+    def lock_connection_accounts_without_preload_content(
         self,
         lock_connections_input: LockConnectionsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3728,7 +3728,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_lock_many_serialize(
+        _param = self._lock_connection_accounts_serialize(
             lock_connections_input=lock_connections_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3760,7 +3760,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_lock_many_serialize(
+    def _lock_connection_accounts_serialize(
         self,
         lock_connections_input,
         idempotency_key,
@@ -3848,7 +3848,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_reset(
+    def reset_connection_account(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         reset_connection_account_input: ResetConnectionAccountInput,
@@ -3901,7 +3901,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_reset_serialize(
+        _param = self._reset_connection_account_serialize(
             id=id,
             reset_connection_account_input=reset_connection_account_input,
             idempotency_key=idempotency_key,
@@ -3939,7 +3939,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_reset_with_http_info(
+    def reset_connection_account_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         reset_connection_account_input: ResetConnectionAccountInput,
@@ -3992,7 +3992,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_reset_serialize(
+        _param = self._reset_connection_account_serialize(
             id=id,
             reset_connection_account_input=reset_connection_account_input,
             idempotency_key=idempotency_key,
@@ -4030,7 +4030,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_reset_without_preload_content(
+    def reset_connection_account_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         reset_connection_account_input: ResetConnectionAccountInput,
@@ -4083,7 +4083,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_reset_serialize(
+        _param = self._reset_connection_account_serialize(
             id=id,
             reset_connection_account_input=reset_connection_account_input,
             idempotency_key=idempotency_key,
@@ -4116,7 +4116,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_reset_serialize(
+    def _reset_connection_account_serialize(
         self,
         id,
         reset_connection_account_input,
@@ -4207,7 +4207,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_verify(
+    def verify_connection_account(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -4257,7 +4257,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_verify_serialize(
+        _param = self._verify_connection_account_serialize(
             id=id,
             mode=mode,
             probe=probe,
@@ -4290,7 +4290,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_verify_with_http_info(
+    def verify_connection_account_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -4340,7 +4340,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_verify_serialize(
+        _param = self._verify_connection_account_serialize(
             id=id,
             mode=mode,
             probe=probe,
@@ -4373,7 +4373,7 @@ class ConnectionAccountsApi:
 
 
     @validate_call
-    def connection_accounts_verify_without_preload_content(
+    def verify_connection_account_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
@@ -4423,7 +4423,7 @@ class ConnectionAccountsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_verify_serialize(
+        _param = self._verify_connection_account_serialize(
             id=id,
             mode=mode,
             probe=probe,
@@ -4451,7 +4451,7 @@ class ConnectionAccountsApi:
         return response_data.response
 
 
-    def _connection_accounts_verify_serialize(
+    def _verify_connection_account_serialize(
         self,
         id,
         mode,

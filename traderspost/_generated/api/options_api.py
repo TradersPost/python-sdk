@@ -45,7 +45,7 @@ class OptionsApi:
 
 
     @validate_call
-    def connection_accounts_options_expirations_list(
+    def list_connection_account_option_expirations(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The underlying whose option chain to read: a stock or ETF ticker (SPY) or an index (SPX). A futures, crypto or forex symbol has no option chain here. Write it as the ticker is named (`AAPL`, `SPX`): `GET /v1/tickers` lists the names TradersPost knows, and you only need it to look one up.")],
@@ -98,7 +98,7 @@ class OptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_options_expirations_list_serialize(
+        _param = self._list_connection_account_option_expirations_serialize(
             id=id,
             symbol=symbol,
             expiration_type=expiration_type,
@@ -135,7 +135,7 @@ class OptionsApi:
 
 
     @validate_call
-    def connection_accounts_options_expirations_list_with_http_info(
+    def list_connection_account_option_expirations_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The underlying whose option chain to read: a stock or ETF ticker (SPY) or an index (SPX). A futures, crypto or forex symbol has no option chain here. Write it as the ticker is named (`AAPL`, `SPX`): `GET /v1/tickers` lists the names TradersPost knows, and you only need it to look one up.")],
@@ -188,7 +188,7 @@ class OptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_options_expirations_list_serialize(
+        _param = self._list_connection_account_option_expirations_serialize(
             id=id,
             symbol=symbol,
             expiration_type=expiration_type,
@@ -225,7 +225,7 @@ class OptionsApi:
 
 
     @validate_call
-    def connection_accounts_options_expirations_list_without_preload_content(
+    def list_connection_account_option_expirations_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The underlying whose option chain to read: a stock or ETF ticker (SPY) or an index (SPX). A futures, crypto or forex symbol has no option chain here. Write it as the ticker is named (`AAPL`, `SPX`): `GET /v1/tickers` lists the names TradersPost knows, and you only need it to look one up.")],
@@ -278,7 +278,7 @@ class OptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_options_expirations_list_serialize(
+        _param = self._list_connection_account_option_expirations_serialize(
             id=id,
             symbol=symbol,
             expiration_type=expiration_type,
@@ -310,7 +310,7 @@ class OptionsApi:
         return response_data.response
 
 
-    def _connection_accounts_options_expirations_list_serialize(
+    def _list_connection_account_option_expirations_serialize(
         self,
         id,
         symbol,
@@ -392,7 +392,7 @@ class OptionsApi:
 
 
     @validate_call
-    def connection_accounts_options_strikes_list(
+    def list_connection_account_option_strikes(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The underlying whose option chain to read: a stock or ETF ticker (SPY) or an index (SPX). A futures, crypto or forex symbol has no option chain here. Write it as the ticker is named (`AAPL`, `SPX`): `GET /v1/tickers` lists the names TradersPost knows, and you only need it to look one up.")],
@@ -454,7 +454,7 @@ class OptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_options_strikes_list_serialize(
+        _param = self._list_connection_account_option_strikes_serialize(
             id=id,
             symbol=symbol,
             expiration_date=expiration_date,
@@ -494,7 +494,7 @@ class OptionsApi:
 
 
     @validate_call
-    def connection_accounts_options_strikes_list_with_http_info(
+    def list_connection_account_option_strikes_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The underlying whose option chain to read: a stock or ETF ticker (SPY) or an index (SPX). A futures, crypto or forex symbol has no option chain here. Write it as the ticker is named (`AAPL`, `SPX`): `GET /v1/tickers` lists the names TradersPost knows, and you only need it to look one up.")],
@@ -556,7 +556,7 @@ class OptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_options_strikes_list_serialize(
+        _param = self._list_connection_account_option_strikes_serialize(
             id=id,
             symbol=symbol,
             expiration_date=expiration_date,
@@ -596,7 +596,7 @@ class OptionsApi:
 
 
     @validate_call
-    def connection_accounts_options_strikes_list_without_preload_content(
+    def list_connection_account_option_strikes_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The underlying whose option chain to read: a stock or ETF ticker (SPY) or an index (SPX). A futures, crypto or forex symbol has no option chain here. Write it as the ticker is named (`AAPL`, `SPX`): `GET /v1/tickers` lists the names TradersPost knows, and you only need it to look one up.")],
@@ -658,7 +658,7 @@ class OptionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_options_strikes_list_serialize(
+        _param = self._list_connection_account_option_strikes_serialize(
             id=id,
             symbol=symbol,
             expiration_date=expiration_date,
@@ -693,7 +693,7 @@ class OptionsApi:
         return response_data.response
 
 
-    def _connection_accounts_options_strikes_list_serialize(
+    def _list_connection_account_option_strikes_serialize(
         self,
         id,
         symbol,

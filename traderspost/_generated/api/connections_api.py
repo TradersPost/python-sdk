@@ -55,7 +55,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_create(
+    def create_connection(
         self,
         create_connection_input: CreateConnectionInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -105,7 +105,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_create_serialize(
+        _param = self._create_connection_serialize(
             create_connection_input=create_connection_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -144,7 +144,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_create_with_http_info(
+    def create_connection_with_http_info(
         self,
         create_connection_input: CreateConnectionInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -194,7 +194,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_create_serialize(
+        _param = self._create_connection_serialize(
             create_connection_input=create_connection_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -233,7 +233,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_create_without_preload_content(
+    def create_connection_without_preload_content(
         self,
         create_connection_input: CreateConnectionInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
@@ -283,7 +283,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_create_serialize(
+        _param = self._create_connection_serialize(
             create_connection_input=create_connection_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -317,7 +317,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_create_serialize(
+    def _create_connection_serialize(
         self,
         create_connection_input,
         idempotency_key,
@@ -405,7 +405,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_delete(
+    def delete_connection(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -455,7 +455,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_delete_serialize(
+        _param = self._delete_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -490,7 +490,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_delete_with_http_info(
+    def delete_connection_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -540,7 +540,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_delete_serialize(
+        _param = self._delete_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -575,7 +575,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_delete_without_preload_content(
+    def delete_connection_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -625,7 +625,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_delete_serialize(
+        _param = self._delete_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -655,7 +655,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_delete_serialize(
+    def _delete_connection_serialize(
         self,
         id,
         idempotency_key,
@@ -730,7 +730,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_delete_many(
+    def delete_connections(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -780,7 +780,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_delete_many_serialize(
+        _param = self._delete_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -817,7 +817,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_delete_many_with_http_info(
+    def delete_connections_with_http_info(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -867,7 +867,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_delete_many_serialize(
+        _param = self._delete_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -904,7 +904,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_delete_many_without_preload_content(
+    def delete_connections_without_preload_content(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -954,7 +954,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_delete_many_serialize(
+        _param = self._delete_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -986,7 +986,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_delete_many_serialize(
+    def _delete_connections_serialize(
         self,
         ids_input,
         idempotency_key,
@@ -1074,7 +1074,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_disable(
+    def disable_connection(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1124,7 +1124,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_disable_serialize(
+        _param = self._disable_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1159,7 +1159,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_disable_with_http_info(
+    def disable_connection_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1209,7 +1209,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_disable_serialize(
+        _param = self._disable_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1244,7 +1244,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_disable_without_preload_content(
+    def disable_connection_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1294,7 +1294,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_disable_serialize(
+        _param = self._disable_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1324,7 +1324,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_disable_serialize(
+    def _disable_connection_serialize(
         self,
         id,
         idempotency_key,
@@ -1399,7 +1399,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_disable_many(
+    def disable_connections(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1449,7 +1449,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_disable_many_serialize(
+        _param = self._disable_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1486,7 +1486,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_disable_many_with_http_info(
+    def disable_connections_with_http_info(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1536,7 +1536,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_disable_many_serialize(
+        _param = self._disable_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1573,7 +1573,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_disable_many_without_preload_content(
+    def disable_connections_without_preload_content(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1623,7 +1623,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_disable_many_serialize(
+        _param = self._disable_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1655,7 +1655,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_disable_many_serialize(
+    def _disable_connections_serialize(
         self,
         ids_input,
         idempotency_key,
@@ -1743,7 +1743,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_enable(
+    def enable_connection(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1793,7 +1793,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_enable_serialize(
+        _param = self._enable_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1828,7 +1828,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_enable_with_http_info(
+    def enable_connection_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1878,7 +1878,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_enable_serialize(
+        _param = self._enable_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1913,7 +1913,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_enable_without_preload_content(
+    def enable_connection_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -1963,7 +1963,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_enable_serialize(
+        _param = self._enable_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -1993,7 +1993,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_enable_serialize(
+    def _enable_connection_serialize(
         self,
         id,
         idempotency_key,
@@ -2068,7 +2068,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_enable_many(
+    def enable_connections(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2118,7 +2118,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_enable_many_serialize(
+        _param = self._enable_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2155,7 +2155,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_enable_many_with_http_info(
+    def enable_connections_with_http_info(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2205,7 +2205,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_enable_many_serialize(
+        _param = self._enable_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2242,7 +2242,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_enable_many_without_preload_content(
+    def enable_connections_without_preload_content(
         self,
         ids_input: IdsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -2292,7 +2292,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_enable_many_serialize(
+        _param = self._enable_connections_serialize(
             ids_input=ids_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -2324,7 +2324,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_enable_many_serialize(
+    def _enable_connections_serialize(
         self,
         ids_input,
         idempotency_key,
@@ -2412,7 +2412,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_get(
+    def get_connection(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         _request_timeout: Union[
@@ -2456,7 +2456,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_get_serialize(
+        _param = self._get_connection_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2486,7 +2486,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_get_with_http_info(
+    def get_connection_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         _request_timeout: Union[
@@ -2530,7 +2530,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_get_serialize(
+        _param = self._get_connection_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2560,7 +2560,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_get_without_preload_content(
+    def get_connection_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         _request_timeout: Union[
@@ -2604,7 +2604,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_get_serialize(
+        _param = self._get_connection_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2629,7 +2629,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_get_serialize(
+    def _get_connection_serialize(
         self,
         id,
         _request_auth,
@@ -2696,7 +2696,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_list(
+    def list_connections(
         self,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only connections whose name contains this, whatever the case.")] = None,
         broker: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only the connections to this broker, by its slug from `GET /v1/brokers`.")] = None,
@@ -2752,7 +2752,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_list_serialize(
+        _param = self._list_connections_serialize(
             name=name,
             broker=broker,
             enabled=enabled,
@@ -2788,7 +2788,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_list_with_http_info(
+    def list_connections_with_http_info(
         self,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only connections whose name contains this, whatever the case.")] = None,
         broker: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only the connections to this broker, by its slug from `GET /v1/brokers`.")] = None,
@@ -2844,7 +2844,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_list_serialize(
+        _param = self._list_connections_serialize(
             name=name,
             broker=broker,
             enabled=enabled,
@@ -2880,7 +2880,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_list_without_preload_content(
+    def list_connections_without_preload_content(
         self,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only connections whose name contains this, whatever the case.")] = None,
         broker: Annotated[Optional[Annotated[str, Field(strict=True, max_length=100)]], Field(description="Only the connections to this broker, by its slug from `GET /v1/brokers`.")] = None,
@@ -2936,7 +2936,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_list_serialize(
+        _param = self._list_connections_serialize(
             name=name,
             broker=broker,
             enabled=enabled,
@@ -2967,7 +2967,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_list_serialize(
+    def _list_connections_serialize(
         self,
         name,
         broker,
@@ -3056,7 +3056,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_lock(
+    def lock_connection(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3109,7 +3109,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_lock_serialize(
+        _param = self._lock_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3147,7 +3147,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_lock_with_http_info(
+    def lock_connection_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3200,7 +3200,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_lock_serialize(
+        _param = self._lock_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3238,7 +3238,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_lock_without_preload_content(
+    def lock_connection_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection.")],
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3291,7 +3291,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_lock_serialize(
+        _param = self._lock_connection_serialize(
             id=id,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3324,7 +3324,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_lock_serialize(
+    def _lock_connection_serialize(
         self,
         id,
         idempotency_key,
@@ -3415,7 +3415,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_lock_many(
+    def lock_connections(
         self,
         lock_connections_input: LockConnectionsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3465,7 +3465,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_lock_many_serialize(
+        _param = self._lock_connections_serialize(
             lock_connections_input=lock_connections_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3502,7 +3502,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_lock_many_with_http_info(
+    def lock_connections_with_http_info(
         self,
         lock_connections_input: LockConnectionsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3552,7 +3552,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_lock_many_serialize(
+        _param = self._lock_connections_serialize(
             lock_connections_input=lock_connections_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3589,7 +3589,7 @@ class ConnectionsApi:
 
 
     @validate_call
-    def connections_lock_many_without_preload_content(
+    def lock_connections_without_preload_content(
         self,
         lock_connections_input: LockConnectionsInput,
         idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
@@ -3639,7 +3639,7 @@ class ConnectionsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connections_lock_many_serialize(
+        _param = self._lock_connections_serialize(
             lock_connections_input=lock_connections_input,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -3671,7 +3671,7 @@ class ConnectionsApi:
         return response_data.response
 
 
-    def _connections_lock_many_serialize(
+    def _lock_connections_serialize(
         self,
         lock_connections_input,
         idempotency_key,

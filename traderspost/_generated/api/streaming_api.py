@@ -39,7 +39,7 @@ class StreamingApi:
 
 
     @validate_call
-    def streaming_sessions_create(
+    def create_streaming_session(
         self,
         create_streaming_session_input: Optional[CreateStreamingSessionInput] = None,
         _request_timeout: Union[
@@ -83,7 +83,7 @@ class StreamingApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._streaming_sessions_create_serialize(
+        _param = self._create_streaming_session_serialize(
             create_streaming_session_input=create_streaming_session_input,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -117,7 +117,7 @@ class StreamingApi:
 
 
     @validate_call
-    def streaming_sessions_create_with_http_info(
+    def create_streaming_session_with_http_info(
         self,
         create_streaming_session_input: Optional[CreateStreamingSessionInput] = None,
         _request_timeout: Union[
@@ -161,7 +161,7 @@ class StreamingApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._streaming_sessions_create_serialize(
+        _param = self._create_streaming_session_serialize(
             create_streaming_session_input=create_streaming_session_input,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -195,7 +195,7 @@ class StreamingApi:
 
 
     @validate_call
-    def streaming_sessions_create_without_preload_content(
+    def create_streaming_session_without_preload_content(
         self,
         create_streaming_session_input: Optional[CreateStreamingSessionInput] = None,
         _request_timeout: Union[
@@ -239,7 +239,7 @@ class StreamingApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._streaming_sessions_create_serialize(
+        _param = self._create_streaming_session_serialize(
             create_streaming_session_input=create_streaming_session_input,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -268,7 +268,7 @@ class StreamingApi:
         return response_data.response
 
 
-    def _streaming_sessions_create_serialize(
+    def _create_streaming_session_serialize(
         self,
         create_streaming_session_input,
         _request_auth,

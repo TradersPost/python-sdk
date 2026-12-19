@@ -44,7 +44,7 @@ class QuotesApi:
 
 
     @validate_call
-    def connection_accounts_quotes_get(
+    def get_connection_account_quote(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The symbol, in the formats a signal ticker accepts: a stock or ETF (AAPL), an OCC option contract (TSLA260831C00340000 or TSLA 260831C00340000), a futures root or dated contract (ES, ESZ2026), a crypto pair (BTC-USD) or a forex pair. Names come from `GET /v1/tickers`.")],
@@ -97,7 +97,7 @@ class QuotesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_quotes_get_serialize(
+        _param = self._get_connection_account_quote_serialize(
             id=id,
             symbol=symbol,
             asset_class=asset_class,
@@ -134,7 +134,7 @@ class QuotesApi:
 
 
     @validate_call
-    def connection_accounts_quotes_get_with_http_info(
+    def get_connection_account_quote_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The symbol, in the formats a signal ticker accepts: a stock or ETF (AAPL), an OCC option contract (TSLA260831C00340000 or TSLA 260831C00340000), a futures root or dated contract (ES, ESZ2026), a crypto pair (BTC-USD) or a forex pair. Names come from `GET /v1/tickers`.")],
@@ -187,7 +187,7 @@ class QuotesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_quotes_get_serialize(
+        _param = self._get_connection_account_quote_serialize(
             id=id,
             symbol=symbol,
             asset_class=asset_class,
@@ -224,7 +224,7 @@ class QuotesApi:
 
 
     @validate_call
-    def connection_accounts_quotes_get_without_preload_content(
+    def get_connection_account_quote_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbol: Annotated[str, Field(strict=True, max_length=64, description="The symbol, in the formats a signal ticker accepts: a stock or ETF (AAPL), an OCC option contract (TSLA260831C00340000 or TSLA 260831C00340000), a futures root or dated contract (ES, ESZ2026), a crypto pair (BTC-USD) or a forex pair. Names come from `GET /v1/tickers`.")],
@@ -277,7 +277,7 @@ class QuotesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_quotes_get_serialize(
+        _param = self._get_connection_account_quote_serialize(
             id=id,
             symbol=symbol,
             asset_class=asset_class,
@@ -309,7 +309,7 @@ class QuotesApi:
         return response_data.response
 
 
-    def _connection_accounts_quotes_get_serialize(
+    def _get_connection_account_quote_serialize(
         self,
         id,
         symbol,
@@ -391,7 +391,7 @@ class QuotesApi:
 
 
     @validate_call
-    def connection_accounts_quotes_list(
+    def list_connection_account_quotes(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
@@ -444,7 +444,7 @@ class QuotesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_quotes_list_serialize(
+        _param = self._list_connection_account_quotes_serialize(
             id=id,
             symbols=symbols,
             asset_class=asset_class,
@@ -481,7 +481,7 @@ class QuotesApi:
 
 
     @validate_call
-    def connection_accounts_quotes_list_with_http_info(
+    def list_connection_account_quotes_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
@@ -534,7 +534,7 @@ class QuotesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_quotes_list_serialize(
+        _param = self._list_connection_account_quotes_serialize(
             id=id,
             symbols=symbols,
             asset_class=asset_class,
@@ -571,7 +571,7 @@ class QuotesApi:
 
 
     @validate_call
-    def connection_accounts_quotes_list_without_preload_content(
+    def list_connection_account_quotes_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
         symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
@@ -624,7 +624,7 @@ class QuotesApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._connection_accounts_quotes_list_serialize(
+        _param = self._list_connection_account_quotes_serialize(
             id=id,
             symbols=symbols,
             asset_class=asset_class,
@@ -656,7 +656,7 @@ class QuotesApi:
         return response_data.response
 
 
-    def _connection_accounts_quotes_list_serialize(
+    def _list_connection_account_quotes_serialize(
         self,
         id,
         symbols,
