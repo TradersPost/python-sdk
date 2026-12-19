@@ -42,7 +42,7 @@ __all__ = [
     "ApiKeyError",
     "ApiAttributeError",
     "ApiException",
-    "Account",
+    "AccountDetails",
     "AllowedSender",
     "AmountOrPercent",
     "AssetClass",
@@ -271,7 +271,7 @@ __all__ = [
     "Quantity",
     "QuantityCalculationMethod",
     "Quote",
-    "Quotes",
+    "QuoteList",
     "ResetConnectionAccountInput",
     "ResetConnectionAccountInputResetAmount",
     "Scope",
@@ -488,7 +488,7 @@ from traderspost._generated.exceptions import ApiAttributeError as ApiAttributeE
 from traderspost._generated.exceptions import ApiException as ApiException
 
 # import models into sdk package
-from traderspost._generated.models.account import Account as Account
+from traderspost._generated.models.account_details import AccountDetails as AccountDetails
 from traderspost._generated.models.allowed_sender import AllowedSender as AllowedSender
 from traderspost._generated.models.amount_or_percent import AmountOrPercent as AmountOrPercent
 from traderspost._generated.models.asset_class import AssetClass as AssetClass
@@ -717,7 +717,7 @@ from traderspost._generated.models.profit_loss_value_type import ProfitLossValue
 from traderspost._generated.models.quantity import Quantity as Quantity
 from traderspost._generated.models.quantity_calculation_method import QuantityCalculationMethod as QuantityCalculationMethod
 from traderspost._generated.models.quote import Quote as Quote
-from traderspost._generated.models.quotes import Quotes as Quotes
+from traderspost._generated.models.quote_list import QuoteList as QuoteList
 from traderspost._generated.models.reset_connection_account_input import ResetConnectionAccountInput as ResetConnectionAccountInput
 from traderspost._generated.models.reset_connection_account_input_reset_amount import ResetConnectionAccountInputResetAmount as ResetConnectionAccountInputResetAmount
 from traderspost._generated.models.scope import Scope as Scope

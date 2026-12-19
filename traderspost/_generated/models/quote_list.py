@@ -25,7 +25,7 @@ from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
 
-class Quotes(BaseModel):
+class QuoteList(BaseModel):
     """
     The broker's own current quotes of many symbols, read live in one call. A symbol the broker has no quote for is listed in `missing` and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once.
     """ # noqa: E501
@@ -51,7 +51,7 @@ class Quotes(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of Quotes from a JSON string"""
+        """Create an instance of QuoteList from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -82,7 +82,7 @@ class Quotes(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of Quotes from a dict"""
+        """Create an instance of QuoteList from a dict"""
         if obj is None:
             return None
 

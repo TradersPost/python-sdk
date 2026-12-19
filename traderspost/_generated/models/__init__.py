@@ -14,7 +14,7 @@
 """  # noqa: E501
 
 # import models into model package
-from traderspost._generated.models.account import Account
+from traderspost._generated.models.account_details import AccountDetails
 from traderspost._generated.models.allowed_sender import AllowedSender
 from traderspost._generated.models.amount_or_percent import AmountOrPercent
 from traderspost._generated.models.asset_class import AssetClass
@@ -243,7 +243,7 @@ from traderspost._generated.models.profit_loss_value_type import ProfitLossValue
 from traderspost._generated.models.quantity import Quantity
 from traderspost._generated.models.quantity_calculation_method import QuantityCalculationMethod
 from traderspost._generated.models.quote import Quote
-from traderspost._generated.models.quotes import Quotes
+from traderspost._generated.models.quote_list import QuoteList
 from traderspost._generated.models.reset_connection_account_input import ResetConnectionAccountInput
 from traderspost._generated.models.reset_connection_account_input_reset_amount import ResetConnectionAccountInputResetAmount
 from traderspost._generated.models.scope import Scope

@@ -21,7 +21,7 @@ from typing import Optional
 from typing_extensions import Annotated
 from uuid import UUID
 from traderspost._generated.models.quote import Quote
-from traderspost._generated.models.quotes import Quotes
+from traderspost._generated.models.quote_list import QuoteList
 from traderspost._generated.models.ticker_asset_class import TickerAssetClass
 from traderspost._generated.models.trading_mode import TradingMode
 
@@ -409,7 +409,7 @@ class QuotesApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> Quotes:
+    ) -> QuoteList:
         """Get quotes
 
         The broker's own current quotes of up to 25 symbols in one read, read from the broker now (never cached, so it counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Each quote is the same object as `GET .../quote`. A symbol the broker has no quote for is not an error: it is listed in `missing`, and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once. A broker without a quote API is a 422, and a symbol that cannot be read, or more than 25, a 422 on `symbols`.  Needs the `read:trading` scope.
@@ -456,7 +456,7 @@ class QuotesApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "Quotes",
+            '200': "QuoteList",
             '401': "Problem",
             '402': "Problem",
             '403': "Problem",
@@ -499,7 +499,7 @@ class QuotesApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[Quotes]:
+    ) -> ApiResponse[QuoteList]:
         """Get quotes
 
         The broker's own current quotes of up to 25 symbols in one read, read from the broker now (never cached, so it counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Each quote is the same object as `GET .../quote`. A symbol the broker has no quote for is not an error: it is listed in `missing`, and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once. A broker without a quote API is a 422, and a symbol that cannot be read, or more than 25, a 422 on `symbols`.  Needs the `read:trading` scope.
@@ -546,7 +546,7 @@ class QuotesApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "Quotes",
+            '200': "QuoteList",
             '401': "Problem",
             '402': "Problem",
             '403': "Problem",
@@ -636,7 +636,7 @@ class QuotesApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "Quotes",
+            '200': "QuoteList",
             '401': "Problem",
             '402': "Problem",
             '403': "Problem",

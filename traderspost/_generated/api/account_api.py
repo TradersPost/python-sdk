@@ -16,7 +16,7 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from traderspost._generated.models.account import Account
+from traderspost._generated.models.account_details import AccountDetails
 
 from traderspost._generated.api_client import ApiClient, RequestSerialized
 from traderspost._generated.api_response import ApiResponse
@@ -51,7 +51,7 @@ class AccountApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> Account:
+    ) -> AccountDetails:
         """Get the account
 
         The account the credential was granted for.  Needs the `read:account` scope.
@@ -86,7 +86,7 @@ class AccountApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "Account",
+            '200': "AccountDetails",
             '401': "Problem",
             '402': "Problem",
             '403': "Problem",
@@ -120,7 +120,7 @@ class AccountApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[Account]:
+    ) -> ApiResponse[AccountDetails]:
         """Get the account
 
         The account the credential was granted for.  Needs the `read:account` scope.
@@ -155,7 +155,7 @@ class AccountApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "Account",
+            '200': "AccountDetails",
             '401': "Problem",
             '402': "Problem",
             '403': "Problem",
@@ -224,7 +224,7 @@ class AccountApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "Account",
+            '200': "AccountDetails",
             '401': "Problem",
             '402': "Problem",
             '403': "Problem",
