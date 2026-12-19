@@ -13,15 +13,14 @@ license-files = ["LICENSE"]
 dependencies = ["urllib3>=2.1,<3", "python-dateutil>=2.8.2", "pydantic>=2", "typing-extensions>=4.7"]
 
 [tool.setuptools]
-packages = ["traderspost", "traderspost_generated", "traderspost_generated.api", "traderspost_generated.models"]
+packages = ["traderspost", "traderspost._generated", "traderspost._generated.api", "traderspost._generated.models"]
 
-[tool.setuptools.package-dir]
-traderspost = "traderspost"
-traderspost_generated = "generated/traderspost_generated"
+[tool.setuptools.package-data]
+"traderspost._generated" = ["py.typed"]
 
 [tool.ruff]
 line-length = 200
-extend-exclude = ["generated", "traderspost/_operations.py"]
+extend-exclude = ["traderspost/_generated", "traderspost/_operations.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]
@@ -29,9 +28,10 @@ select = ["E", "F", "W", "B"]
 [tool.mypy]
 strict = true
 files = ["traderspost", "examples"]
-exclude = ["traderspost/_operations\\.py"]
+exclude = ["traderspost/_operations\\.py", "traderspost/_generated/"]
 
 [[tool.mypy.overrides]]
-module = ["traderspost_generated.*"]
+module = ["traderspost._generated.*"]
 ignore_errors = true
 follow_imports = "silent"
+implicit_reexport = true

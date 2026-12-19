@@ -1,6 +1,6 @@
 # TradersPost Python SDK
 
-The Python client for the [TradersPost API](https://docs.traderspost.io), generated from the API's OpenAPI description. Use it to
+The Python client for the [TradersPost API](https://docs.traderspost.io). Use it to
 read and change your account, strategies, subscriptions, orders and positions from Python code.
 
 | | |
@@ -15,7 +15,7 @@ read and change your account, strategies, subscriptions, orders and positions fr
 Until the package is published to PyPI, install it from the repository:
 
 ```bash
-pip install "git+https://github.com/TradersPost/python-sdk.git"
+pip install "git+https://github.com/TradersPost/traderspost-python.git"
 ```
 
 Once published: `pip install traderspost`.
@@ -49,7 +49,7 @@ for strategy in Client.paginate(client.strategies.list, owned=True):
 
 ## Hand-written client
 
-Over the generated code this SDK adds a small client: bearer token, `client.<group>.<name>(...)` names taken from the API description, an `Idempotency-Key` on every write that a retry keeps, a pagination iterator and typed problem errors.
+The API classes are built from the API description and stay internal (`traderspost._generated`); import everything you use from `traderspost` (`Client`, `ProblemError`) and `traderspost.models` (the request and response types). On top of them this SDK adds a small client: bearer token, `client.<group>.<name>(...)` names taken from the API description, an `Idempotency-Key` on every write that a retry keeps, a pagination iterator and typed problem errors.
 
 Retries are conservative on purpose: a 429 is retried after its `Retry-After`; a 503 is retried only when it carries `Retry-After`
 and does not say `outcome_unknown`, because that answer may mean the change was applied. A write is never retried without its key.

@@ -4,10 +4,7 @@ import os
 from uuid import UUID
 
 from traderspost import Client, ProblemError
-from traderspost_generated.models.create_order_input import CreateOrderInput
-from traderspost_generated.models.create_order_input_quantity import CreateOrderInputQuantity
-from traderspost_generated.models.order_side import OrderSide
-from traderspost_generated.models.order_type_value import OrderTypeValue
+from traderspost.models import CreateOrderInput, CreateOrderInputQuantity, OrderSide, OrderTypeValue
 
 client = Client(
     token=os.environ["TRADERSPOST_TOKEN"],

@@ -12,10 +12,12 @@ import uuid
 from typing import Any, Callable, Iterator, Optional
 
 from traderspost._operations import Operations
-from traderspost_generated.api_client import ApiClient
-from traderspost_generated.configuration import Configuration
-from traderspost_generated.exceptions import ApiException
+from traderspost._generated.api_client import ApiClient
+from traderspost._generated.configuration import Configuration
+from traderspost._generated.exceptions import ApiException
 
+VERSION = "0.1.0"
+USER_AGENT = f"traderspost-python/{VERSION}"
 DEFAULT_BASE_URL = "https://api.traderspost.io"
 _WRITES = {"POST", "PUT", "PATCH", "DELETE"}
 _RETRIED = {429, 503}
@@ -82,6 +84,7 @@ def _retryable(response: Any) -> bool:
 class _ApiClient(ApiClient):
     def __init__(self, configuration: Configuration, max_retries: int, sleep: Callable[[float], None]) -> None:
         super().__init__(configuration)
+        self.user_agent = USER_AGENT
         self._max_retries = max_retries
         self._sleep = sleep
 

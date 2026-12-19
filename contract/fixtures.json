@@ -44,6 +44,25 @@
           ]
         }
       }
+    },
+    "GET /v1/account?forward_compat=1": {
+      "status": 200,
+      "synthetic": true,
+      "body": {
+        "id": "9a4c2e17-3d58-4b60-a1f9-7c0e5d8b3a26",
+        "name": "Wage Capital",
+        "status": "a_status_added_by_a_later_api_version",
+        "timezone": "America/New_York",
+        "is_active": true,
+        "a_member_added_by_a_later_api_version": {
+          "nested": true,
+          "list": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     }
   },
   "unauthorized": {

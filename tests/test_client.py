@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from traderspost import Client, ProblemError
 from traderspost.client import _retry_delay
-from traderspost_generated.models.create_order_input import CreateOrderInput
+from traderspost._generated.models.create_order_input import CreateOrderInput
 
 STRATEGY = {
     "owned": True, "name": "s", "style": "systematic", "asset_class": "us_equity", "enabled": True,

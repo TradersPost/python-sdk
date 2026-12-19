@@ -9,11 +9,11 @@ import urllib.request
 from uuid import UUID
 
 from traderspost import Client, ProblemError
-from traderspost_generated import ApiClient, Configuration
-from traderspost_generated.api.account_api import AccountApi
-from traderspost_generated.api.strategies_api import StrategiesApi
-from traderspost_generated.exceptions import UnauthorizedException
-from traderspost_generated.models.strategies_enable_previewed import StrategiesEnablePreviewed
+from traderspost._generated import ApiClient, Configuration
+from traderspost._generated.api.account_api import AccountApi
+from traderspost._generated.api.strategies_api import StrategiesApi
+from traderspost._generated.exceptions import UnauthorizedException
+from traderspost._generated.models.strategies_enable_previewed import StrategiesEnablePreviewed
 
 BASE_URL = os.environ.get("CONTRACT_BASE_URL", "").rstrip("/")
 TOKEN = "contract-test-token"
@@ -85,6 +85,12 @@ class ContractTest(unittest.TestCase):
 
         self.assertEqual("Wage Capital", account.name)
         self.assertTrue(account.is_active)
+
+    def test_facade_identifies_itself_with_the_traderspost_python_user_agent(self):
+        Client(token=TOKEN, base_url=BASE_URL).account.get()
+
+        seen = mock("/__requests")
+        self.assertTrue(seen[0]["headers"]["user-agent"].startswith("traderspost-python/0.1.0"), seen[0]["headers"]["user-agent"])
 
     def test_facade_account_get_with_a_wrong_token_raises_a_problem(self):
         with self.assertRaises(ProblemError) as raised:
