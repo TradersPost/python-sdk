@@ -11,16 +11,43 @@ const fixtures = JSON.parse(
 )
 const requests = []
 
-function route(method, pathname) {
+function route(method, pathname, query) {
     for (const key of Object.keys(fixtures.operations)) {
-        const [m, template] = key.split(' ')
+        const [m, target] = key.split(' ')
+        const [template, queryString = ''] = target.split('?')
         const pattern = new RegExp(
             '^' + template.replace(/\{[^}]+\}/g, '[^/]+') + '$',
         )
-        if (m === method && pattern.test(pathname))
+        const wanted = new URLSearchParams(queryString)
+        const matchesQuery = [...wanted].every(
+            ([name, value]) => query.get(name) === value,
+        )
+        if (
+            m === method &&
+            pattern.test(pathname) &&
+            matchesQuery &&
+            (queryString !== '' || !hasQueryVariant(m, template, query))
+        ) {
             return fixtures.operations[key]
+        }
     }
     return null
+}
+
+// An operation with a variant for a query (`?dry_run=true`) answers its plain fixture only when the query is not that variant's.
+function hasQueryVariant(method, template, query) {
+    return Object.keys(fixtures.operations).some(key => {
+        const [m, target] = key.split(' ')
+        const [t, queryString = ''] = target.split('?')
+        return (
+            m === method &&
+            t === template &&
+            queryString !== '' &&
+            [...new URLSearchParams(queryString)].every(
+                ([name, value]) => query.get(name) === value,
+            )
+        )
+    })
 }
 
 function send(response, status, body, type) {
@@ -69,7 +96,7 @@ const server = http.createServer((request, response) => {
             )
             return
         }
-        const found = route(request.method, url.pathname)
+        const found = route(request.method, url.pathname, url.searchParams)
         if (found === null) {
             send(
                 response,

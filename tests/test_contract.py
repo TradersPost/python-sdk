@@ -13,6 +13,7 @@ from traderspost_generated import ApiClient, Configuration
 from traderspost_generated.api.account_api import AccountApi
 from traderspost_generated.api.strategies_api import StrategiesApi
 from traderspost_generated.exceptions import UnauthorizedException
+from traderspost_generated.models.strategies_enable_previewed import StrategiesEnablePreviewed
 
 BASE_URL = os.environ.get("CONTRACT_BASE_URL", "").rstrip("/")
 TOKEN = "contract-test-token"
@@ -63,6 +64,21 @@ class ContractTest(unittest.TestCase):
         self.assertEqual("/v1/strategies/%s/enable" % STRATEGY_ID, seen[0]["path"])
         self.assertEqual(KEY, seen[0]["headers"]["idempotency-key"])
         self.assertEqual("Bearer " + TOKEN, seen[0]["headers"]["authorization"])
+
+    def test_generated_strategies_enable_dry_run_answers_the_previewed_branch(self):
+        outcome = StrategiesApi(self.generated(TOKEN)).strategies_enable(STRATEGY_ID, dry_run=True)
+
+        previewed = outcome.actual_instance
+        self.assertIsInstance(previewed, StrategiesEnablePreviewed)
+        self.assertTrue(previewed.dry_run)
+        self.assertIsNone(previewed.result)
+        self.assertEqual(1, len(previewed.preview.would_change))
+        self.assertEqual("b80bb774-0288-4fda-81f2-01890375a60c", str(previewed.preview.would_change[0].id))
+        self.assertEqual("Momentum", previewed.preview.would_change[0].name)
+        seen = mock("/__requests")
+        self.assertEqual(["/v1/strategies/%s/enable" % STRATEGY_ID], [r["path"] for r in seen])
+        self.assertEqual("POST", seen[0]["method"])
+        self.assertEqual({"dry_run": "true"}, seen[0]["query"])
 
     def test_facade_account_get(self):
         account = Client(token=TOKEN, base_url=BASE_URL).account.get()

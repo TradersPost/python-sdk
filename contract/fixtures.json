@@ -22,6 +22,28 @@
         },
         "preview": null
       }
+    },
+    "POST /v1/strategies/{id}/enable?dry_run=true": {
+      "status": 200,
+      "example": "dry_run",
+      "body": {
+        "dry_run": true,
+        "result": null,
+        "preview": {
+          "would_change": [
+            {
+              "id": "b80bb774-0288-4fda-81f2-01890375a60c",
+              "name": "Momentum"
+            }
+          ],
+          "unchanged": [
+            "8d7b3d6b-83c0-4a51-87ea-c07e1aac94b7"
+          ],
+          "not_found": [
+            "7500611b-f703-40bc-899d-25c354e7b647"
+          ]
+        }
+      }
     }
   },
   "unauthorized": {

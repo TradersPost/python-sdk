@@ -34,6 +34,7 @@ cover reading, configuration and paper trading. Keep tokens out of source contro
 
 ```python
 import os
+
 from traderspost import Client
 
 client = Client(token=os.environ["TRADERSPOST_TOKEN"])
@@ -41,6 +42,8 @@ client = Client(token=os.environ["TRADERSPOST_TOKEN"])
 for strategy in Client.paginate(client.strategies.list, owned=True):
     print(strategy.id, strategy.name)
 ```
+
+[`examples/quickstart.py`](examples/quickstart.py) is this snippet, and CI compiles it.
 
 [`examples/dry_run_order.py`](examples/dry_run_order.py) lists strategies, then previews an order with `dry_run=True`.
 

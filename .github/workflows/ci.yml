@@ -62,3 +62,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/clean"
           "$RUNNER_TEMP/clean/bin/pip" install dist/*.whl
           "$RUNNER_TEMP/clean/bin/python" -c "import traderspost, traderspost_generated; print('import ok')"
+      - name: The README quick start is the example, and the example compiles
+        run: |
+          node contract/check-readme.js README.md examples/quickstart.py python
+          python -m py_compile examples/quickstart.py
