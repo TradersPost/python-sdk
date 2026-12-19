@@ -11,7 +11,7 @@ if (!readmePath || !examplePath || !language) {
     process.exit(2)
 }
 
-const readme = fs.readFileSync(readmePath, 'utf8')
+const readme = fs.readFileSync(readmePath, 'utf8').replace(/\r\n/g, '\n')
 const start = readme.indexOf('\n## Quick start')
 if (start === -1) {
     console.error(readmePath + ' has no "## Quick start" section')
