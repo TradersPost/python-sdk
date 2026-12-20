@@ -9,7 +9,7 @@ import unittest
 from typing import Any, List, Optional
 from unittest import mock
 
-from fakes import FakeClock, FakeGateway, FakeSocket, order, quote
+from fakes import FakeClock, FakeGateway, FakeSocket, order, quote, real_frame, real_frames
 from tls import OPENSSL, Authority
 
 from traderspost import AsyncClient, Client, ConfigurationError, InvalidArgumentError, StreamClosedError, StreamFatalError, StreamReplacedError
@@ -18,7 +18,11 @@ from traderspost.stream_messages import (
     Goodbye,
     Hello,
     Message,
+    OrderEvent,
     OrderUpdate,
+    PositionUpdate,
+    StreamOrder,
+    StreamPosition,
     QuoteUpdate,
     Reconnecting,
     Snapshot,
@@ -732,6 +736,73 @@ class HandshakeFailureTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("closed before", [m for m in seen if isinstance(m, Reconnecting)][0].cause)
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
+
+
+class RealFramesTest(unittest.IsolatedAsyncioTestCase):
+    """Frames the real gateway sent (``tests/real_frames.json``) read as their typed messages, by themselves and through a stream."""
+
+    def test_every_real_frame_reads_as_its_typed_message(self) -> None:
+        expected = {"hello": Hello, "subscribed": Subscribed, "snapshot": Snapshot, "quote": QuoteUpdate, "order": OrderUpdate, "position": PositionUpdate}
+
+        for frame in real_frames():
+            message = parse_message(frame)
+            self.assertIsInstance(message, expected[frame["type"]], frame["type"])
+
+    def test_an_order_carries_the_typed_order_event_and_fill(self) -> None:
+        filled = parse_message(real_frame("order", "filled"))
+        assert isinstance(filled, OrderUpdate)
+
+        self.assertEqual(OrderEvent.FILLED, filled.event)
+        self.assertEqual("BTC-USD", filled.data.symbol)
+        self.assertEqual("filled", filled.data.status)
+        self.assertEqual("0.001", filled.data.filled_quantity)
+        self.assertEqual("46548", filled.data.average_fill_price)
+        assert filled.fill is not None
+        self.assertEqual(("0.001", "46548"), (filled.fill.quantity, filled.fill.price))
+        self.assertEqual([OrderEvent.CREATED, OrderEvent.UPDATED, OrderEvent.REPLACED, OrderEvent.CANCELED], [
+            m.event for m in (parse_message(real_frame("order", e)) for e in ("created", "updated", "replaced", "canceled")) if isinstance(m, OrderUpdate)
+        ])
+        self.assertIsNone(parse_message(real_frame("order", "created")).fill)  # type: ignore[union-attr]
+
+    def test_a_position_is_a_change_with_closed_and_a_nullable_entry_price(self) -> None:
+        change = parse_message(real_frame("position"))
+        assert isinstance(change, PositionUpdate)
+
+        self.assertEqual(("BTC-USD", "long", False), (change.data.symbol, change.data.side, change.data.closed))
+        self.assertIsNone(change.data.average_entry_price)
+
+    def test_snapshots_hold_typed_orders_or_positions_in_data(self) -> None:
+        orders = parse_message(real_frame("snapshot", "orders"))
+        positions = parse_message(real_frame("snapshot", "positions"))
+        assert isinstance(orders, Snapshot) and isinstance(positions, Snapshot)
+
+        self.assertIsInstance(orders.data[0], StreamOrder)
+        self.assertIsInstance(positions.data[0], StreamPosition)
+        self.assertEqual("46533.561", positions.data[0].average_entry_price)  # type: ignore[union-attr]
+
+    async def test_a_stream_yields_each_real_frame_typed(self) -> None:
+        clock = FakeClock()
+        gateway = FakeGateway(clock)
+        stream = Stream("market", Subscription.quotes(["AAPL"]), open_session=gateway.open_session, connect=gateway.connect, clock=clock)
+        received: List[Message] = []
+
+        async def read() -> None:
+            async for message in stream:
+                received.append(message)
+
+        task = asyncio.create_task(read())
+        await clock.settle()
+        frames = [f for f in real_frames() if f["type"] in ("hello", "snapshot", "order", "position")]
+
+        for frame in frames:
+            gateway.sockets[0].push(frame)
+
+        await clock.settle()
+        await stream.close()
+        await asyncio.gather(task, return_exceptions=True)
+        expected = {"hello": Hello, "snapshot": Snapshot, "order": OrderUpdate, "position": PositionUpdate}
+
+        self.assertEqual([expected[f["type"]] for f in frames], [type(m) for m in received])
 
 
 if __name__ == "__main__":

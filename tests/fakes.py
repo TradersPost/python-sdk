@@ -4,6 +4,7 @@ import asyncio
 import heapq
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from traderspost.models import StreamingSession
@@ -149,17 +150,23 @@ def quote(symbol: str = "AAPL", bid: str = "10.5") -> Dict[str, Any]:
     }
 
 
+def real_frames() -> List[Dict[str, Any]]:
+    """Frames the real gateway sent for a paper Alpaca account (ids replaced), in the order it sent them: one of each type."""
+    return list(json.loads((Path(__file__).parent / "real_frames.json").read_text()))
+
+
+def real_frame(kind: str, event: Optional[str] = None) -> Dict[str, Any]:
+    """The real frame of a type (and an order event, or a snapshot's stream)."""
+    for frame in real_frames():
+        if frame["type"] == kind and (event is None or event in (frame.get("event"), frame.get("stream"))):
+            return frame
+
+    raise LookupError(f"no real {kind} frame {event}")
+
+
 def order(seq: int) -> Dict[str, Any]:
-    return {
-        "type": "order",
-        "ts": "2027-01-01T00:00:00Z",
-        "subscriptions": ["sub_2"],
-        "connection_account_id": "00000000-0000-4000-8000-000000000001",
-        "mode": "paper",
-        "broker_slug": "alpaca",
-        "platform_broker_slug": "alpaca",
-        "stream": "orders",
-        "seq": seq,
-        "event": "filled",
-        "data": {"id": f"o{seq}", "symbol": "AAPL", "status": "filled", "quantity": "1", "filled_quantity": "1"},
-    }
+    """A real ``filled`` order frame with another ``seq``."""
+    frame = real_frame("order", "filled")
+    frame["seq"] = seq
+
+    return frame
