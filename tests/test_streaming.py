@@ -1,5 +1,7 @@
 import asyncio
+import importlib.util
 import json
+import ssl
 import random
 import sys
 import threading
@@ -8,6 +10,7 @@ from typing import Any, List, Optional
 from unittest import mock
 
 from fakes import FakeClock, FakeGateway, FakeSocket, order, quote
+from tls import OPENSSL, Authority
 
 from traderspost import AsyncClient, Client, ConfigurationError, InvalidArgumentError, StreamClosedError, StreamFatalError, StreamReplacedError
 from traderspost.stream_messages import (
@@ -23,7 +26,9 @@ from traderspost.stream_messages import (
     Unknown,
     parse_message,
 )
-from traderspost.streaming import HandshakeError, Stream, Subscription, SyncStream, gateway_origin, move_to_gateway, websockets_connect
+from traderspost.streaming import HandshakeError, SocketClosed, Stream, Subscription, SyncStream, gateway_origin, move_to_gateway, websockets_connect
+
+WEBSOCKETS = importlib.util.find_spec("websockets") is not None
 
 
 class StreamTest(unittest.IsolatedAsyncioTestCase):
@@ -607,6 +612,126 @@ class ConnectorTest(unittest.IsolatedAsyncioTestCase):
         self.assertIs(context, captured["ssl"])
         self.assertIsNone(captured["ping_interval"])
         self.assertEqual({"Authorization": "Bearer tkt"}, captured["additional_headers"])
+
+
+@unittest.skipUnless(WEBSOCKETS, "websockets is not installed")
+@unittest.skipUnless(OPENSSL, "needs the openssl command line to make a certificate authority")
+class SecureConnectorTest(unittest.IsolatedAsyncioTestCase):
+    """The default connector on a real ``wss://`` server whose certificate a throwaway CA signed."""
+
+    async def asyncSetUp(self) -> None:
+        self.authority = Authority()
+        self.addCleanup(self.authority.close)
+        self.protocol = FakeGateway(FakeClock()).hello()
+
+        async def handler(connection: Any) -> None:
+            await connection.send(json.dumps(self.protocol))
+            await connection.wait_closed()
+
+        from websockets.asyncio.server import serve
+
+        server = await serve(handler, "127.0.0.1", 0, ssl=self.authority.server_context(), subprotocols=["traderspost.v1"])  # type: ignore[list-item]
+        self.addAsyncCleanup(self.stop, server)
+        self.url = f"wss://127.0.0.1:{server.sockets[0].getsockname()[1]}/stream/market"
+
+    @staticmethod
+    async def stop(server: Any) -> None:
+        server.close()
+        await server.wait_closed()
+
+    async def hello_over(self, connect: Any) -> str:
+        socket = await connect(self.url, "traderspost.v1", "ticket-1")
+
+        try:
+            return str(json.loads(await socket.recv())["type"])
+        finally:
+            await socket.close()
+
+    async def test_wss_is_trusted_through_ssl_cert_file(self) -> None:
+        with mock.patch.dict("os.environ", {"SSL_CERT_FILE": str(self.authority.ca_file)}):
+            self.assertEqual("hello", await self.hello_over(websockets_connect()))
+
+    async def test_wss_is_trusted_through_an_ssl_context(self) -> None:
+        self.assertEqual("hello", await self.hello_over(websockets_connect(ssl=self.authority.client_context())))
+
+    async def test_wss_with_an_untrusted_authority_is_refused_by_the_certificate_check(self) -> None:
+        with mock.patch.dict("os.environ", {"SSL_CERT_FILE": str(self.authority.ca_file.with_name("none.pem"))}):
+            with self.assertRaises(ssl.SSLCertVerificationError):
+                await self.hello_over(websockets_connect())
+
+    async def test_a_stream_on_wss_connects_and_an_untrusted_authority_ends_it_with_a_typed_error_and_no_retry(self) -> None:
+        gateway = FakeGateway(FakeClock())
+
+        async def session() -> Any:
+            result = await gateway.open_session()
+            result.endpoints.market.url = self.url  # type: ignore[union-attr]
+
+            return result
+
+        other = Authority()
+        self.addCleanup(other.close)
+        kinds: List[str] = []
+        stream = Stream("market", Subscription.quotes(["AAPL"]), open_session=session, connect=websockets_connect(ssl=self.authority.client_context()))
+
+        async with stream:
+            kinds.append(type(await stream.__anext__()).__name__)
+
+        self.assertEqual(["Hello"], kinds)
+
+        untrusted = Stream("market", Subscription.quotes(["AAPL"]), open_session=session, connect=websockets_connect(ssl=other.client_context()))
+
+        with self.assertRaises(StreamFatalError) as caught:
+            async for _ in untrusted:
+                pass
+
+        self.assertIn("certificate", str(caught.exception))
+        self.assertIn("SSL_CERT_FILE", str(caught.exception))
+        self.assertEqual(2, gateway.sessions)  # one for the trusted stream, one attempt for the untrusted one: no retry
+
+
+@unittest.skipUnless(WEBSOCKETS, "websockets is not installed")
+class HandshakeFailureTest(unittest.IsolatedAsyncioTestCase):
+    async def test_a_connection_closed_before_the_upgrade_answer_is_a_closed_socket_not_a_raw_websockets_error(self) -> None:
+        accepted: List[int] = []
+
+        async def close_at_once(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            accepted.append(1)
+            writer.close()
+
+        server = await asyncio.start_server(close_at_once, "127.0.0.1", 0)
+        self.addAsyncCleanup(self.stop, server)
+        port = server.sockets[0].getsockname()[1]
+
+        with self.assertRaises(SocketClosed):
+            await websockets_connect()(f"ws://127.0.0.1:{port}/stream/market", "traderspost.v1", "ticket-1")
+
+        self.assertEqual([1], accepted)
+
+    @staticmethod
+    async def stop(server: Any) -> None:
+        server.close()
+        await server.wait_closed()
+
+    async def test_a_stream_reconnects_after_a_connect_that_ended_before_the_answer_and_a_forbidden_handshake_stays_fatal(self) -> None:
+        clock = FakeClock()
+        gateway = FakeGateway(clock)
+        gateway.refuse.append(SocketClosed(1006, "InvalidMessage"))
+        stream = Stream("market", Subscription.quotes(["AAPL"]), open_session=gateway.open_session, connect=gateway.connect, clock=clock, random=random.Random(1))
+        seen: List[Message] = []
+
+        async def read() -> None:
+            async for message in stream:
+                seen.append(message)
+
+        task = asyncio.create_task(read())
+        self.addAsyncCleanup(stream.close)
+        await clock.settle()
+        await clock.advance(5)
+        self.assertEqual(2, len(gateway.connects))
+        self.assertIsNone([m for m in seen if isinstance(m, Reconnecting)][0].close_code)
+        self.assertIn("closed before", [m for m in seen if isinstance(m, Reconnecting)][0].cause)
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
 
 
 if __name__ == "__main__":

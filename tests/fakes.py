@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from traderspost.models import StreamingSession
-from traderspost.streaming import HandshakeError, Socket, SocketClosed
+from traderspost.streaming import Socket, SocketClosed
 
 WALL_START = 1_800_000_000.0
 
@@ -99,7 +99,7 @@ class FakeGateway:
         self.sessions = 0
         self.connects: List[Tuple[str, str, str]] = []
         self.sockets: List[FakeSocket] = []
-        self.refuse: List[HandshakeError] = []
+        self.refuse: List[Exception] = []
 
     async def open_session(self) -> StreamingSession:
         self.sessions += 1

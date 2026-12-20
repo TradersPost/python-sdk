@@ -24,7 +24,9 @@ Using another WebSocket library (``aiohttp``, ``httpx-ws``...) or a test double:
 ``connect(url, subprotocol, ticket)`` that opens the socket, offering ``subprotocol`` and the header ``Authorization: Bearer <ticket>``,
 and returns a :class:`Socket` (``recv``, ``send``, ``close``). It must raise :class:`SocketClosed` from ``recv`` and ``send`` when the connection ends
 (with the close code the peer sent, or 1006 when it sent none) and :class:`HandshakeError` when the server refuses the upgrade with an HTTP status
-(with ``retry_after`` when the answer had one). Any other ``OSError`` or timeout is treated as a failed connect. :func:`websockets_connect` is the default
+(with ``retry_after`` when the answer had one). A connection that ends before the upgrade answer (a gateway restarting) raises :class:`SocketClosed` from
+``connect`` too. Any other ``OSError`` or timeout is treated as a failed connect, and a certificate the system does not trust (``ssl.SSLCertVerificationError``)
+ends the stream with :class:`StreamFatalError`. :func:`websockets_connect` is the default
 and a model of the contract.
 
 Backpressure: messages wait in a queue of ``queue_size`` (1000). When it is full, the oldest quote of the queue is dropped to make room
@@ -152,7 +154,8 @@ ConnectFactory = Callable[[str, str, str], Awaitable[Socket]]
 
 The contract of a custom connector (``client.stream(..., connect=my_connect)``): it returns a :class:`Socket`, whose ``recv`` and ``send``
 raise :class:`SocketClosed` when the connection ended, and it raises :class:`HandshakeError` when the server answered the upgrade with an HTTP
-status (the stream reconnects after a 429/5xx and stops on a 403). It must not log or keep the ticket. The default is :func:`websockets_connect`.
+status (the stream reconnects after a 429/5xx and stops on a 403), or :class:`SocketClosed` when the connection ended before the answer.
+It must not log or keep the ticket. The default is :func:`websockets_connect`.
 """
 
 SessionOpener = Callable[[], Awaitable[StreamingSession]]
@@ -300,9 +303,14 @@ def websockets_connect(*, open_timeout: float = 10.0, max_size: int = 2**20, ssl
     async def connect(url: str, subprotocol: str, ticket: str) -> Socket:
         try:
             from websockets.asyncio.client import connect as websockets_open
-            from websockets.exceptions import ConnectionClosed, InvalidStatus
+            from websockets.exceptions import ConnectionClosed, InvalidHandshake, InvalidStatus, InvalidURI, WebSocketException
         except ImportError as error:
             raise ConfigurationError('Streaming needs the websockets library: pip install "traderspost[streaming]"') from error
+
+        options: Dict[str, Any] = {}
+
+        if ssl is not None:  # left out, the library builds its default context for wss: the system trust, which honors SSL_CERT_FILE
+            options["ssl"] = ssl
 
         try:
             connection = await websockets_open(
@@ -311,12 +319,20 @@ def websockets_connect(*, open_timeout: float = 10.0, max_size: int = 2**20, ssl
                 additional_headers={"Authorization": f"Bearer {ticket}"},
                 max_size=max_size,
                 open_timeout=open_timeout,
-                ssl=ssl,
                 ping_interval=None,  # the stream pings and watches the silence itself, as the protocol says
+                **options,
             )
         except InvalidStatus as refused:
             after = refused.response.headers.get("Retry-After")
             raise HandshakeError(refused.response.status_code, float(after) if after is not None and after.replace(".", "", 1).isdigit() else None) from None
+        except InvalidURI as bad:
+            raise ConfigurationError(f"The stream address {url!r} is not a WebSocket address: {bad}") from None
+        except ConnectionClosed as closed:
+            received = closed.rcvd
+            raise SocketClosed(received.code if received else 1006, received.reason if received else "closed during the handshake") from None
+        except (InvalidHandshake, WebSocketException, EOFError) as failed:
+            # The connection ended before a valid answer to the upgrade (a gateway restarting, a proxy resetting it), or the answer was not a WebSocket one.
+            raise SocketClosed(1006, f"the handshake failed: {type(failed).__name__}") from None
 
         class _Websocket:
             async def recv(self) -> Union[str, bytes]:
@@ -683,6 +699,14 @@ class Stream:
                 raise StreamFatalError(f"The token has no scope for the {self._endpoint} endpoint.", close_code=4403)
 
             socket = await self._connect(move_to_gateway(endpoint.url, self._gateway), session.subprotocol, endpoint.ticket)
+        except SocketClosed as closed:
+            return _Ended(None, cause=f"closed before the handshake answer ({closed.reason or closed.code})")
+        except _ssl.SSLCertVerificationError as untrusted:
+            raise StreamFatalError(
+                f"{self._endpoint}: the certificate of the stream gateway is not trusted ({untrusted.verify_message}). "
+                "Trust its authority with SSL_CERT_FILE, or pass connect=websockets_connect(ssl=context).",
+                close_code=None,
+            ) from None
         except HandshakeError as refused:
             if refused.status == 403:
                 raise StreamFatalError(f"{self._endpoint}: the handshake was refused with HTTP 403", close_code=4403) from None
