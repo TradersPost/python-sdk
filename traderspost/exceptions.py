@@ -34,6 +34,9 @@ __all__ = [
     "Problem",
     "RateLimitError",
     "ServerError",
+    "StreamClosedError",
+    "StreamFatalError",
+    "StreamReplacedError",
     "TradersPostError",
     "ValidationFailedError",
 ]
@@ -160,6 +163,23 @@ class APIConnectionError(TradersPostError):
 
 class APITimeoutError(APIConnectionError):
     """No answer came in time (``timeout=`` of the client)."""
+
+
+class StreamClosedError(TradersPostError):
+    """A stream ended and is not reconnected. ``close_code`` is the WebSocket close code the server sent, ``reason`` the ``goodbye`` reason."""
+
+    def __init__(self, message: str, *, close_code: Optional[int] = None, reason: Optional[str] = None) -> None:
+        super().__init__(message, code=reason)
+        self.close_code = close_code
+        self.reason = reason
+
+
+class StreamFatalError(StreamClosedError):
+    """The server refused the stream for good: ``4400`` (a protocol error: fix the client) or ``4403`` (access removed). It is never retried."""
+
+
+class StreamReplacedError(StreamClosedError):
+    """``4409``: a newer connection of the same credential replaced this one. It is not reconnected unless ``reconnect_on_replaced=True``."""
 
 
 def error_for(status: int, message: str, **details: Any) -> TradersPostError:

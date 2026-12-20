@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - run: pip install .
+      - run: pip install '.[streaming]'
       - name: Lint and type-check the hand-written client
         run: |
           python -m pip install ruff mypy types-python-dateutil

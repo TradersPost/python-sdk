@@ -3,6 +3,7 @@ every write, the retries the API invites honoring Retry-After, a pagination iter
 
 from __future__ import annotations
 
+import asyncio
 import email.utils
 import json
 import logging
@@ -14,7 +15,7 @@ import uuid
 from contextvars import ContextVar
 from dataclasses import dataclass
 from types import TracebackType
-from typing import Any, Awaitable, Callable, Generic, Iterator, List, Mapping, Optional, ParamSpec, Tuple, TypeVar, Union
+from typing import Any, Awaitable, Callable, Generic, Iterator, List, Literal, Mapping, Optional, ParamSpec, Sequence, Tuple, TypeVar, Union
 from urllib.parse import urlparse
 
 import urllib3
@@ -27,6 +28,8 @@ from traderspost._generated.exceptions import ApiException
 from traderspost._generated.models.problem import Problem
 from traderspost._operations import AsyncOperations, Operations
 from traderspost._guard import AT_BROKER
+from traderspost.models import StreamingSession
+from traderspost.streaming import Clock, ConnectFactory, Stream, Subscription, SyncStream
 from traderspost.exceptions import APIConnectionError, APITimeoutError, ConfigurationError, FieldIssue, TradersPostError, error_for
 
 _LOG = logging.getLogger("traderspost")
@@ -345,6 +348,37 @@ class Client(Operations):
     def __repr__(self) -> str:
         return f"Client(base_url={self._base_url!r})"
 
+    def stream(
+        self,
+        endpoint: Literal["market", "trading"],
+        subscriptions: Union[Subscription, Sequence[Subscription]],
+        *,
+        connect: Optional[ConnectFactory] = None,
+        clock: Optional[Clock] = None,
+        queue_size: int = 1000,
+        reconnect_on_replaced: bool = False,
+    ) -> SyncStream:
+        """A real-time stream you read with a plain ``for`` loop: ``with client.stream("market", Subscription.quotes(["AAPL"])) as stream``.
+
+        It runs on a background thread. Needs ``pip install "traderspost[streaming]"``. The async twin is :meth:`AsyncClient.stream`.
+        """
+
+        def build(loop: asyncio.AbstractEventLoop) -> Stream:
+            async def open_session() -> StreamingSession:
+                return await loop.run_in_executor(None, self.streaming.open)
+
+            return Stream(
+                endpoint,
+                subscriptions,
+                open_session=open_session,
+                connect=connect,
+                clock=clock,
+                queue_size=queue_size,
+                reconnect_on_replaced=reconnect_on_replaced,
+            )
+
+        return SyncStream(build)
+
     def with_response(self, call: Callable[P, T], /, *args: P.args, **kwargs: P.kwargs) -> Response[T]:
         """Makes a call and answers its result together with the HTTP answer (status, headers, request id, replay flag)::
 
@@ -411,6 +445,30 @@ class AsyncClient(AsyncOperations):
 
     def __repr__(self) -> str:
         return f"AsyncClient(base_url={self._client._base_url!r})"
+
+    def stream(
+        self,
+        endpoint: Literal["market", "trading"],
+        subscriptions: Union[Subscription, Sequence[Subscription]],
+        *,
+        connect: Optional[ConnectFactory] = None,
+        clock: Optional[Clock] = None,
+        queue_size: int = 1000,
+        reconnect_on_replaced: bool = False,
+    ) -> Stream:
+        """A real-time stream of ``"market"`` (quotes) or ``"trading"`` (orders and positions) messages: ``async with client.stream(...) as stream``.
+
+        Needs ``pip install "traderspost[streaming]"``. See :mod:`traderspost.streaming` for what the stream does for you.
+        """
+        return Stream(
+            endpoint,
+            subscriptions,
+            open_session=self.streaming.open,
+            connect=connect,
+            clock=clock,
+            queue_size=queue_size,
+            reconnect_on_replaced=reconnect_on_replaced,
+        )
 
     async def with_response(self, call: Callable[P, Awaitable[T]], /, *args: P.args, **kwargs: P.kwargs) -> Response[T]:
         """Like :meth:`Client.with_response`: ``await client.with_response(client.orders.create, account_id, order)``."""

@@ -1,0 +1,508 @@
+import asyncio
+import json
+import random
+import sys
+import threading
+import unittest
+from typing import Any, List, Optional
+from unittest import mock
+
+from fakes import FakeClock, FakeGateway, FakeSocket, order, quote
+
+from traderspost import AsyncClient, ConfigurationError, StreamClosedError, StreamFatalError, StreamReplacedError
+from traderspost.stream_messages import (
+    AccountStatus,
+    Goodbye,
+    Hello,
+    Message,
+    OrderUpdate,
+    QuoteUpdate,
+    Reconnecting,
+    Snapshot,
+    Subscribed,
+    Unknown,
+    parse_message,
+)
+from traderspost.streaming import HandshakeError, Stream, Subscription, SyncStream, websockets_connect
+
+
+class StreamTest(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        self.clock = FakeClock()
+        self.gateway = FakeGateway(self.clock)
+        self.messages: List[Message] = []
+        self.error: Optional[BaseException] = None
+        self.finished = False
+
+    def stream(self, *subscriptions: Subscription, **options: Any) -> Stream:
+        options.setdefault("random", random.Random(1))
+        stream = Stream(
+            "market",
+            subscriptions or Subscription.quotes(["AAPL", "BTC-USD"]),
+            open_session=self.gateway.open_session,
+            connect=self.gateway.connect,
+            clock=self.clock,
+            **options,
+        )
+        self.addAsyncCleanup(stream.close)
+
+        return stream
+
+    async def run_stream(self, stream: Stream) -> "asyncio.Task[None]":
+        async def collect() -> None:
+            try:
+                async for message in stream:
+                    self.messages.append(message)
+            except BaseException as error:
+                self.error = error
+            finally:
+                self.finished = True
+
+        task = asyncio.create_task(collect())
+        self.addAsyncCleanup(self.cancel, task)
+        await self.clock.settle()
+
+        return task
+
+    @staticmethod
+    async def cancel(task: "asyncio.Task[None]") -> None:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+    async def idle(self, socket: FakeSocket, seconds: float) -> None:
+        """Lets time pass while the server answers every ping, so the socket is never silent."""
+        for _ in range(int(seconds // 10)):
+            socket.push({"type": "pong"})
+            await self.clock.advance(10)
+
+        await self.clock.advance(seconds % 10)
+
+    async def greet(self, index: int = 0, expires_in: float = 900.0) -> FakeSocket:
+        await self.clock.settle()
+        socket = self.gateway.sockets[index]
+        socket.push(self.gateway.hello(expires_in))
+        await self.clock.settle()
+
+        return socket
+
+    def kinds(self, kind: type) -> List[Any]:
+        return [message for message in self.messages if isinstance(message, kind)]
+
+    async def test_it_connects_with_the_subprotocol_and_the_ticket_waits_for_hello_then_subscribes(self) -> None:
+        await self.run_stream(self.stream())
+        await self.clock.settle()
+
+        self.assertEqual([("wss://stream.test/market", "traderspost.v1", "ticket-1")], self.gateway.connects)
+        self.assertEqual([], self.gateway.sockets[0].sent)
+
+        socket = await self.greet()
+
+        self.assertIsInstance(self.messages[0], Hello)
+        self.assertEqual({"op": "subscribe", "id": "s1", "channels": ["quotes"], "symbols": ["AAPL", "BTC-USD"]}, socket.sent[0])
+
+    async def test_a_quote_is_typed_with_decimals_as_strings(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet()
+        socket.push(quote(bid="189.12"))
+        await self.clock.settle()
+
+        update = self.kinds(QuoteUpdate)[0]
+        self.assertEqual("189.12", update.data.bid)
+        self.assertEqual("AAPL", update.data.symbol)
+        self.assertEqual("realtime", update.data.status)
+        self.assertEqual("massive", update.source.source)
+
+    async def test_it_pings_every_twenty_seconds_with_an_id(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet()
+
+        await self.clock.advance(20)
+        socket.push({"type": "pong", "id": "p1"})
+        await self.clock.advance(20)
+
+        self.assertEqual(["p1", "p2"], [ping["id"] for ping in socket.ops("ping")])
+
+    async def test_sixty_seconds_of_silence_reconnects_with_a_new_session(self) -> None:
+        await self.run_stream(self.stream())
+        first = await self.greet()
+
+        await self.clock.advance(60)
+
+        self.assertEqual(1000, first.closed_with)
+        self.assertEqual("silence", self.kinds(Reconnecting)[0].cause)
+
+        await self.clock.advance(3)
+
+        self.assertEqual(2, self.gateway.sessions)
+        self.assertEqual("ticket-2", self.gateway.connects[1][2])
+
+    async def test_it_subscribes_again_after_every_reconnect(self) -> None:
+        await self.run_stream(self.stream(Subscription.quotes(["AAPL"]), Subscription.trading()))
+        first = await self.greet()
+        first.end(1006)
+        await self.clock.advance(3)
+        second = await self.greet(1)
+
+        self.assertEqual(first.ops("subscribe"), second.ops("subscribe"))
+        self.assertEqual(["s1", "s2"], [command["id"] for command in second.ops("subscribe")])
+
+    async def test_it_renews_the_session_before_it_ends_with_the_new_ticket(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet(expires_in=900)
+
+        await self.idle(socket, 719)
+        self.assertEqual(1, self.gateway.sessions)
+
+        await self.idle(socket, 2)
+        self.assertEqual(2, self.gateway.sessions)
+        self.assertEqual([{"op": "reauthorize", "id": "r1", "ticket": "ticket-2"}], socket.ops("reauthorize"))
+
+        socket.push({"type": "reauthorized", "ts": self.clock.iso(0), "expires_at": self.clock.iso(900)})
+        await self.clock.settle()
+        await self.idle(socket, 721)
+        self.assertEqual(3, self.gateway.sessions)
+        self.assertEqual(1, len(self.gateway.connects))
+
+    async def test_4403_and_4400_are_fatal_and_never_retried(self) -> None:
+        for code in (4403, 4400):
+            with self.subTest(code=code):
+                self.setUp()
+                task = await self.run_stream(self.stream())
+                (await self.greet()).end(code)
+                await self.clock.advance(120)
+                await task
+
+                self.assertIsInstance(self.error, StreamFatalError)
+                assert isinstance(self.error, StreamFatalError)
+                self.assertEqual(code, self.error.close_code)
+                self.assertEqual(1, len(self.gateway.connects))
+
+    async def test_4410_ends_the_iteration_without_an_error(self) -> None:
+        await self.run_stream(self.stream())
+        (await self.greet()).end(4410)
+        await self.clock.advance(120)
+
+        self.assertTrue(self.finished)
+        self.assertIsNone(self.error)
+        self.assertEqual(1, len(self.gateway.connects))
+
+    async def test_4409_replaced_is_surfaced_and_not_reconnected(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet()
+        socket.push({"type": "goodbye", "ts": self.clock.iso(0), "reason": "replaced"})
+        socket.end(4409)
+        await self.clock.advance(120)
+
+        self.assertIsInstance(self.error, StreamReplacedError)
+        self.assertEqual("replaced", self.kinds(Goodbye)[0].reason)
+        self.assertEqual(1, len(self.gateway.connects))
+
+    async def test_4409_reconnects_when_asked_to(self) -> None:
+        await self.run_stream(self.stream(reconnect_on_replaced=True))
+        (await self.greet()).end(4409)
+        await self.clock.advance(3)
+
+        self.assertEqual(2, len(self.gateway.connects))
+
+    async def test_a_goodbye_with_reconnect_after_sets_the_wait_with_a_jitter_of_up_to_one_and_a_half_times_it(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet()
+        socket.push({"type": "goodbye", "ts": self.clock.iso(0), "reason": "going_away", "reconnect_after_ms": 5000})
+        socket.end(4503)
+        await self.clock.settle()
+
+        delay = self.kinds(Reconnecting)[0].delay
+        self.assertGreaterEqual(delay, 5.0)
+        self.assertLessEqual(delay, 12.5)
+
+        await self.clock.advance(delay - 0.1)
+        self.assertEqual(1, len(self.gateway.connects))
+        await self.clock.advance(0.2)
+        self.assertEqual(2, len(self.gateway.connects))
+
+    async def test_a_handshake_refused_with_retry_after_waits_that_long(self) -> None:
+        self.gateway.refuse.append(HandshakeError(503, 7.0))
+        await self.run_stream(self.stream())
+        await self.clock.settle()
+
+        self.assertEqual(7.0, self.kinds(Reconnecting)[0].delay)
+        await self.clock.advance(6.9)
+        self.assertEqual(1, len(self.gateway.connects))
+        await self.clock.advance(0.2)
+        self.assertEqual(2, len(self.gateway.connects))
+
+    async def test_a_forbidden_handshake_is_fatal(self) -> None:
+        self.gateway.refuse.append(HandshakeError(403))
+        task = await self.run_stream(self.stream())
+        await task
+
+        self.assertIsInstance(self.error, StreamFatalError)
+
+    async def test_the_backoff_grows_and_restarts_once_a_connection_stayed_up(self) -> None:
+        await self.run_stream(self.stream())
+        delays: List[float] = []
+
+        for index in range(3):
+            (await self.greet(index)).end(1006)
+            await self.clock.settle()
+            delays.append(self.kinds(Reconnecting)[-1].delay)
+            await self.clock.advance(delays[-1] + 0.01)
+
+        self.assertTrue(1.0 <= delays[0] < 2.0 and 2.0 <= delays[1] < 3.0 and 4.0 <= delays[2] < 5.0, delays)
+
+        socket = await self.greet(3)
+        await self.clock.advance(40)
+        socket.push({"type": "pong"})
+        socket.end(1006)
+        await self.clock.settle()
+
+        self.assertLess(self.kinds(Reconnecting)[-1].delay, 2.0)
+
+    async def test_close_interrupts_a_backoff_at_once(self) -> None:
+        stream = self.stream()
+        task = await self.run_stream(stream)
+        (await self.greet()).end(1006)
+        await self.clock.settle()
+        self.assertEqual(1, len(self.kinds(Reconnecting)))
+
+        await stream.close()
+        await task
+
+        self.assertTrue(self.finished)
+        self.assertEqual(1, len(self.gateway.connects))
+
+    async def test_an_unknown_message_and_an_unknown_field_never_crash_the_stream(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet()
+        socket.push({"type": "future.thing", "x": 1})
+        socket.push({**quote(), "brand_new": "yes"})
+        socket.push({"type": "quote", "data": "not an object"})
+        socket.push_raw("not json")
+        socket.push({"type": "account.status", "connection_account_id": "a", "mode": "elsewhere", "broker_slug": "b", "platform_broker_slug": "b", "channel": "quotes", "state": "open"})
+        await self.clock.settle()
+
+        unknown = self.kinds(Unknown)
+        self.assertEqual("future.thing", unknown[0].type)
+        self.assertEqual({"type": "future.thing", "x": 1}, unknown[0].raw)
+        self.assertEqual("yes", self.kinds(QuoteUpdate)[0].model_extra["brand_new"])  # type: ignore[index]
+        self.assertEqual(3, len(unknown))
+        self.assertEqual("elsewhere", self.kinds(AccountStatus)[0].mode)
+
+    async def test_a_snapshot_reads_its_items_by_stream(self) -> None:
+        snapshot = parse_message(
+            {
+                "type": "snapshot", "subscription_id": "sub", "connection_account_id": "a", "mode": "live", "broker_slug": "b", "platform_broker_slug": "b",
+                "stream": "positions", "seq": 3, "as_of": "2027-01-01T00:00:00Z", "reason": "subscribe", "part": 1, "parts": 1,
+                "data": [{"symbol": "AAPL", "asset_class": "us_equity", "side": "long", "quantity": "2", "average_entry_price": "1", "unrealized_pl": "0", "market_value": "2"}],
+            }
+        )
+
+        self.assertIsInstance(snapshot, Snapshot)
+        assert isinstance(snapshot, Snapshot)
+        self.assertEqual("2", snapshot.data[0].quantity)
+
+    async def test_a_slow_consumer_loses_old_quotes_never_orders(self) -> None:
+        stream = self.stream(queue_size=3)
+        await stream.start()
+        socket = await self.greet()
+
+        for number in range(10):
+            socket.push(quote(bid=str(number)))
+        socket.push(order(1))
+        socket.push(order(2))
+        socket.push(order(3))
+        socket.push(order(4))
+        await self.clock.settle()
+
+        self.assertGreater(stream.dropped_quotes, 0)
+
+        received = [await stream.__anext__() for _ in range(5)]
+
+        self.assertEqual([1, 2, 3, 4], [message.seq for message in received if isinstance(message, OrderUpdate)])
+
+    async def test_subscribe_and_unsubscribe_while_connected(self) -> None:
+        stream = self.stream()
+        await self.run_stream(stream)
+        socket = await self.greet()
+        extra = Subscription.quotes(["MSFT"], min_interval_ms=250)
+
+        await stream.subscribe(extra)
+        self.assertEqual({"op": "subscribe", "id": "s2", "channels": ["quotes"], "symbols": ["MSFT"], "min_interval_ms": 250}, socket.sent[-1])
+
+        socket.push({"type": "subscribed", "id": "s2", "subscription_id": "sub_9", "ts": self.clock.iso(0)})
+        await self.clock.settle()
+        self.assertIsInstance(self.kinds(Subscribed)[0], Subscribed)
+
+        await stream.unsubscribe(extra)
+        self.assertEqual({"op": "unsubscribe", "id": "us2", "subscription_id": "sub_9"}, socket.sent[-1])
+
+        await stream.resync(Subscription.trading())  # unknown to the stream: nothing is sent
+        self.assertEqual(0, len(socket.ops("resync")))
+
+    async def test_the_subscription_commands_follow_the_protocol(self) -> None:
+        self.assertEqual({"op": "subscribe", "id": "a", "channels": ["orders", "positions"]}, Subscription.trading().command("a"))
+        self.assertEqual(
+            {"op": "subscribe", "id": "a", "channels": ["orders"], "accounts": ["x"], "asset_classes": ["us_equity"], "events": ["filled"]},
+            Subscription.trading(positions=False, accounts=["x"], asset_classes=["us_equity"], events=["filled"]).command("a"),
+        )
+        self.assertEqual({"op": "subscribe", "id": "a", "channels": ["quotes"], "symbols": ["AAPL"], "sources": ["massive"]}, Subscription.quotes(["AAPL"], sources=["massive"]).command("a"))
+
+    async def test_close_is_idempotent_and_leaves_no_task_behind(self) -> None:
+        stream = self.stream()
+        await self.run_stream(stream)
+        socket = await self.greet()
+
+        await stream.close()
+        await stream.close()
+        await self.clock.settle()
+
+        self.assertEqual(1000, socket.closed_with)
+        self.assertTrue(self.finished)
+        leftovers = [task for task in asyncio.all_tasks() if task is not asyncio.current_task() and not task.done() and "collect" not in repr(task)]
+        self.assertEqual([], leftovers)
+
+    async def test_close_while_cancelled_still_ends_the_stream(self) -> None:
+        stream = self.stream()
+        await self.run_stream(stream)
+        socket = await self.greet()
+
+        closing = asyncio.create_task(stream.close())
+        await asyncio.sleep(0)
+        closing.cancel()
+        await asyncio.gather(closing, return_exceptions=True)
+        await self.clock.settle()
+
+        self.assertEqual(1000, socket.closed_with)
+        self.assertTrue(self.finished)
+
+    async def test_a_token_with_no_scope_for_the_endpoint_is_fatal_and_no_message_holds_a_ticket(self) -> None:
+        gateway = FakeGateway(self.clock, endpoint="trading")
+        stream = Stream("market", Subscription.quotes(["AAPL"]), open_session=gateway.open_session, connect=gateway.connect, clock=self.clock)
+        self.addAsyncCleanup(stream.close)
+
+        with self.assertRaises(StreamFatalError) as raised:
+            await stream.__anext__()
+
+        self.assertNotIn("ticket-", str(raised.exception))
+        self.assertEqual([], gateway.connects)
+
+    async def test_max_connects_gives_up(self) -> None:
+        self.gateway.refuse.extend([HandshakeError(503, 1.0), HandshakeError(503, 1.0)])
+        task = await self.run_stream(self.stream(max_connects=2))
+        await self.clock.advance(10)
+        await task
+
+        self.assertIsInstance(self.error, StreamClosedError)
+
+    async def test_without_the_websockets_library_it_says_what_to_install(self) -> None:
+        blocked = {"websockets": None, "websockets.asyncio": None, "websockets.asyncio.client": None, "websockets.exceptions": None}
+
+        with mock.patch.dict(sys.modules, blocked), self.assertRaises(ConfigurationError) as raised:
+            await websockets_connect()("ws://127.0.0.1:1", "traderspost.v1", "t")
+
+        self.assertIn('pip install "traderspost[streaming]"', str(raised.exception))
+        self.assertNotIn("ws://", str(raised.exception))
+
+    def test_an_unknown_endpoint_is_refused(self) -> None:
+        with self.assertRaises(ConfigurationError):
+            Stream("other", Subscription.quotes(["AAPL"]), open_session=self.gateway.open_session)  # type: ignore[arg-type]
+
+
+class ClientWiringTest(unittest.IsolatedAsyncioTestCase):
+    async def test_the_async_client_opens_a_session_over_http_for_every_connection(self) -> None:
+        from test_client import Server
+
+        clock = FakeClock()
+        gateway = FakeGateway(clock)
+        session = (await gateway.open_session()).model_dump(mode="json")
+        server = Server(lambda path, attempt: (201, {}, session))
+        self.addCleanup(server.close)
+        opened: List[FakeSocket] = []
+
+        async def connect(url: str, subprotocol: str, ticket: str) -> FakeSocket:
+            socket = FakeSocket()
+            socket.push(gateway.hello())
+            opened.append(socket)
+
+            return socket
+
+        async with AsyncClient("t0ken", base_url=server.url) as client:
+            async with client.stream("market", Subscription.quotes(["AAPL"]), connect=connect) as stream:  # type: ignore[arg-type]
+                message = await stream.__anext__()
+
+        self.assertIsInstance(message, Hello)
+        self.assertEqual("/v1/streaming/sessions", server.seen[0]["path"])
+        self.assertEqual(b"{}", server.seen[0]["body"])
+
+
+class SyncStreamTest(unittest.TestCase):
+    def test_a_for_loop_reads_the_messages_and_close_stops_the_thread(self) -> None:
+        clock = FakeClock()
+        gateway = FakeGateway(clock)
+        opened: List[FakeSocket] = []
+
+        async def connect(url: str, subprotocol: str, ticket: str) -> FakeSocket:
+            socket = FakeSocket()
+            socket.push(gateway.hello())
+            socket.push(quote())
+            opened.append(socket)
+
+            return socket
+
+        def build(loop: "asyncio.AbstractEventLoop") -> Stream:
+            return Stream("market", Subscription.quotes(["AAPL"]), open_session=gateway.open_session, connect=connect)  # type: ignore[arg-type]
+
+        before = threading.active_count()
+
+        with SyncStream(build) as stream:
+            kinds = []
+
+            for message in stream:
+                kinds.append(type(message).__name__)
+
+                if len(kinds) == 2:
+                    break
+
+        self.assertEqual(["Hello", "QuoteUpdate"], kinds)
+        self.assertEqual("AAPL", json.loads(json.dumps(opened[0].sent[0]))["symbols"][0])
+        self.assertEqual(before, threading.active_count())
+
+
+class WebsocketsTest(unittest.IsolatedAsyncioTestCase):
+    async def test_the_default_connection_offers_the_subprotocol_and_a_bearer_ticket(self) -> None:
+        try:
+            from websockets.asyncio.server import serve
+        except ImportError:
+            self.skipTest("websockets is not installed")
+
+        seen: List[Any] = []
+
+        async def handler(connection: Any) -> None:
+            seen.append((connection.subprotocol, connection.request.headers.get("Authorization")))
+            clock = FakeClock()
+            await connection.send(json.dumps(FakeGateway(clock).hello()))
+            command = json.loads(await connection.recv())
+            seen.append(command["op"])
+            await connection.send(json.dumps(quote()))
+            await connection.close(4410)
+
+        async with serve(handler, "127.0.0.1", 0, subprotocols=["traderspost.v1"]) as server:  # type: ignore[list-item]
+            port = server.sockets[0].getsockname()[1]
+            gateway = FakeGateway(FakeClock())
+
+            async def session() -> Any:
+                result = await gateway.open_session()
+                result.endpoints.market.url = f"ws://127.0.0.1:{port}"  # type: ignore[union-attr]
+
+                return result
+
+            stream = Stream("market", Subscription.quotes(["AAPL"]), open_session=session)
+            kinds = [type(message).__name__ async for message in stream]
+
+        self.assertEqual([("traderspost.v1", "Bearer ticket-1"), "subscribe"], seen)
+        self.assertEqual(["Hello", "QuoteUpdate"], kinds)
+        self.assertEqual(4410, stream.close_code)
+
+
+if __name__ == "__main__":
+    unittest.main()

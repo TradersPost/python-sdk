@@ -170,6 +170,66 @@ request, status, request id and retry (never the token or a body).
 An enum value this version does not know (a new status the server sends) is kept as the raw string and never fails the call;
 the known values are typed members (`order.status == "filled"` and `OrderStatus.FILLED` both work).
 
+## Streaming
+
+Real-time quotes (the `market` endpoint) and orders and positions (the `trading` endpoint) come over WebSockets. Install the extra:
+
+```sh
+pip install "traderspost[streaming]"
+```
+
+A stream is an async iterator of typed messages (`QuoteUpdate`, `OrderUpdate`, `PositionUpdate`, `Snapshot`, `AccountStatus`...; decimals are strings). It opens a new session for every connection, subscribes, pings, renews its session before it ends, and reconnects with a back-off, subscribing again each time, so the loop just reads:
+
+```python
+import asyncio
+
+from traderspost import AsyncClient
+from traderspost.stream_messages import QuoteUpdate, Reconnecting
+from traderspost.streaming import Subscription
+
+
+async def main() -> None:
+    async with AsyncClient() as client:
+        async with client.stream("market", Subscription.quotes(["AAPL", "BTC-USD"])) as stream:
+            async for message in stream:
+                if isinstance(message, QuoteUpdate):
+                    print(message.data.symbol, message.data.bid, message.data.ask)
+                elif isinstance(message, Reconnecting):
+                    print("reconnecting in", round(message.delay, 1), "seconds")
+
+
+asyncio.run(main())
+```
+
+Without asyncio, the same stream is a plain `for` loop on a background thread (`Client` instead of `AsyncClient`):
+
+```python
+from traderspost import Client, StreamFatalError
+from traderspost.stream_messages import OrderUpdate, PositionUpdate, Snapshot
+from traderspost.streaming import Subscription
+
+client = Client()
+
+try:
+    with client.stream("trading", Subscription.trading()) as stream:
+        for message in stream:
+            if isinstance(message, Snapshot):
+                print("snapshot of", message.stream, "with", len(message.data), "items")
+            elif isinstance(message, OrderUpdate):
+                print(message.event, message.data.symbol, message.data.status, message.data.filled_quantity)
+            elif isinstance(message, PositionUpdate):
+                print("position", message.data.symbol, message.data.quantity)
+except StreamFatalError as error:
+    print("the stream was refused:", error.close_code)
+```
+
+* A message type or field this version does not know never breaks the stream: it arrives as `Unknown` (with the raw JSON), and an enum value it does not know is kept as the raw string.
+* `Reconnecting` tells you the socket dropped: what you hold from it is stale, and the new connection starts with new snapshots.
+* `4400` and `4403` raise `StreamFatalError` and are never retried. `4409` (a newer connection replaced this one) raises `StreamReplacedError`: reconnecting would take it back, so pass `reconnect_on_replaced=True` to opt in. `4410` (nothing to watch) ends the loop.
+* The queue holds 1000 messages (`queue_size=`). When you read slower than the quotes arrive, the oldest quotes are dropped (`stream.dropped_quotes` counts them). Orders, positions and snapshots are never dropped: the stream stops reading the socket until you catch up.
+* `await stream.close()` (or leaving the `async with`) is safe to call twice and from a cancelled task, and it releases the socket and every task. Pass `connect=` and `clock=` to a stream to test your code without a network or real time.
+* The stream never uses the reconnect of the `websockets` library: a ticket works once, so every connection needs a new session.
+
 ## Retries and idempotency
 
 Every write (`POST`, `PUT`, `PATCH`, `DELETE`) carries an `Idempotency-Key`, a random UUID per call; pass `idempotency_key="..."` to

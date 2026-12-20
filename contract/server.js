@@ -44,11 +44,17 @@ function problem(status, pathname) {
         status,
         code: (titles[status] || 'error').toLowerCase().replace(/ /g, '_'),
         detail: 'The mock answers ' + status + ' for ' + pathname + '.',
-        docs_url: 'https://docs.traderspost.io/docs/developer-resources/public-api-errors',
+        docs_url:
+            'https://docs.traderspost.io/docs/developer-resources/public-api-errors',
         request_id: 'req-' + status,
     }
     if (status === 422)
-        body.errors = [{ field: 'quantity', message: 'Must be a decimal sent as a string.' }]
+        body.errors = [
+            {
+                field: 'quantity',
+                message: 'Must be a decimal sent as a string.',
+            },
+        ]
     return body
 }
 
@@ -149,7 +155,9 @@ const server = http.createServer((request, response) => {
                         : wanted.status === 503
                           ? { 'Retry-After': '0' }
                           : {}
-                const payload = JSON.stringify(problem(wanted.status, url.pathname))
+                const payload = JSON.stringify(
+                    problem(wanted.status, url.pathname),
+                )
                 response.writeHead(wanted.status, {
                     'Content-Type': 'application/problem+json',
                     'Content-Length': Buffer.byteLength(payload),
