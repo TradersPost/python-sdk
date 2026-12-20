@@ -106,6 +106,36 @@ function send(response, status, body, type) {
     response.end(payload)
 }
 
+// Remembers the request for /__requests and returns its headers, lower-cased.
+function record(request, url, raw) {
+    const headers = {}
+    for (const [name, value] of Object.entries(request.headers))
+        headers[name.toLowerCase()] = value
+    requests.push({
+        method: request.method,
+        path: url.pathname,
+        query: Object.fromEntries(url.searchParams),
+        headers,
+        body: raw,
+    })
+    return headers
+}
+
+// Like the API: a body, when there is one, is a JSON object. The JSON text `null` is what a client that serializes an unset body sends.
+function bodyIsNotAnObject(method, raw) {
+    if (raw === '' || !['POST', 'PUT', 'PATCH'].includes(method)) return false
+    try {
+        const parsed = JSON.parse(raw)
+        return (
+            parsed === null ||
+            typeof parsed !== 'object' ||
+            Array.isArray(parsed)
+        )
+    } catch (error) {
+        return true
+    }
+}
+
 const server = http.createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost')
     let raw = ''
@@ -124,16 +154,7 @@ const server = http.createServer((request, response) => {
             return
         }
 
-        const headers = {}
-        for (const [name, value] of Object.entries(request.headers))
-            headers[name.toLowerCase()] = value
-        requests.push({
-            method: request.method,
-            path: url.pathname,
-            query: Object.fromEntries(url.searchParams),
-            headers,
-            body: raw,
-        })
+        const headers = record(request, url, raw)
 
         if (headers.authorization !== 'Bearer ' + fixtures.token) {
             send(
@@ -144,18 +165,20 @@ const server = http.createServer((request, response) => {
             )
             return
         }
-        // Like the API: a body, when there is one, is a JSON object. The JSON text `null` is what a client that serializes an unset body sends.
-        if (raw !== '' && ['POST', 'PUT', 'PATCH'].includes(request.method)) {
-            let parsed
-            try {
-                parsed = JSON.parse(raw)
-            } catch (error) {
-                parsed = undefined
-            }
-            if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                send(response, 400, { type: 'about:blank', title: 'Bad request', status: 400, code: 'invalid_json', detail: 'The body must be a JSON object.' }, 'application/problem+json')
-                return
-            }
+        if (bodyIsNotAnObject(request.method, raw)) {
+            send(
+                response,
+                400,
+                {
+                    type: 'about:blank',
+                    title: 'Bad request',
+                    status: 400,
+                    code: 'invalid_json',
+                    detail: 'The body must be a JSON object.',
+                },
+                'application/problem+json',
+            )
+            return
         }
         const wanted = scenario(url.pathname)
         if (wanted !== null) {
