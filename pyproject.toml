@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "traderspost"
+version = "0.1.0"
+description = "The TradersPost API client for Python."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["traderspost", "trading", "api", "sdk"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+dependencies = ["urllib3>=2.1,<3", "python-dateutil>=2.8.2", "pydantic>=2", "typing-extensions>=4.7"]
+
+[project.urls]
+Documentation = "https://docs.traderspost.io"
+Source = "https://github.com/TradersPost/traderspost-python"
+Issues = "https://github.com/TradersPost/traderspost-python/issues"
+
+[tool.setuptools]
+packages = ["traderspost", "traderspost._generated", "traderspost._generated.api", "traderspost._generated.models"]
+
+[tool.setuptools.package-data]
+traderspost = ["py.typed"]
+"traderspost._generated" = ["py.typed"]
+
+[tool.ruff]
+line-length = 200
+extend-exclude = ["traderspost/_generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"traderspost/_operations.py" = ["E501"]
+
+[tool.mypy]
+strict = true
+files = ["traderspost", "examples"]
+exclude = ["traderspost/_generated/"]
+
+[[tool.mypy.overrides]]
+module = ["traderspost._generated.*"]
+ignore_errors = true
+follow_imports = "silent"
+implicit_reexport = true

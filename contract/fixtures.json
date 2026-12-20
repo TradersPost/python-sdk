@@ -1,0 +1,1232 @@
+{
+    "token": "contract-test-token",
+    "operations": {
+        "GET /v1/account": {
+            "status": 200,
+            "body": {
+                "id": "9a4c2e17-3d58-4b60-a1f9-7c0e5d8b3a26",
+                "name": "Wage Capital",
+                "status": "paid",
+                "timezone": "America/New_York",
+                "is_active": true
+            }
+        },
+        "POST /v1/strategies/{id}/enable": {
+            "status": 200,
+            "body": {
+                "dry_run": false,
+                "result": {
+                    "id": "8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11",
+                    "enabled": true,
+                    "changed": true
+                },
+                "preview": null
+            }
+        },
+        "POST /v1/strategies/{id}/enable?dry_run=true": {
+            "status": 200,
+            "example": "dry_run",
+            "body": {
+                "dry_run": true,
+                "result": null,
+                "preview": {
+                    "would_change": [
+                        {
+                            "id": "b80bb774-0288-4fda-81f2-01890375a60c",
+                            "name": "Momentum"
+                        }
+                    ],
+                    "unchanged": ["8d7b3d6b-83c0-4a51-87ea-c07e1aac94b7"],
+                    "not_found": ["7500611b-f703-40bc-899d-25c354e7b647"]
+                }
+            }
+        },
+        "POST /v1/connection-accounts/{id}/orders": {
+            "status": 201,
+            "body": {
+                "dry_run": false,
+                "result": {
+                    "status": "submitted",
+                    "order": {
+                        "id": "ord_8c41",
+                        "symbol": "AAPL",
+                        "asset_class": "us_equity",
+                        "side": "buy",
+                        "instruction": "buy",
+                        "type": "limit",
+                        "status": "new",
+                        "quantity": "10",
+                        "filled_quantity": "0",
+                        "notional": null,
+                        "estimated_quantity": null,
+                        "limit_price": "190.5",
+                        "stop_price": null,
+                        "trail_type": null,
+                        "trail_price": null,
+                        "trail_percent": null,
+                        "time_in_force": "day",
+                        "good_until_date": null,
+                        "extended_hours": false,
+                        "client_order_id": "5b0c2f4e-9a1d-5c3b-8e7f-2d4a6c8e0b13",
+                        "order_class": "bracket",
+                        "option_type": null,
+                        "expiration_date": null,
+                        "parent_order_id": null,
+                        "replaces": null,
+                        "replaced_by": null,
+                        "reject_reason": null,
+                        "legs": [
+                            {
+                                "id": "ord_8c42",
+                                "symbol": "AAPL",
+                                "asset_class": "us_equity",
+                                "side": "sell",
+                                "instruction": "sell",
+                                "type": "limit",
+                                "status": "new",
+                                "quantity": "10",
+                                "filled_quantity": "0",
+                                "notional": null,
+                                "estimated_quantity": null,
+                                "limit_price": "200",
+                                "stop_price": null,
+                                "trail_type": null,
+                                "trail_price": null,
+                                "trail_percent": null,
+                                "time_in_force": "day",
+                                "good_until_date": null,
+                                "extended_hours": false,
+                                "client_order_id": "5b0c2f4e-9a1d-5c3b-8e7f-2d4a6c8e0b13",
+                                "order_class": "bracket",
+                                "option_type": null,
+                                "expiration_date": null,
+                                "parent_order_id": "ord_8c41",
+                                "replaces": null,
+                                "replaced_by": null,
+                                "reject_reason": null,
+                                "legs": [],
+                                "average_fill_price": null,
+                                "fees": null,
+                                "fee_currency": null,
+                                "created_at": "2026-01-02T15:04:05Z",
+                                "submitted_at": "2026-01-02T15:04:06Z",
+                                "filled_at": null,
+                                "expired_at": null,
+                                "canceled_at": null,
+                                "failed_at": null,
+                                "replaced_at": null
+                            },
+                            {
+                                "id": "ord_8c43",
+                                "symbol": "AAPL",
+                                "asset_class": "us_equity",
+                                "side": "sell",
+                                "instruction": "sell",
+                                "type": "stop",
+                                "status": "new",
+                                "quantity": "10",
+                                "filled_quantity": "0",
+                                "notional": null,
+                                "estimated_quantity": null,
+                                "limit_price": null,
+                                "stop_price": "180",
+                                "trail_type": null,
+                                "trail_price": null,
+                                "trail_percent": null,
+                                "time_in_force": "day",
+                                "good_until_date": null,
+                                "extended_hours": false,
+                                "client_order_id": "5b0c2f4e-9a1d-5c3b-8e7f-2d4a6c8e0b13",
+                                "order_class": "bracket",
+                                "option_type": null,
+                                "expiration_date": null,
+                                "parent_order_id": "ord_8c41",
+                                "replaces": null,
+                                "replaced_by": null,
+                                "reject_reason": null,
+                                "legs": [],
+                                "average_fill_price": null,
+                                "fees": null,
+                                "fee_currency": null,
+                                "created_at": "2026-01-02T15:04:05Z",
+                                "submitted_at": "2026-01-02T15:04:06Z",
+                                "filled_at": null,
+                                "expired_at": null,
+                                "canceled_at": null,
+                                "failed_at": null,
+                                "replaced_at": null
+                            }
+                        ],
+                        "average_fill_price": null,
+                        "fees": null,
+                        "fee_currency": null,
+                        "created_at": "2026-01-02T15:04:05Z",
+                        "submitted_at": "2026-01-02T15:04:06Z",
+                        "filled_at": null,
+                        "expired_at": null,
+                        "canceled_at": null,
+                        "failed_at": null,
+                        "replaced_at": null
+                    },
+                    "warnings": []
+                },
+                "preview": null
+            }
+        },
+        "POST /v1/connection-accounts/{id}/orders?dry_run=true": {
+            "status": 200,
+            "body": {
+                "dry_run": true,
+                "result": null,
+                "preview": {
+                    "mode": "paper",
+                    "order": {
+                        "id": null,
+                        "symbol": "AAPL",
+                        "asset_class": "us_equity",
+                        "side": "buy",
+                        "instruction": "buy",
+                        "type": "limit",
+                        "status": "draft",
+                        "quantity": "10",
+                        "filled_quantity": "0",
+                        "notional": null,
+                        "estimated_quantity": null,
+                        "limit_price": "190.5",
+                        "stop_price": null,
+                        "trail_type": null,
+                        "trail_price": null,
+                        "trail_percent": null,
+                        "time_in_force": "day",
+                        "good_until_date": null,
+                        "extended_hours": false,
+                        "client_order_id": null,
+                        "order_class": "bracket",
+                        "option_type": null,
+                        "expiration_date": null,
+                        "parent_order_id": null,
+                        "replaces": null,
+                        "replaced_by": null,
+                        "reject_reason": null,
+                        "legs": [
+                            {
+                                "id": null,
+                                "symbol": "AAPL",
+                                "asset_class": "us_equity",
+                                "side": "sell",
+                                "instruction": "sell",
+                                "type": "limit",
+                                "status": "draft",
+                                "quantity": "10",
+                                "filled_quantity": "0",
+                                "notional": null,
+                                "estimated_quantity": null,
+                                "limit_price": "200",
+                                "stop_price": null,
+                                "trail_type": null,
+                                "trail_price": null,
+                                "trail_percent": null,
+                                "time_in_force": "day",
+                                "good_until_date": null,
+                                "extended_hours": false,
+                                "client_order_id": null,
+                                "order_class": "simple",
+                                "option_type": null,
+                                "expiration_date": null,
+                                "parent_order_id": null,
+                                "replaces": null,
+                                "replaced_by": null,
+                                "reject_reason": null,
+                                "legs": [],
+                                "average_fill_price": null,
+                                "fees": null,
+                                "fee_currency": null,
+                                "created_at": null,
+                                "submitted_at": null,
+                                "filled_at": null,
+                                "expired_at": null,
+                                "canceled_at": null,
+                                "failed_at": null,
+                                "replaced_at": null
+                            },
+                            {
+                                "id": null,
+                                "symbol": "AAPL",
+                                "asset_class": "us_equity",
+                                "side": "sell",
+                                "instruction": "sell",
+                                "type": "stop",
+                                "status": "draft",
+                                "quantity": "10",
+                                "filled_quantity": "0",
+                                "notional": null,
+                                "estimated_quantity": null,
+                                "limit_price": null,
+                                "stop_price": "180",
+                                "trail_type": null,
+                                "trail_price": null,
+                                "trail_percent": null,
+                                "time_in_force": "day",
+                                "good_until_date": null,
+                                "extended_hours": false,
+                                "client_order_id": null,
+                                "order_class": "simple",
+                                "option_type": null,
+                                "expiration_date": null,
+                                "parent_order_id": null,
+                                "replaces": null,
+                                "replaced_by": null,
+                                "reject_reason": null,
+                                "legs": [],
+                                "average_fill_price": null,
+                                "fees": null,
+                                "fee_currency": null,
+                                "created_at": null,
+                                "submitted_at": null,
+                                "filled_at": null,
+                                "expired_at": null,
+                                "canceled_at": null,
+                                "failed_at": null,
+                                "replaced_at": null
+                            }
+                        ],
+                        "average_fill_price": null,
+                        "fees": null,
+                        "fee_currency": null,
+                        "created_at": null,
+                        "submitted_at": null,
+                        "filled_at": null,
+                        "expired_at": null,
+                        "canceled_at": null,
+                        "failed_at": null,
+                        "replaced_at": null
+                    },
+                    "estimated": {
+                        "price": "190.5",
+                        "quantity": "10",
+                        "notional": "1905"
+                    },
+                    "warnings": [],
+                    "blocked_by": []
+                }
+            }
+        },
+        "POST /v1/connections": {
+            "status": 201,
+            "body": {
+                "dry_run": false,
+                "result": {
+                    "status": "created",
+                    "connection": {
+                        "id": "7e2b9c40-5d13-4a8f-b6e1-0c9d3f2a7b58",
+                        "name": "TradersPost",
+                        "broker_id": "2c9d4e61-7b3a-4f58-8e10-a5d6b0c7f493",
+                        "broker": "TradersPost",
+                        "broker_slug": "alpaca",
+                        "platform_broker_slug": "alpaca",
+                        "mode": "paper",
+                        "active": true,
+                        "expired": false,
+                        "expiring_soon": false,
+                        "trouble_connecting": false,
+                        "reconnect_required": false,
+                        "next_steps": [],
+                        "accounts": [],
+                        "expires_at": null,
+                        "refreshed_at": "2026-01-02T15:04:05Z",
+                        "created_at": "2026-01-02T15:04:05Z",
+                        "updated_at": "2026-01-02T15:04:05Z",
+                        "entry_locked": false,
+                        "entry_lock_until": null
+                    },
+                    "authorization": null
+                },
+                "preview": null
+            }
+        },
+        "POST /v1/connections?dry_run=true": {
+            "status": 200,
+            "body": {
+                "dry_run": true,
+                "result": null,
+                "preview": {
+                    "status": "authorization_required",
+                    "connection": null,
+                    "authorization": {
+                        "broker": {
+                            "id": "2c9d4e61-7b3a-4f58-8e10-a5d6b0c7f493",
+                            "name": "Alpaca",
+                            "slug": "alpaca"
+                        },
+                        "mode": "live",
+                        "flow": "oauth",
+                        "authorization_url": "https://app.traderspost.io/app/trading/connect/alpaca/agreement?mode=live",
+                        "steps": [
+                            {
+                                "code": "accept_agreement",
+                                "title": "Accept the broker agreement",
+                                "url": "https://app.traderspost.io/app/trading/connect/alpaca/agreement"
+                            },
+                            {
+                                "code": "open_authorization_url",
+                                "title": "Sign in at the broker",
+                                "url": null
+                            }
+                        ],
+                        "expires_at": null,
+                        "connections_url": "/v1/connections"
+                    }
+                }
+            }
+        },
+        "POST /v1/strategies": {
+            "status": 201,
+            "body": {
+                "dry_run": false,
+                "result": {
+                    "id": "8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11",
+                    "owned": true,
+                    "name": "Momentum",
+                    "description": "Buys the breakout",
+                    "style": "systematic",
+                    "asset_class": "us_equity",
+                    "enabled": true,
+                    "published": false,
+                    "defaults": false,
+                    "allow_auto_submit": true,
+                    "allow_live_trading": false,
+                    "allow_any_ticker": true,
+                    "tickers": [],
+                    "allow_batch_signals": false,
+                    "trade_locking_enabled": false,
+                    "webhook": {
+                        "id": "a2f6d8c1-5e37-4b09-91c4-0d8e7b3a6f20",
+                        "name": "Momentum",
+                        "asset_class": "us_equity",
+                        "enabled": true,
+                        "allow_any_ticker": true,
+                        "allowed_sender": "any",
+                        "limit_to_ip_addresses": [],
+                        "tickers": [],
+                        "created_at": "2026-01-02T15:04:05Z",
+                        "updated_at": "2026-01-02T15:04:05Z"
+                    },
+                    "trade_configuration": {
+                        "sides": "long",
+                        "entry_order_type": {
+                            "value": "market",
+                            "signal_may_override": true
+                        },
+                        "exit_order_type": {
+                            "value": "market",
+                            "signal_may_override": true
+                        },
+                        "allow_entry_extended_hours": false,
+                        "allow_exit_extended_hours": false,
+                        "allow_add_to_position": false,
+                        "subtract_exit_quantity": false,
+                        "timezone": null,
+                        "trading_windows": [],
+                        "allow_exit_outside_trading_windows": true,
+                        "quantity": {
+                            "type": "fixed_quantity",
+                            "value": "10",
+                            "signal_may_override": false,
+                            "will_apply": null
+                        },
+                        "take_profit": {
+                            "type": null,
+                            "value": null,
+                            "signal_may_override": true
+                        },
+                        "stop_loss": {
+                            "type": null,
+                            "value": null,
+                            "signal_may_override": true,
+                            "order_type": "stop"
+                        },
+                        "sides_swapping_enabled": false,
+                        "sides_isolated": false,
+                        "ignore_exits": false,
+                        "option_type": null,
+                        "invert_puts": false,
+                        "intrinsic_value": null,
+                        "expiration_type": null,
+                        "expiration": null,
+                        "strike_count": null,
+                        "strikes_away": null,
+                        "signal_quantity_multiplier": null,
+                        "use_fractional_quantity": false,
+                        "trade_locking_enabled": true,
+                        "cancel_enabled": true,
+                        "cancel_wait_timeout": null,
+                        "exit_wait_timeout": null,
+                        "retry_failed_to_plan": false,
+                        "retry_max_retries": null,
+                        "retry_delay_milliseconds": null,
+                        "retry_multiplier": null,
+                        "retry_max_delay_milliseconds": null,
+                        "exit_breakeven_offset": null,
+                        "use_signal_settings": false,
+                        "use_signal_contract": false,
+                        "use_signal_entry_time_in_force": false,
+                        "use_signal_exit_time_in_force": false,
+                        "use_signal_entry_price": false,
+                        "use_signal_exit_price": false,
+                        "entry_time_in_force": null,
+                        "entry_market_price_type": null,
+                        "entry_trail_type": null,
+                        "entry_trail_amount": null,
+                        "entry_trail_percent": null,
+                        "entry_bid_ask_spread_value_type": null,
+                        "entry_bid_ask_spread_filter": null,
+                        "entry_bid_ask_spread_filter_percent": null,
+                        "use_signal_entry_bid_ask_spread_filter": false,
+                        "entry_cancel_after": null,
+                        "use_signal_entry_cancel_after": false,
+                        "entry_reject_after": null,
+                        "use_signal_entry_reject_after": false,
+                        "exit_time_in_force": null,
+                        "exit_market_price_type": null,
+                        "exit_trail_type": null,
+                        "exit_trail_amount": null,
+                        "exit_trail_percent": null,
+                        "exit_bid_ask_spread_value_type": null,
+                        "exit_bid_ask_spread_filter": null,
+                        "exit_bid_ask_spread_filter_percent": null,
+                        "use_signal_exit_bid_ask_spread_filter": false,
+                        "exit_cancel_after": null,
+                        "use_signal_exit_cancel_after": false,
+                        "exit_reject_after": null,
+                        "use_signal_exit_reject_after": false
+                    },
+                    "created_at": "2026-01-02T15:04:05Z",
+                    "updated_at": "2026-01-02T15:04:05Z",
+                    "app_url": "https://app.traderspost.io/app/trading/strategies/8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11/view"
+                },
+                "preview": null
+            }
+        },
+        "POST /v1/strategies?dry_run=true": {
+            "status": 200,
+            "body": {
+                "dry_run": true,
+                "result": null,
+                "preview": {
+                    "strategy": {
+                        "id": "8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11",
+                        "owned": true,
+                        "name": "Momentum",
+                        "description": "Buys the breakout",
+                        "style": "systematic",
+                        "asset_class": "us_equity",
+                        "enabled": true,
+                        "published": false,
+                        "defaults": false,
+                        "allow_auto_submit": true,
+                        "allow_live_trading": false,
+                        "allow_any_ticker": true,
+                        "tickers": [],
+                        "allow_batch_signals": false,
+                        "trade_locking_enabled": false,
+                        "webhook": {
+                            "id": "a2f6d8c1-5e37-4b09-91c4-0d8e7b3a6f20",
+                            "name": "Momentum",
+                            "asset_class": "us_equity",
+                            "enabled": true,
+                            "allow_any_ticker": true,
+                            "allowed_sender": "any",
+                            "limit_to_ip_addresses": [],
+                            "tickers": [],
+                            "created_at": "2026-01-02T15:04:05Z",
+                            "updated_at": "2026-01-02T15:04:05Z"
+                        },
+                        "trade_configuration": {
+                            "sides": "long",
+                            "entry_order_type": {
+                                "value": "market",
+                                "signal_may_override": true
+                            },
+                            "exit_order_type": {
+                                "value": "market",
+                                "signal_may_override": true
+                            },
+                            "allow_entry_extended_hours": false,
+                            "allow_exit_extended_hours": false,
+                            "allow_add_to_position": false,
+                            "subtract_exit_quantity": false,
+                            "timezone": null,
+                            "trading_windows": [],
+                            "allow_exit_outside_trading_windows": true,
+                            "quantity": {
+                                "type": "fixed_quantity",
+                                "value": "10",
+                                "signal_may_override": false,
+                                "will_apply": null
+                            },
+                            "take_profit": {
+                                "type": null,
+                                "value": null,
+                                "signal_may_override": true
+                            },
+                            "stop_loss": {
+                                "type": null,
+                                "value": null,
+                                "signal_may_override": true,
+                                "order_type": "stop"
+                            },
+                            "sides_swapping_enabled": false,
+                            "sides_isolated": false,
+                            "ignore_exits": false,
+                            "option_type": null,
+                            "invert_puts": false,
+                            "intrinsic_value": null,
+                            "expiration_type": null,
+                            "expiration": null,
+                            "strike_count": null,
+                            "strikes_away": null,
+                            "signal_quantity_multiplier": null,
+                            "use_fractional_quantity": false,
+                            "trade_locking_enabled": true,
+                            "cancel_enabled": true,
+                            "cancel_wait_timeout": null,
+                            "exit_wait_timeout": null,
+                            "retry_failed_to_plan": false,
+                            "retry_max_retries": null,
+                            "retry_delay_milliseconds": null,
+                            "retry_multiplier": null,
+                            "retry_max_delay_milliseconds": null,
+                            "exit_breakeven_offset": null,
+                            "use_signal_settings": false,
+                            "use_signal_contract": false,
+                            "use_signal_entry_time_in_force": false,
+                            "use_signal_exit_time_in_force": false,
+                            "use_signal_entry_price": false,
+                            "use_signal_exit_price": false,
+                            "entry_time_in_force": null,
+                            "entry_market_price_type": null,
+                            "entry_trail_type": null,
+                            "entry_trail_amount": null,
+                            "entry_trail_percent": null,
+                            "entry_bid_ask_spread_value_type": null,
+                            "entry_bid_ask_spread_filter": null,
+                            "entry_bid_ask_spread_filter_percent": null,
+                            "use_signal_entry_bid_ask_spread_filter": false,
+                            "entry_cancel_after": null,
+                            "use_signal_entry_cancel_after": false,
+                            "entry_reject_after": null,
+                            "use_signal_entry_reject_after": false,
+                            "exit_time_in_force": null,
+                            "exit_market_price_type": null,
+                            "exit_trail_type": null,
+                            "exit_trail_amount": null,
+                            "exit_trail_percent": null,
+                            "exit_bid_ask_spread_value_type": null,
+                            "exit_bid_ask_spread_filter": null,
+                            "exit_bid_ask_spread_filter_percent": null,
+                            "use_signal_exit_bid_ask_spread_filter": false,
+                            "exit_cancel_after": null,
+                            "use_signal_exit_cancel_after": false,
+                            "exit_reject_after": null,
+                            "use_signal_exit_reject_after": false
+                        },
+                        "created_at": "2026-01-02T15:04:05Z",
+                        "updated_at": "2026-01-02T15:04:05Z",
+                        "app_url": "https://app.traderspost.io/app/trading/strategies/8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11/view"
+                    }
+                }
+            }
+        },
+        "POST /v1/subscriptions": {
+            "status": 201,
+            "body": {
+                "dry_run": false,
+                "result": {
+                    "id": "3b9e5d7a-6c42-4e18-a0f3-91d4c8e2b755",
+                    "name": "Momentum on paper",
+                    "strategy_id": "8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11",
+                    "connection_account_id": "5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148",
+                    "enabled": true,
+                    "paused": false,
+                    "auto_submit": false,
+                    "entry_locked": false,
+                    "entry_lock_until": null,
+                    "mode": "paper",
+                    "allow_any_ticker": true,
+                    "tickers": [],
+                    "asset_class": "us_equity",
+                    "trade_configuration": {
+                        "sides": "long",
+                        "entry_order_type": {
+                            "value": "market",
+                            "signal_may_override": true
+                        },
+                        "exit_order_type": {
+                            "value": "market",
+                            "signal_may_override": true
+                        },
+                        "allow_entry_extended_hours": false,
+                        "allow_exit_extended_hours": false,
+                        "allow_add_to_position": false,
+                        "subtract_exit_quantity": false,
+                        "timezone": null,
+                        "trading_windows": [],
+                        "allow_exit_outside_trading_windows": true,
+                        "quantity": {
+                            "type": "fixed_quantity",
+                            "value": "10",
+                            "signal_may_override": false,
+                            "will_apply": null
+                        },
+                        "take_profit": {
+                            "type": null,
+                            "value": null,
+                            "signal_may_override": true
+                        },
+                        "stop_loss": {
+                            "type": null,
+                            "value": null,
+                            "signal_may_override": true,
+                            "order_type": "stop"
+                        },
+                        "sides_swapping_enabled": false,
+                        "sides_isolated": false,
+                        "ignore_exits": false,
+                        "option_type": null,
+                        "invert_puts": false,
+                        "intrinsic_value": null,
+                        "expiration_type": null,
+                        "expiration": null,
+                        "strike_count": null,
+                        "strikes_away": null,
+                        "signal_quantity_multiplier": null,
+                        "use_fractional_quantity": false,
+                        "trade_locking_enabled": true,
+                        "cancel_enabled": true,
+                        "cancel_wait_timeout": null,
+                        "exit_wait_timeout": null,
+                        "retry_failed_to_plan": false,
+                        "retry_max_retries": null,
+                        "retry_delay_milliseconds": null,
+                        "retry_multiplier": null,
+                        "retry_max_delay_milliseconds": null,
+                        "exit_breakeven_offset": null,
+                        "use_signal_settings": false,
+                        "use_signal_contract": false,
+                        "use_signal_entry_time_in_force": false,
+                        "use_signal_exit_time_in_force": false,
+                        "use_signal_entry_price": false,
+                        "use_signal_exit_price": false,
+                        "entry_time_in_force": null,
+                        "entry_market_price_type": null,
+                        "entry_trail_type": null,
+                        "entry_trail_amount": null,
+                        "entry_trail_percent": null,
+                        "entry_bid_ask_spread_value_type": null,
+                        "entry_bid_ask_spread_filter": null,
+                        "entry_bid_ask_spread_filter_percent": null,
+                        "use_signal_entry_bid_ask_spread_filter": false,
+                        "entry_cancel_after": null,
+                        "use_signal_entry_cancel_after": false,
+                        "entry_reject_after": null,
+                        "use_signal_entry_reject_after": false,
+                        "exit_time_in_force": null,
+                        "exit_market_price_type": null,
+                        "exit_trail_type": null,
+                        "exit_trail_amount": null,
+                        "exit_trail_percent": null,
+                        "exit_bid_ask_spread_value_type": null,
+                        "exit_bid_ask_spread_filter": null,
+                        "exit_bid_ask_spread_filter_percent": null,
+                        "use_signal_exit_bid_ask_spread_filter": false,
+                        "exit_cancel_after": null,
+                        "use_signal_exit_cancel_after": false,
+                        "exit_reject_after": null,
+                        "use_signal_exit_reject_after": false
+                    },
+                    "dropped_exit_legs": [],
+                    "created_at": "2026-01-02T15:04:05Z",
+                    "updated_at": "2026-01-02T15:04:05Z",
+                    "app_url": "https://app.traderspost.io/app/trading/strategies/subscription/3b9e5d7a-6c42-4e18-a0f3-91d4c8e2b755/edit"
+                },
+                "preview": null
+            }
+        },
+        "POST /v1/subscriptions?dry_run=true": {
+            "status": 200,
+            "example": "dry_run",
+            "body": {
+                "dry_run": true,
+                "result": null,
+                "preview": {
+                    "would_create": {
+                        "strategy_id": "8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11",
+                        "connection_account_id": "5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148",
+                        "mode": "paper",
+                        "enabled": true,
+                        "fields": {
+                            "auto_submit": false,
+                            "allow_any_ticker": true
+                        },
+                        "dropped_exit_legs": []
+                    }
+                }
+            }
+        },
+        "POST /v1/signals": {
+            "status": 201,
+            "body": {
+                "dry_run": false,
+                "result": {
+                    "signal": {
+                        "id": "c47e1f08-93ad-4b5c-8d26-7a0b3e9f5d12",
+                        "webhook_id": "a2f6d8c1-5e37-4b09-91c4-0d8e7b3a6f20",
+                        "strategy_name": "Momentum",
+                        "symbol": "AAPL",
+                        "action": "buy",
+                        "sentiment": null,
+                        "payload": {
+                            "ticker": "AAPL",
+                            "action": "buy",
+                            "quantity": "10",
+                            "orderType": "limit",
+                            "limitPrice": "190.50",
+                            "takeProfit": {
+                                "percent": "5"
+                            }
+                        },
+                        "status": "pending",
+                        "message": null,
+                        "message_code": null,
+                        "message_title": null,
+                        "payload_description": null,
+                        "user_agent": "curl/8.4.0",
+                        "sent_by": null,
+                        "ip": "203.0.113.9",
+                        "handled_at": null,
+                        "sent_at": null,
+                        "received_at": "2026-01-02T15:04:05Z",
+                        "duration_ms": null,
+                        "created_at": "2026-01-02T15:04:05Z",
+                        "app_url": "https://app.traderspost.io/app/trading/strategies/8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11/signals/c47e1f08-93ad-4b5c-8d26-7a0b3e9f5d12/view"
+                    },
+                    "signal_id": "c47e1f08-93ad-4b5c-8d26-7a0b3e9f5d12",
+                    "verification": {
+                        "confirmed": false,
+                        "status": "pending_broker_confirmation"
+                    },
+                    "expected": {
+                        "ticker": "AAPL",
+                        "action": "buy",
+                        "sentiment": null,
+                        "order_type": "limit",
+                        "quantity": "10",
+                        "quantity_type": null,
+                        "limit_price": "190.5",
+                        "stop_price": null,
+                        "take_profit": {
+                            "percent": "5"
+                        },
+                        "stop_loss": null
+                    },
+                    "market_hours": {
+                        "asset_class": "us_equity",
+                        "always_open": false,
+                        "open": true,
+                        "checked_at": "2026-01-02T15:04:05Z",
+                        "next_open": "2026-01-05T14:30:00Z",
+                        "next_close": "2026-01-02T21:00:00Z",
+                        "error": null,
+                        "failure": null,
+                        "message": null
+                    }
+                },
+                "preview": null
+            }
+        },
+        "POST /v1/signals?dry_run=true": {
+            "status": 200,
+            "body": {
+                "dry_run": true,
+                "result": null,
+                "preview": {
+                    "valid": true,
+                    "errors": [],
+                    "payload": {
+                        "ticker": "AAPL",
+                        "action": "buy",
+                        "quantity": "10",
+                        "orderType": "limit",
+                        "limitPrice": "190.50",
+                        "takeProfit": {
+                            "percent": "5"
+                        }
+                    },
+                    "plan": {
+                        "would_submit": {
+                            "ticker": "AAPL",
+                            "action": "buy",
+                            "quantity": "10",
+                            "orderType": "limit",
+                            "limitPrice": "190.50",
+                            "takeProfit": {
+                                "percent": "5"
+                            }
+                        },
+                        "strategy_id": "8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11",
+                        "strategy_name": "Momentum",
+                        "subscription_modes": ["paper"],
+                        "verification": {
+                            "confirmed": false,
+                            "status": "not_submitted"
+                        },
+                        "expected": {
+                            "ticker": "AAPL",
+                            "action": "buy",
+                            "sentiment": null,
+                            "order_type": "limit",
+                            "quantity": "10",
+                            "quantity_type": null,
+                            "limit_price": "190.5",
+                            "stop_price": null,
+                            "take_profit": {
+                                "percent": "5"
+                            },
+                            "stop_loss": null
+                        },
+                        "market_hours": {
+                            "asset_class": "us_equity",
+                            "always_open": false,
+                            "open": true,
+                            "checked_at": "2026-01-02T15:04:05Z",
+                            "next_open": "2026-01-05T14:30:00Z",
+                            "next_close": "2026-01-02T21:00:00Z",
+                            "error": null,
+                            "failure": null,
+                            "message": null
+                        },
+                        "subscriptions": [
+                            {
+                                "subscription_id": "3b9e5d7a-6c42-4e18-a0f3-91d4c8e2b755",
+                                "subscription_mode": "paper",
+                                "auto_submit": false,
+                                "signal": {
+                                    "ticker": "AAPL",
+                                    "action": "buy",
+                                    "quantity": "10",
+                                    "orderType": "limit",
+                                    "limitPrice": "190.50",
+                                    "takeProfit": {
+                                        "percent": "5"
+                                    }
+                                },
+                                "errors": [],
+                                "no_trade_reason": null,
+                                "messages": []
+                            }
+                        ],
+                        "subscriptions_total": 1,
+                        "truncated": false,
+                        "subscribers_reached": 0,
+                        "test": false
+                    }
+                }
+            }
+        },
+        "GET /v1/account?forward_compat=1": {
+            "status": 200,
+            "synthetic": true,
+            "body": {
+                "id": "9a4c2e17-3d58-4b60-a1f9-7c0e5d8b3a26",
+                "name": "Wage Capital",
+                "status": "a_status_added_by_a_later_api_version",
+                "timezone": "America/New_York",
+                "is_active": true,
+                "a_member_added_by_a_later_api_version": {
+                    "nested": true,
+                    "list": [1, 2, 3]
+                }
+            }
+        },
+        "GET /v1/strategies": {
+            "status": 200,
+            "synthetic": true,
+            "body": {
+                "data": [
+                    {
+                        "id": "8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11",
+                        "owned": true,
+                        "name": "Momentum",
+                        "description": "Buys the breakout",
+                        "style": "systematic",
+                        "asset_class": "us_equity",
+                        "enabled": true,
+                        "published": false,
+                        "defaults": false,
+                        "allow_auto_submit": true,
+                        "allow_live_trading": false,
+                        "allow_any_ticker": true,
+                        "tickers": [],
+                        "allow_batch_signals": false,
+                        "trade_locking_enabled": false,
+                        "webhook": {
+                            "id": "a2f6d8c1-5e37-4b09-91c4-0d8e7b3a6f20",
+                            "name": "Momentum",
+                            "asset_class": "us_equity",
+                            "enabled": true,
+                            "allow_any_ticker": true,
+                            "allowed_sender": "any",
+                            "limit_to_ip_addresses": [],
+                            "tickers": [],
+                            "created_at": "2026-01-02T15:04:05Z",
+                            "updated_at": "2026-01-02T15:04:05Z"
+                        },
+                        "trade_configuration": {
+                            "sides": "long",
+                            "entry_order_type": {
+                                "value": "market",
+                                "signal_may_override": true
+                            },
+                            "exit_order_type": {
+                                "value": "market",
+                                "signal_may_override": true
+                            },
+                            "allow_entry_extended_hours": false,
+                            "allow_exit_extended_hours": false,
+                            "allow_add_to_position": false,
+                            "subtract_exit_quantity": false,
+                            "timezone": null,
+                            "trading_windows": [],
+                            "allow_exit_outside_trading_windows": true,
+                            "quantity": {
+                                "type": "fixed_quantity",
+                                "value": "10",
+                                "signal_may_override": false,
+                                "will_apply": null
+                            },
+                            "take_profit": {
+                                "type": null,
+                                "value": null,
+                                "signal_may_override": true
+                            },
+                            "stop_loss": {
+                                "type": null,
+                                "value": null,
+                                "signal_may_override": true,
+                                "order_type": "stop"
+                            },
+                            "sides_swapping_enabled": false,
+                            "sides_isolated": false,
+                            "ignore_exits": false,
+                            "option_type": null,
+                            "invert_puts": false,
+                            "intrinsic_value": null,
+                            "expiration_type": null,
+                            "expiration": null,
+                            "strike_count": null,
+                            "strikes_away": null,
+                            "signal_quantity_multiplier": null,
+                            "use_fractional_quantity": false,
+                            "trade_locking_enabled": true,
+                            "cancel_enabled": true,
+                            "cancel_wait_timeout": null,
+                            "exit_wait_timeout": null,
+                            "retry_failed_to_plan": false,
+                            "retry_max_retries": null,
+                            "retry_delay_milliseconds": null,
+                            "retry_multiplier": null,
+                            "retry_max_delay_milliseconds": null,
+                            "exit_breakeven_offset": null,
+                            "use_signal_settings": false,
+                            "use_signal_contract": false,
+                            "use_signal_entry_time_in_force": false,
+                            "use_signal_exit_time_in_force": false,
+                            "use_signal_entry_price": false,
+                            "use_signal_exit_price": false,
+                            "entry_time_in_force": null,
+                            "entry_market_price_type": null,
+                            "entry_trail_type": null,
+                            "entry_trail_amount": null,
+                            "entry_trail_percent": null,
+                            "entry_bid_ask_spread_value_type": null,
+                            "entry_bid_ask_spread_filter": null,
+                            "entry_bid_ask_spread_filter_percent": null,
+                            "use_signal_entry_bid_ask_spread_filter": false,
+                            "entry_cancel_after": null,
+                            "use_signal_entry_cancel_after": false,
+                            "entry_reject_after": null,
+                            "use_signal_entry_reject_after": false,
+                            "exit_time_in_force": null,
+                            "exit_market_price_type": null,
+                            "exit_trail_type": null,
+                            "exit_trail_amount": null,
+                            "exit_trail_percent": null,
+                            "exit_bid_ask_spread_value_type": null,
+                            "exit_bid_ask_spread_filter": null,
+                            "exit_bid_ask_spread_filter_percent": null,
+                            "use_signal_exit_bid_ask_spread_filter": false,
+                            "exit_cancel_after": null,
+                            "use_signal_exit_cancel_after": false,
+                            "exit_reject_after": null,
+                            "use_signal_exit_reject_after": false
+                        },
+                        "created_at": "2026-01-02T15:04:05Z",
+                        "updated_at": "2026-01-02T15:04:05Z",
+                        "app_url": "https://app.traderspost.io/app/trading/strategies/8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11/view"
+                    }
+                ],
+                "pagination": {
+                    "limit": 1,
+                    "has_more": true,
+                    "next_cursor": "page2"
+                }
+            }
+        },
+        "GET /v1/strategies?cursor=page2": {
+            "status": 200,
+            "synthetic": true,
+            "body": {
+                "data": [
+                    {
+                        "id": "3b1f6c0a-7d24-4e8b-9a52-6c0d1e4f8a77",
+                        "owned": true,
+                        "name": "Mean reversion",
+                        "description": "Buys the breakout",
+                        "style": "systematic",
+                        "asset_class": "us_equity",
+                        "enabled": true,
+                        "published": false,
+                        "defaults": false,
+                        "allow_auto_submit": true,
+                        "allow_live_trading": false,
+                        "allow_any_ticker": true,
+                        "tickers": [],
+                        "allow_batch_signals": false,
+                        "trade_locking_enabled": false,
+                        "webhook": {
+                            "id": "a2f6d8c1-5e37-4b09-91c4-0d8e7b3a6f20",
+                            "name": "Momentum",
+                            "asset_class": "us_equity",
+                            "enabled": true,
+                            "allow_any_ticker": true,
+                            "allowed_sender": "any",
+                            "limit_to_ip_addresses": [],
+                            "tickers": [],
+                            "created_at": "2026-01-02T15:04:05Z",
+                            "updated_at": "2026-01-02T15:04:05Z"
+                        },
+                        "trade_configuration": {
+                            "sides": "long",
+                            "entry_order_type": {
+                                "value": "market",
+                                "signal_may_override": true
+                            },
+                            "exit_order_type": {
+                                "value": "market",
+                                "signal_may_override": true
+                            },
+                            "allow_entry_extended_hours": false,
+                            "allow_exit_extended_hours": false,
+                            "allow_add_to_position": false,
+                            "subtract_exit_quantity": false,
+                            "timezone": null,
+                            "trading_windows": [],
+                            "allow_exit_outside_trading_windows": true,
+                            "quantity": {
+                                "type": "fixed_quantity",
+                                "value": "10",
+                                "signal_may_override": false,
+                                "will_apply": null
+                            },
+                            "take_profit": {
+                                "type": null,
+                                "value": null,
+                                "signal_may_override": true
+                            },
+                            "stop_loss": {
+                                "type": null,
+                                "value": null,
+                                "signal_may_override": true,
+                                "order_type": "stop"
+                            },
+                            "sides_swapping_enabled": false,
+                            "sides_isolated": false,
+                            "ignore_exits": false,
+                            "option_type": null,
+                            "invert_puts": false,
+                            "intrinsic_value": null,
+                            "expiration_type": null,
+                            "expiration": null,
+                            "strike_count": null,
+                            "strikes_away": null,
+                            "signal_quantity_multiplier": null,
+                            "use_fractional_quantity": false,
+                            "trade_locking_enabled": true,
+                            "cancel_enabled": true,
+                            "cancel_wait_timeout": null,
+                            "exit_wait_timeout": null,
+                            "retry_failed_to_plan": false,
+                            "retry_max_retries": null,
+                            "retry_delay_milliseconds": null,
+                            "retry_multiplier": null,
+                            "retry_max_delay_milliseconds": null,
+                            "exit_breakeven_offset": null,
+                            "use_signal_settings": false,
+                            "use_signal_contract": false,
+                            "use_signal_entry_time_in_force": false,
+                            "use_signal_exit_time_in_force": false,
+                            "use_signal_entry_price": false,
+                            "use_signal_exit_price": false,
+                            "entry_time_in_force": null,
+                            "entry_market_price_type": null,
+                            "entry_trail_type": null,
+                            "entry_trail_amount": null,
+                            "entry_trail_percent": null,
+                            "entry_bid_ask_spread_value_type": null,
+                            "entry_bid_ask_spread_filter": null,
+                            "entry_bid_ask_spread_filter_percent": null,
+                            "use_signal_entry_bid_ask_spread_filter": false,
+                            "entry_cancel_after": null,
+                            "use_signal_entry_cancel_after": false,
+                            "entry_reject_after": null,
+                            "use_signal_entry_reject_after": false,
+                            "exit_time_in_force": null,
+                            "exit_market_price_type": null,
+                            "exit_trail_type": null,
+                            "exit_trail_amount": null,
+                            "exit_trail_percent": null,
+                            "exit_bid_ask_spread_value_type": null,
+                            "exit_bid_ask_spread_filter": null,
+                            "exit_bid_ask_spread_filter_percent": null,
+                            "use_signal_exit_bid_ask_spread_filter": false,
+                            "exit_cancel_after": null,
+                            "use_signal_exit_cancel_after": false,
+                            "exit_reject_after": null,
+                            "use_signal_exit_reject_after": false
+                        },
+                        "created_at": "2026-01-02T15:04:05Z",
+                        "updated_at": "2026-01-02T15:04:05Z",
+                        "app_url": "https://app.traderspost.io/app/trading/strategies/8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11/view"
+                    }
+                ],
+                "pagination": {
+                    "limit": 1,
+                    "has_more": false,
+                    "next_cursor": null
+                }
+            }
+        }
+    },
+    "unauthorized": {
+        "status": 401,
+        "body": {
+            "type": "about:blank",
+            "title": "Unauthorized",
+            "status": 401,
+            "code": "invalid_token",
+            "detail": "The access token is not valid.",
+            "request_id": "7a37f7ba-9385-4701-98a5-f0f9de716dcf",
+            "docs_url": "https://docs.traderspost.io/docs/developer-resources/public-api-errors#invalidtoken"
+        }
+    }
+}
