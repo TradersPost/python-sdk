@@ -1,0 +1,1326 @@
+{
+    "version": 1,
+    "frames": [
+        {
+            "name": "hello.trading",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "hello",
+                "protocol": "traderspost.stream.v1",
+                "session_id": "ses_00000000000000000001",
+                "expires_at": "2026-12-20T13:18:37.178Z",
+                "heartbeat_interval_ms": 25000,
+                "limits": {
+                    "max_connections": 2,
+                    "max_subscriptions": 25,
+                    "max_symbols": 100,
+                    "max_message_bytes": 16384
+                },
+                "accounts": [
+                    {
+                        "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                        "mode": "paper",
+                        "broker_slug": "alpaca",
+                        "platform_broker_slug": "alpaca",
+                        "channels": [
+                            "orders",
+                            "positions"
+                        ]
+                    }
+                ],
+                "sources": [],
+                "ts": "2026-12-20T13:03:37.178Z"
+            },
+            "expect": {
+                "type": "hello",
+                "heartbeat_interval_ms": 25000,
+                "accounts": 1
+            }
+        },
+        {
+            "name": "hello.market",
+            "endpoint": "market",
+            "origin": "captured",
+            "frame": {
+                "type": "hello",
+                "protocol": "traderspost.stream.v1",
+                "session_id": "ses_00000000000000000002",
+                "expires_at": "2026-12-20T13:18:37.178Z",
+                "heartbeat_interval_ms": 25000,
+                "limits": {
+                    "max_connections": 2,
+                    "max_subscriptions": 25,
+                    "max_symbols": 100,
+                    "max_message_bytes": 16384
+                },
+                "accounts": [
+                    {
+                        "connection_account_id": "00000000-0000-4000-8000-000000000002",
+                        "mode": "live",
+                        "broker_slug": "crypto-com",
+                        "platform_broker_slug": "crypto-com",
+                        "channels": [
+                            "quotes"
+                        ]
+                    },
+                    {
+                        "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                        "mode": "paper",
+                        "broker_slug": "alpaca",
+                        "platform_broker_slug": "alpaca",
+                        "channels": [
+                            "quotes"
+                        ]
+                    }
+                ],
+                "sources": [
+                    {
+                        "source": "traderspost",
+                        "channels": [
+                            "quotes"
+                        ]
+                    }
+                ],
+                "ts": "2026-12-20T13:03:37.178Z"
+            },
+            "expect": {
+                "type": "hello",
+                "heartbeat_interval_ms": 25000,
+                "accounts": 2
+            }
+        },
+        {
+            "name": "subscribed.trading",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "subscribed",
+                "id": "s1",
+                "subscription_id": "sub_1",
+                "channels": [
+                    "orders",
+                    "positions"
+                ],
+                "accounts": [
+                    {
+                        "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                        "mode": "paper",
+                        "broker_slug": "alpaca",
+                        "platform_broker_slug": "alpaca",
+                        "state": "active"
+                    }
+                ],
+                "sources": [],
+                "ts": "2026-12-20T13:03:37.180Z"
+            },
+            "expect": {
+                "type": "subscribed",
+                "subscription_id": "sub_1"
+            }
+        },
+        {
+            "name": "subscribed.market",
+            "endpoint": "market",
+            "origin": "captured",
+            "frame": {
+                "type": "subscribed",
+                "id": "s1",
+                "subscription_id": "sub_1",
+                "channels": [
+                    "quotes"
+                ],
+                "accounts": [
+                    {
+                        "connection_account_id": "00000000-0000-4000-8000-000000000002",
+                        "mode": "live",
+                        "broker_slug": "crypto-com",
+                        "platform_broker_slug": "crypto-com",
+                        "state": "active"
+                    },
+                    {
+                        "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                        "mode": "paper",
+                        "broker_slug": "alpaca",
+                        "platform_broker_slug": "alpaca",
+                        "state": "active"
+                    }
+                ],
+                "sources": [],
+                "min_interval_ms": 1000,
+                "ts": "2026-12-20T13:03:37.180Z"
+            },
+            "expect": {
+                "type": "subscribed",
+                "subscription_id": "sub_1"
+            }
+        },
+        {
+            "name": "snapshot.orders",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "snapshot",
+                "subscription_id": "sub_1",
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 1,
+                "as_of": "2026-12-20T13:03:37.398Z",
+                "reason": "subscribe",
+                "part": 1,
+                "parts": 1,
+                "data": [
+                    {
+                        "id": "00000000-0000-4000-8000-000000000003",
+                        "symbol": "BTC-USD",
+                        "asset_class": "crypto",
+                        "side": "buy",
+                        "instruction": "buy",
+                        "type": "limit",
+                        "status": "new",
+                        "quantity": "0.001",
+                        "filled_quantity": "0",
+                        "notional": null,
+                        "estimated_quantity": null,
+                        "limit_price": "46472.3",
+                        "stop_price": null,
+                        "trail_type": null,
+                        "trail_price": null,
+                        "trail_percent": null,
+                        "time_in_force": "gtc",
+                        "good_until_date": null,
+                        "extended_hours": false,
+                        "client_order_id": "00000000-0000-4000-8000-000000000004",
+                        "order_class": "simple",
+                        "option_type": null,
+                        "expiration_date": null,
+                        "average_fill_price": null,
+                        "fees": null,
+                        "fee_currency": null,
+                        "reject_reason": null,
+                        "parent_order_id": null,
+                        "replaces": "00000000-0000-4000-8000-000000000005",
+                        "replaced_by": null,
+                        "created_at": "2026-12-20T13:02:29.162Z",
+                        "submitted_at": "2026-12-20T13:02:29.215Z",
+                        "filled_at": null,
+                        "expired_at": null,
+                        "canceled_at": null,
+                        "failed_at": null,
+                        "replaced_at": null,
+                        "legs": []
+                    }
+                ],
+                "ts": "2026-12-20T13:03:37.398Z"
+            },
+            "expect": {
+                "type": "snapshot",
+                "stream": "orders",
+                "seq": 1,
+                "reason": "subscribe",
+                "part": 1,
+                "parts": 1,
+                "items": 1,
+                "symbol": "BTC-USD"
+            }
+        },
+        {
+            "name": "snapshot.positions",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "snapshot",
+                "subscription_id": "sub_1",
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "positions",
+                "seq": 1,
+                "as_of": "2026-12-20T13:03:37.398Z",
+                "reason": "subscribe",
+                "part": 1,
+                "parts": 1,
+                "data": [
+                    {
+                        "symbol": "BTC-USD",
+                        "asset_class": "crypto",
+                        "side": "long",
+                        "quantity": "0.001995",
+                        "average_entry_price": "46533.561",
+                        "unrealized_pl": "-0.021268",
+                        "market_value": "92.813186"
+                    }
+                ],
+                "ts": "2026-12-20T13:03:37.398Z"
+            },
+            "expect": {
+                "type": "snapshot",
+                "stream": "positions",
+                "seq": 1,
+                "reason": "subscribe",
+                "part": 1,
+                "parts": 1,
+                "items": 1,
+                "symbol": "BTC-USD"
+            }
+        },
+        {
+            "name": "quote",
+            "endpoint": "market",
+            "origin": "captured",
+            "frame": {
+                "type": "quote",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "source": {
+                    "connection_account_id": "00000000-0000-4000-8000-000000000002",
+                    "mode": "live",
+                    "broker_slug": "crypto-com",
+                    "platform_broker_slug": "crypto-com"
+                },
+                "data": {
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "bid": "46523.05",
+                    "ask": "46523.06",
+                    "last": "46527",
+                    "mark": null,
+                    "quoted_at": "2026-12-20T13:03:38.060Z",
+                    "status": "realtime",
+                    "source": "Crypto.com"
+                },
+                "ts": "2026-12-20T13:03:38.175Z"
+            },
+            "expect": {
+                "type": "quote",
+                "symbol": "BTC-USD",
+                "bid": "46523.05",
+                "ask": "46523.06",
+                "broker_slug": "crypto-com"
+            }
+        },
+        {
+            "name": "order.created",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 2,
+                "event": "created",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000006",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "pending_new",
+                    "quantity": "0.001",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "40000",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000007",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:40.393Z",
+                    "submitted_at": "2026-12-20T13:03:40.393Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:40.232Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "created",
+                "seq": 2,
+                "id": "00000000-0000-4000-8000-000000000006",
+                "status": "pending_new",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.updated",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 3,
+                "event": "updated",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000006",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "new",
+                    "quantity": "0.001",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "40000",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000007",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:40.393Z",
+                    "submitted_at": "2026-12-20T13:03:40.393Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:40.249Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "updated",
+                "seq": 3,
+                "id": "00000000-0000-4000-8000-000000000006",
+                "status": "new",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "quote#2",
+            "endpoint": "market",
+            "origin": "captured",
+            "frame": {
+                "type": "quote",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "source": {
+                    "connection_account_id": "00000000-0000-4000-8000-000000000002",
+                    "mode": "live",
+                    "broker_slug": "crypto-com",
+                    "platform_broker_slug": "crypto-com"
+                },
+                "data": {
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "bid": "46522.11",
+                    "ask": "46522.12",
+                    "last": "46527",
+                    "mark": null,
+                    "quoted_at": "2026-12-20T13:03:40.475Z",
+                    "status": "realtime",
+                    "source": "Crypto.com"
+                },
+                "ts": "2026-12-20T13:03:40.590Z"
+            },
+            "expect": {
+                "type": "quote",
+                "symbol": "BTC-USD",
+                "bid": "46522.11",
+                "ask": "46522.12",
+                "broker_slug": "crypto-com"
+            }
+        },
+        {
+            "name": "order.updated#2",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 4,
+                "event": "updated",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000006",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "pending_replace",
+                    "quantity": "0.001",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "40000",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000007",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": "00000000-0000-4000-8000-000000000008",
+                    "created_at": "2026-12-20T13:03:40.393Z",
+                    "submitted_at": "2026-12-20T13:03:40.393Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:42.852Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "updated",
+                "seq": 4,
+                "id": "00000000-0000-4000-8000-000000000006",
+                "status": "pending_replace",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.created#2",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 5,
+                "event": "created",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000008",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "accepted",
+                    "quantity": "0.001",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "40001",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000009",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": "00000000-0000-4000-8000-000000000006",
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:42.998Z",
+                    "submitted_at": "2026-12-20T13:03:43.015Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:42.855Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "created",
+                "seq": 5,
+                "id": "00000000-0000-4000-8000-000000000008",
+                "status": "accepted",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.replaced",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 6,
+                "event": "replaced",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000006",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "replaced",
+                    "quantity": "0.001",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "40000",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000007",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": "00000000-0000-4000-8000-000000000008",
+                    "created_at": "2026-12-20T13:03:40.393Z",
+                    "submitted_at": "2026-12-20T13:03:40.393Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": "2026-12-20T13:03:43.016Z",
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:42.898Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "replaced",
+                "seq": 6,
+                "id": "00000000-0000-4000-8000-000000000006",
+                "status": "replaced",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.canceled",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 7,
+                "event": "canceled",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000008",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "canceled",
+                    "quantity": "0.001",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "40001",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000009",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": "00000000-0000-4000-8000-000000000006",
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:42.998Z",
+                    "submitted_at": "2026-12-20T13:03:43.015Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": "2026-12-20T13:03:45.616Z",
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:45.500Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "canceled",
+                "seq": 7,
+                "id": "00000000-0000-4000-8000-000000000008",
+                "status": "canceled",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.created#3",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 8,
+                "event": "created",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000010",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "pending_new",
+                    "quantity": "0.001",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "47007.2",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000011",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:48.289Z",
+                    "submitted_at": "2026-12-20T13:03:48.289Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:48.129Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "created",
+                "seq": 8,
+                "id": "00000000-0000-4000-8000-000000000010",
+                "status": "pending_new",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.updated#3",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 9,
+                "event": "updated",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000010",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "new",
+                    "quantity": "0.001",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "47007.2",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000011",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:48.289Z",
+                    "submitted_at": "2026-12-20T13:03:48.289Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:48.150Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "updated",
+                "seq": 9,
+                "id": "00000000-0000-4000-8000-000000000010",
+                "status": "new",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.filled",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 10,
+                "event": "filled",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000010",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "buy",
+                    "instruction": "buy",
+                    "type": "limit",
+                    "status": "filled",
+                    "quantity": "0.001",
+                    "filled_quantity": "0.001",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": "47007.2",
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000011",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": "46548",
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:48.289Z",
+                    "submitted_at": "2026-12-20T13:03:48.289Z",
+                    "filled_at": "2026-12-20T13:03:48.292Z",
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "fill": {
+                    "execution_id": "00000000-0000-4000-8000-000000000012",
+                    "quantity": "0.001",
+                    "price": "46548"
+                },
+                "ts": "2026-12-20T13:03:48.150Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "filled",
+                "seq": 10,
+                "id": "00000000-0000-4000-8000-000000000010",
+                "status": "filled",
+                "symbol": "BTC-USD",
+                "quantity": "0.001",
+                "filled_quantity": "0.001",
+                "fill_price": "46548"
+            }
+        },
+        {
+            "name": "position.open",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "position",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "positions",
+                "seq": 2,
+                "data": {
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "long",
+                    "quantity": "0.0029925",
+                    "closed": false,
+                    "average_entry_price": null
+                },
+                "ts": "2026-12-20T13:03:48.150Z"
+            },
+            "expect": {
+                "type": "position",
+                "seq": 2,
+                "symbol": "BTC-USD",
+                "side": "long",
+                "closed": false,
+                "quantity": "0.0029925",
+                "average_entry_price": null
+            }
+        },
+        {
+            "name": "order.created#4",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 11,
+                "event": "created",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000013",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "sell",
+                    "instruction": "sell",
+                    "type": "market",
+                    "status": "pending_new",
+                    "quantity": "0.0029925",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": null,
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000014",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:51.881Z",
+                    "submitted_at": "2026-12-20T13:03:51.881Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:51.717Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "created",
+                "seq": 11,
+                "id": "00000000-0000-4000-8000-000000000013",
+                "status": "pending_new",
+                "symbol": "BTC-USD",
+                "quantity": "0.0029925",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.updated#4",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 12,
+                "event": "updated",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000013",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "sell",
+                    "instruction": "sell",
+                    "type": "market",
+                    "status": "new",
+                    "quantity": "0.0029925",
+                    "filled_quantity": "0",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": null,
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000014",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": null,
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:51.881Z",
+                    "submitted_at": "2026-12-20T13:03:51.881Z",
+                    "filled_at": null,
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "ts": "2026-12-20T13:03:51.750Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "updated",
+                "seq": 12,
+                "id": "00000000-0000-4000-8000-000000000013",
+                "status": "new",
+                "symbol": "BTC-USD",
+                "quantity": "0.0029925",
+                "filled_quantity": "0",
+                "fill_price": null
+            }
+        },
+        {
+            "name": "order.filled#2",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "order",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "orders",
+                "seq": 13,
+                "event": "filled",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000013",
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "sell",
+                    "instruction": "sell",
+                    "type": "market",
+                    "status": "filled",
+                    "quantity": "0.0029925",
+                    "filled_quantity": "0.0029925",
+                    "notional": null,
+                    "estimated_quantity": null,
+                    "limit_price": null,
+                    "stop_price": null,
+                    "trail_type": null,
+                    "trail_price": null,
+                    "trail_percent": null,
+                    "time_in_force": "gtc",
+                    "good_until_date": null,
+                    "extended_hours": false,
+                    "client_order_id": "00000000-0000-4000-8000-000000000014",
+                    "order_class": "simple",
+                    "option_type": null,
+                    "expiration_date": null,
+                    "average_fill_price": "46509.6",
+                    "fees": null,
+                    "fee_currency": null,
+                    "reject_reason": null,
+                    "parent_order_id": null,
+                    "replaces": null,
+                    "replaced_by": null,
+                    "created_at": "2026-12-20T13:03:51.881Z",
+                    "submitted_at": "2026-12-20T13:03:51.881Z",
+                    "filled_at": "2026-12-20T13:03:51.883Z",
+                    "expired_at": null,
+                    "canceled_at": null,
+                    "failed_at": null,
+                    "replaced_at": null,
+                    "legs": []
+                },
+                "fill": {
+                    "execution_id": "00000000-0000-4000-8000-000000000015",
+                    "quantity": "0.0029925",
+                    "price": "46509.6"
+                },
+                "ts": "2026-12-20T13:03:51.752Z"
+            },
+            "expect": {
+                "type": "order",
+                "event": "filled",
+                "seq": 13,
+                "id": "00000000-0000-4000-8000-000000000013",
+                "status": "filled",
+                "symbol": "BTC-USD",
+                "quantity": "0.0029925",
+                "filled_quantity": "0.0029925",
+                "fill_price": "46509.6"
+            }
+        },
+        {
+            "name": "position.closed",
+            "endpoint": "trading",
+            "origin": "captured",
+            "frame": {
+                "type": "position",
+                "subscriptions": [
+                    "sub_1"
+                ],
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "stream": "positions",
+                "seq": 3,
+                "data": {
+                    "symbol": "BTC-USD",
+                    "asset_class": "crypto",
+                    "side": "long",
+                    "quantity": "0",
+                    "closed": true,
+                    "average_entry_price": null
+                },
+                "ts": "2026-12-20T13:03:51.752Z"
+            },
+            "expect": {
+                "type": "position",
+                "seq": 3,
+                "symbol": "BTC-USD",
+                "side": "long",
+                "closed": true,
+                "quantity": "0",
+                "average_entry_price": null
+            }
+        },
+        {
+            "name": "account.status.connecting",
+            "endpoint": "trading",
+            "origin": "observed",
+            "note": "Seen on the real gateway (TypeScript SDK log of the same Alpaca paper session, decoded fields), written back in the wire's snake_case; the raw frame was not recorded.",
+            "frame": {
+                "type": "account.status",
+                "ts": "2026-12-20T07:35:40.994Z",
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "channel": "orders",
+                "state": "connecting",
+                "since": "2026-12-20T07:35:40.994Z"
+            },
+            "expect": {
+                "type": "account.status",
+                "state": "connecting",
+                "channel": "orders"
+            }
+        },
+        {
+            "name": "account.status.open",
+            "endpoint": "trading",
+            "origin": "observed",
+            "note": "Seen on the real gateway (TypeScript SDK log of the same Alpaca paper session, decoded fields), written back in the wire's snake_case; the raw frame was not recorded.",
+            "frame": {
+                "type": "account.status",
+                "ts": "2026-12-20T07:35:41.227Z",
+                "connection_account_id": "00000000-0000-4000-8000-000000000001",
+                "mode": "paper",
+                "broker_slug": "alpaca",
+                "platform_broker_slug": "alpaca",
+                "channel": "orders",
+                "state": "open",
+                "since": "2026-12-20T07:35:41.227Z"
+            },
+            "expect": {
+                "type": "account.status",
+                "state": "open",
+                "channel": "orders"
+            }
+        },
+        {
+            "name": "error.not_found",
+            "endpoint": "trading",
+            "origin": "observed",
+            "note": "Seen on the real gateway when a subscribe named an account the token cannot stream: the refusal is a frame and the socket stays open. Message as seen; the subscribe's id and the time are those of the capture.",
+            "frame": {
+                "type": "error",
+                "ts": "2026-12-20T13:03:37.180Z",
+                "id": "s1",
+                "code": "not_found",
+                "message": "Unknown account."
+            },
+            "expect": {
+                "type": "error",
+                "code": "not_found",
+                "message": "Unknown account."
+            }
+        }
+    ]
+}
