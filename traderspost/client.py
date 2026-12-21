@@ -40,7 +40,7 @@ from traderspost.exceptions import APIConnectionError, APITimeoutError, Configur
 _LOG = logging.getLogger("traderspost")
 P = ParamSpec("P")
 T = TypeVar("T")
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 DEFAULT_BASE_URL = "https://api.traderspost.io"
 DEFAULT_TIMEOUT = 30.0
 TOKEN_ENVIRONMENT_VARIABLE = "TRADERSPOST_TOKEN"
