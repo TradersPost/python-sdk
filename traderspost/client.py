@@ -34,7 +34,7 @@ from traderspost._guard import AT_BROKER
 from traderspost._options import CALL_OPTIONS, Response, ResponseInfo, Timeout, _parse_retry_after
 from traderspost._transport import Transport
 from traderspost._native import _REPLAY, _Needs
-from traderspost.streaming import Clock, ConnectFactory, SessionShare, Stream, Subscription, SyncStream, gateway_origin, shared_async_opener, shared_opener, websockets_connect
+from traderspost.streaming import Clock, ConnectFactory, SessionShare, Stream, Subscription, SyncStream, gateway_base, shared_async_opener, shared_opener, websockets_connect
 from traderspost.exceptions import APIConnectionError, APITimeoutError, ConfigurationError, FieldIssue, TradersPostError, error_for
 
 _LOG = logging.getLogger("traderspost")
@@ -403,7 +403,7 @@ def _resolve_base_url(base_url: Optional[str]) -> str:
 
 def _resolve_gateway_url(gateway_url: Optional[str]) -> Optional[str]:
     """The gateway the streams connect to instead of the address a session names (validated), or ``None``. Never an environment variable."""
-    return gateway_origin(gateway_url) if gateway_url and gateway_url.strip() else None
+    return gateway_base(gateway_url) if gateway_url and gateway_url.strip() else None
 
 
 def _trust(ca_bundle: Optional[Union[str, "os.PathLike[str]"]]) -> Optional[ssl.SSLContext]:

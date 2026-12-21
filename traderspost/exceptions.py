@@ -72,12 +72,13 @@ class TradersPostError(Exception):
 
         TradersPostError
         +-- ApiError                the API answered with an error status (``status``, ``headers``, ``problem``, ``body``...)
-        |   +-- BadRequestError         400 (and, below it, ValidationFailedError: 422, with the refused fields)
+        |   +-- BadRequestError         400
         |   +-- AuthenticationError     401
         |   +-- PaymentRequiredError    402
         |   +-- PermissionDeniedError   403 (``required_scopes``)
         |   +-- NotFoundError           404
         |   +-- ConflictError           409
+        |   +-- ValidationFailedError   422 (``errors`` lists the refused fields)
         |   +-- RateLimitError          429
         |   +-- ServerError             5xx
         |       any other status (405, 410, 413...) is an ApiError itself
@@ -215,7 +216,7 @@ class InvalidArgumentError(TradersPostError, ValueError):
 
 
 class BadRequestError(ApiError):
-    """400: the request is malformed. The 422 :class:`ValidationFailedError` is one too."""
+    """400: the request is malformed (an invalid cursor, for example). A 422 is a :class:`ValidationFailedError`, not a kind of this one."""
 
 
 class AuthenticationError(ApiError):
@@ -249,7 +250,7 @@ class ConflictError(ApiError):
     """409: the request conflicts with the state of the thing (an idempotency key in progress, a locked entry...)."""
 
 
-class ValidationFailedError(BadRequestError):
+class ValidationFailedError(ApiError):
     """422: the request was refused for what it says; ``errors`` lists the fields (``field``, ``message``)."""
 
 

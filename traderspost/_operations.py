@@ -453,7 +453,7 @@ class Account:
 
         Args:
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -476,7 +476,7 @@ class AsyncAccount:
 
         Args:
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, timeout=timeout, headers=headers, on_response=on_response)
@@ -499,7 +499,7 @@ class Brokers:
         Args:
             broker_id: The id of the broker.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "broker_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -514,7 +514,7 @@ class Brokers:
             broker_id: The id of the broker.
             asset_class: Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "broker_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -529,7 +529,7 @@ class Brokers:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -545,7 +545,7 @@ class Brokers:
         Args:
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -575,7 +575,7 @@ class AsyncBrokers:
         Args:
             broker_id: The id of the broker.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, broker_id=broker_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -589,7 +589,7 @@ class AsyncBrokers:
             broker_id: The id of the broker.
             asset_class: Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get_capabilities, broker_id=broker_id, asset_class=asset_class, timeout=timeout, headers=headers, on_response=on_response)
@@ -603,7 +603,7 @@ class AsyncBrokers:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -618,7 +618,7 @@ class AsyncBrokers:
         Args:
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -649,9 +649,9 @@ class ConnectionAccounts:
         Args:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -672,7 +672,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -689,9 +689,9 @@ class ConnectionAccounts:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -711,7 +711,7 @@ class ConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -728,10 +728,10 @@ class ConnectionAccounts:
 
         Args:
             account_id: The id of the connection account.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -752,7 +752,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -769,9 +769,9 @@ class ConnectionAccounts:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -791,7 +791,7 @@ class ConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -808,10 +808,10 @@ class ConnectionAccounts:
 
         Args:
             account_id: The id of the connection account.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -832,7 +832,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -849,9 +849,9 @@ class ConnectionAccounts:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -871,7 +871,7 @@ class ConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -890,7 +890,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -905,7 +905,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -924,7 +924,7 @@ class ConnectionAccounts:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -944,7 +944,7 @@ class ConnectionAccounts:
             broker: Only the accounts of this broker, by its slug from `GET /v1/brokers`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -963,10 +963,10 @@ class ConnectionAccounts:
 
         Args:
             account_id: The id of the connection account.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -987,7 +987,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1004,9 +1004,9 @@ class ConnectionAccounts:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1026,7 +1026,7 @@ class ConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1044,9 +1044,9 @@ class ConnectionAccounts:
         Args:
             account_id: The id of the connection account.
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1067,7 +1067,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1087,7 +1087,7 @@ class ConnectionAccounts:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             probe: True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1111,9 +1111,9 @@ class AsyncConnectionAccounts:
         Args:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete, account_id=account_id, mode=mode, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1129,7 +1129,7 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete, account_id=account_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -1141,9 +1141,9 @@ class AsyncConnectionAccounts:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1158,7 +1158,7 @@ class AsyncConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1170,10 +1170,10 @@ class AsyncConnectionAccounts:
 
         Args:
             account_id: The id of the connection account.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable, account_id=account_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1189,7 +1189,7 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1201,9 +1201,9 @@ class AsyncConnectionAccounts:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1218,7 +1218,7 @@ class AsyncConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1230,10 +1230,10 @@ class AsyncConnectionAccounts:
 
         Args:
             account_id: The id of the connection account.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable, account_id=account_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1249,7 +1249,7 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1261,9 +1261,9 @@ class AsyncConnectionAccounts:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1278,7 +1278,7 @@ class AsyncConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1292,7 +1292,7 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, account_id=account_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -1306,7 +1306,7 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get_broker_account, account_id=account_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -1324,7 +1324,7 @@ class AsyncConnectionAccounts:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, connection_id=connection_id, mode=mode, name=name, broker=broker, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -1343,7 +1343,7 @@ class AsyncConnectionAccounts:
             broker: Only the accounts of this broker, by its slug from `GET /v1/brokers`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -1363,10 +1363,10 @@ class AsyncConnectionAccounts:
 
         Args:
             account_id: The id of the connection account.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.lock, account_id=account_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1382,7 +1382,7 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_lock, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1394,9 +1394,9 @@ class AsyncConnectionAccounts:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.lock_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1411,7 +1411,7 @@ class AsyncConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_lock_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1424,9 +1424,9 @@ class AsyncConnectionAccounts:
         Args:
             account_id: The id of the connection account.
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.reset, account_id=account_id, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1442,7 +1442,7 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_reset, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1457,7 +1457,7 @@ class AsyncConnectionAccounts:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             probe: True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.verify, account_id=account_id, mode=mode, probe=probe, timeout=timeout, headers=headers, on_response=on_response)
@@ -1479,9 +1479,9 @@ class Connections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1501,7 +1501,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1518,9 +1518,9 @@ class Connections:
 
         Args:
             connection_id: The id of the connection.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1540,7 +1540,7 @@ class Connections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1557,9 +1557,9 @@ class Connections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1579,7 +1579,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1596,9 +1596,9 @@ class Connections:
 
         Args:
             connection_id: The id of the connection.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1618,7 +1618,7 @@ class Connections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1635,9 +1635,9 @@ class Connections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1657,7 +1657,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1674,9 +1674,9 @@ class Connections:
 
         Args:
             connection_id: The id of the connection.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1696,7 +1696,7 @@ class Connections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1713,9 +1713,9 @@ class Connections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1735,7 +1735,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1753,7 +1753,7 @@ class Connections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1771,7 +1771,7 @@ class Connections:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1790,7 +1790,7 @@ class Connections:
             enabled: True for the connections that are enabled, false for the ones that are not.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -1809,10 +1809,10 @@ class Connections:
 
         Args:
             connection_id: The id of the connection.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1833,7 +1833,7 @@ class Connections:
             connection_id: The id of the connection.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1850,9 +1850,9 @@ class Connections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1872,7 +1872,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1899,9 +1899,9 @@ class AsyncConnections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.create, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1916,7 +1916,7 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_create, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1928,9 +1928,9 @@ class AsyncConnections:
 
         Args:
             connection_id: The id of the connection.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete, connection_id=connection_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1945,7 +1945,7 @@ class AsyncConnections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete, connection_id=connection_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -1957,9 +1957,9 @@ class AsyncConnections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -1974,7 +1974,7 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -1986,9 +1986,9 @@ class AsyncConnections:
 
         Args:
             connection_id: The id of the connection.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable, connection_id=connection_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2003,7 +2003,7 @@ class AsyncConnections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable, connection_id=connection_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -2015,9 +2015,9 @@ class AsyncConnections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2032,7 +2032,7 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -2044,9 +2044,9 @@ class AsyncConnections:
 
         Args:
             connection_id: The id of the connection.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable, connection_id=connection_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2061,7 +2061,7 @@ class AsyncConnections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable, connection_id=connection_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -2073,9 +2073,9 @@ class AsyncConnections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2090,7 +2090,7 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -2103,7 +2103,7 @@ class AsyncConnections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, connection_id=connection_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -2120,7 +2120,7 @@ class AsyncConnections:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, name=name, broker=broker, enabled=enabled, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -2138,7 +2138,7 @@ class AsyncConnections:
             enabled: True for the connections that are enabled, false for the ones that are not.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -2158,10 +2158,10 @@ class AsyncConnections:
 
         Args:
             connection_id: The id of the connection.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.lock, connection_id=connection_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -2177,7 +2177,7 @@ class AsyncConnections:
             connection_id: The id of the connection.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_lock, connection_id=connection_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -2189,9 +2189,9 @@ class AsyncConnections:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.lock_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2206,7 +2206,7 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_lock_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -2232,7 +2232,7 @@ class Options:
             expiration_type: Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2252,7 +2252,7 @@ class Options:
             expiration_type: Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2279,7 +2279,7 @@ class AsyncOptions:
             expiration_type: Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list_expirations, account_id=account_id, symbol=symbol, expiration_type=expiration_type, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -2298,7 +2298,7 @@ class AsyncOptions:
             expiration_type: Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list_strikes, account_id=account_id, symbol=symbol, expiration_date=expiration_date, option_type=option_type, strike_count=strike_count, expiration_type=expiration_type, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -2322,9 +2322,9 @@ class Orders:
             account_id: The id of the connection account.
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2346,7 +2346,7 @@ class Orders:
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2366,9 +2366,9 @@ class Orders:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             symbols: Only the open orders in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2391,7 +2391,7 @@ class Orders:
             symbols: Only the open orders in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2409,9 +2409,9 @@ class Orders:
         Args:
             account_id: The id of the connection account.
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2432,7 +2432,7 @@ class Orders:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2452,7 +2452,7 @@ class Orders:
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2472,7 +2472,7 @@ class Orders:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2493,7 +2493,7 @@ class Orders:
             asset_classes: Only the orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -2513,10 +2513,10 @@ class Orders:
         Args:
             account_id: The id of the connection account.
             order_id: The id of the order.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2538,7 +2538,7 @@ class Orders:
             order_id: The id of the order.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2567,9 +2567,9 @@ class AsyncOrders:
             account_id: The id of the connection account.
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.cancel, account_id=account_id, order_id=order_id, mode=mode, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2586,7 +2586,7 @@ class AsyncOrders:
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_cancel, account_id=account_id, order_id=order_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -2601,9 +2601,9 @@ class AsyncOrders:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             symbols: Only the open orders in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.cancel_all, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2621,7 +2621,7 @@ class AsyncOrders:
             symbols: Only the open orders in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_cancel_all, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, timeout=timeout, headers=headers, on_response=on_response)
@@ -2634,9 +2634,9 @@ class AsyncOrders:
         Args:
             account_id: The id of the connection account.
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.create, account_id=account_id, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2652,7 +2652,7 @@ class AsyncOrders:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_create, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -2667,7 +2667,7 @@ class AsyncOrders:
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, account_id=account_id, order_id=order_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -2686,7 +2686,7 @@ class AsyncOrders:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, account_id=account_id, mode=mode, status=status, symbols=symbols, asset_classes=asset_classes, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -2706,7 +2706,7 @@ class AsyncOrders:
             asset_classes: Only the orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -2727,10 +2727,10 @@ class AsyncOrders:
         Args:
             account_id: The id of the connection account.
             order_id: The id of the order.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.modify, account_id=account_id, order_id=order_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -2747,7 +2747,7 @@ class AsyncOrders:
             order_id: The id of the order.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_modify, account_id=account_id, order_id=order_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -2772,9 +2772,9 @@ class Positions:
             symbol: The symbol of the position, in any form a signal ticker accepts.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2797,7 +2797,7 @@ class Positions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2817,9 +2817,9 @@ class Positions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             symbols: Only the open positions in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open positions of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2842,7 +2842,7 @@ class Positions:
             symbols: Only the open positions in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open positions of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2863,7 +2863,7 @@ class Positions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2883,7 +2883,7 @@ class Positions:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2904,7 +2904,7 @@ class Positions:
             quote_currency: Quote currency for position values: DAI, EUR, GBP, USD, USDC, USDT, BTC, ETH, XBT, CAD, JPY, AUD, SGD, CHF, BRZ, DOT, XRP, AED, PYUSD, USD4, BUSD, UST, BNB, TUSD, TRX, TRY, ZAR, IDRT, UAH, BRL, DOGE, PLN, RON, ARS, FDUSD, AEUR, MXN, CZK, COP, USC, CRO, SOL. Left out, the broker default.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -2936,9 +2936,9 @@ class AsyncPositions:
             symbol: The symbol of the position, in any form a signal ticker accepts.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.close, account_id=account_id, symbol=symbol, mode=mode, asset_class=asset_class, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2956,7 +2956,7 @@ class AsyncPositions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_close, account_id=account_id, symbol=symbol, mode=mode, asset_class=asset_class, timeout=timeout, headers=headers, on_response=on_response)
@@ -2971,9 +2971,9 @@ class AsyncPositions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             symbols: Only the open positions in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open positions of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.close_all, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -2991,7 +2991,7 @@ class AsyncPositions:
             symbols: Only the open positions in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open positions of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_close_all, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, timeout=timeout, headers=headers, on_response=on_response)
@@ -3007,7 +3007,7 @@ class AsyncPositions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, account_id=account_id, symbol=symbol, mode=mode, asset_class=asset_class, timeout=timeout, headers=headers, on_response=on_response)
@@ -3026,7 +3026,7 @@ class AsyncPositions:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, quote_currency=quote_currency, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -3046,7 +3046,7 @@ class AsyncPositions:
             quote_currency: Quote currency for position values: DAI, EUR, GBP, USD, USDC, USDT, BTC, ETH, XBT, CAD, JPY, AUD, SGD, CHF, BRZ, DOT, XRP, AED, PYUSD, USD4, BUSD, UST, BNB, TUSD, TRX, TRY, ZAR, IDRT, UAH, BRL, DOGE, PLN, RON, ARS, FDUSD, AEUR, MXN, CZK, COP, USC, CRO, SOL. Left out, the broker default.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3080,7 +3080,7 @@ class Quotes:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3097,7 +3097,7 @@ class Quotes:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3124,7 +3124,7 @@ class AsyncQuotes:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, account_id=account_id, symbol=symbol, asset_class=asset_class, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -3140,7 +3140,7 @@ class AsyncQuotes:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, account_id=account_id, symbols=symbols, asset_class=asset_class, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
@@ -3163,7 +3163,7 @@ class Signals:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3177,7 +3177,7 @@ class Signals:
         Args:
             signal_id: The id of the signal.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "signal_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3200,7 +3200,7 @@ class Signals:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3224,7 +3224,7 @@ class Signals:
             end: The end of a `custom` `date_range`, in the same form as `start`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3243,9 +3243,9 @@ class Signals:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3265,7 +3265,7 @@ class Signals:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3293,7 +3293,7 @@ class AsyncSignals:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.build, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -3306,7 +3306,7 @@ class AsyncSignals:
         Args:
             signal_id: The id of the signal.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, signal_id=signal_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -3328,7 +3328,7 @@ class AsyncSignals:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, strategy_id=strategy_id, webhook_id=webhook_id, symbol=symbol, status=status, asset_class=asset_class, date_range=date_range, start=start, end=end, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -3351,7 +3351,7 @@ class AsyncSignals:
             end: The end of a `custom` `date_range`, in the same form as `start`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3371,9 +3371,9 @@ class AsyncSignals:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.submit, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -3388,7 +3388,7 @@ class AsyncSignals:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_submit, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -3410,9 +3410,9 @@ class Strategies:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3432,7 +3432,7 @@ class Strategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3449,9 +3449,9 @@ class Strategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3471,7 +3471,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3489,9 +3489,9 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3512,7 +3512,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3529,9 +3529,9 @@ class Strategies:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3551,7 +3551,7 @@ class Strategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3568,9 +3568,9 @@ class Strategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3590,7 +3590,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3607,9 +3607,9 @@ class Strategies:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3629,7 +3629,7 @@ class Strategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3646,9 +3646,9 @@ class Strategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3668,7 +3668,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3685,9 +3685,9 @@ class Strategies:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3707,7 +3707,7 @@ class Strategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3725,7 +3725,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3739,7 +3739,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3753,9 +3753,9 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3776,7 +3776,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3805,7 +3805,7 @@ class Strategies:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3831,7 +3831,7 @@ class Strategies:
             fields: Only these members of each of the strategies: a comma separated list of top-level member names (id, owned, name, description, style, asset_class, enabled, published, defaults, allow_auto_submit, allow_live_trading, allow_any_ticker, tickers, allow_batch_signals, trade_locking_enabled, webhook, trade_configuration, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3853,7 +3853,7 @@ class Strategies:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3870,7 +3870,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3889,9 +3889,9 @@ class Strategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3911,7 +3911,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3928,10 +3928,10 @@ class Strategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3952,7 +3952,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3979,9 +3979,9 @@ class AsyncStrategies:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.create, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -3996,7 +3996,7 @@ class AsyncStrategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_create, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4008,9 +4008,9 @@ class AsyncStrategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete, strategy_id=strategy_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4025,7 +4025,7 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -4038,9 +4038,9 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_access_many, strategy_id=strategy_id, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4056,7 +4056,7 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_access_many, strategy_id=strategy_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4068,9 +4068,9 @@ class AsyncStrategies:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4085,7 +4085,7 @@ class AsyncStrategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4097,9 +4097,9 @@ class AsyncStrategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable, strategy_id=strategy_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4114,7 +4114,7 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -4126,9 +4126,9 @@ class AsyncStrategies:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4143,7 +4143,7 @@ class AsyncStrategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4155,9 +4155,9 @@ class AsyncStrategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable, strategy_id=strategy_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4172,7 +4172,7 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -4184,9 +4184,9 @@ class AsyncStrategies:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4201,7 +4201,7 @@ class AsyncStrategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4214,7 +4214,7 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -4227,7 +4227,7 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get_webhook, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -4240,9 +4240,9 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.grant_access, strategy_id=strategy_id, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4258,7 +4258,7 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_grant_access, strategy_id=strategy_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4282,7 +4282,7 @@ class AsyncStrategies:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, owned=owned, name=name, symbol=symbol, webhook_id=webhook_id, allow_any_ticker=allow_any_ticker, asset_class=asset_class, enabled=enabled, visibility=visibility, order_by=order_by, fields=fields, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -4307,7 +4307,7 @@ class AsyncStrategies:
             fields: Only these members of each of the strategies: a comma separated list of top-level member names (id, owned, name, description, style, asset_class, enabled, published, defaults, allow_auto_submit, allow_live_trading, allow_any_ticker, tickers, allow_batch_signals, trade_locking_enabled, webhook, trade_configuration, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -4330,7 +4330,7 @@ class AsyncStrategies:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list_access, strategy_id=strategy_id, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -4346,7 +4346,7 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -4366,9 +4366,9 @@ class AsyncStrategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.rotate_webhook, strategy_id=strategy_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4383,7 +4383,7 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_rotate_webhook, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -4395,10 +4395,10 @@ class AsyncStrategies:
 
         Args:
             strategy_id: The id of the strategy.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.update, strategy_id=strategy_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4414,7 +4414,7 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_update, strategy_id=strategy_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4437,7 +4437,7 @@ class Streaming:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4461,7 +4461,7 @@ class AsyncStreaming:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.open, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4485,7 +4485,7 @@ class Subscriptions:
             subscription_id: The id of the subscription.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4499,7 +4499,7 @@ class Subscriptions:
         Args:
             subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4512,9 +4512,9 @@ class Subscriptions:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4534,7 +4534,7 @@ class Subscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4551,9 +4551,9 @@ class Subscriptions:
 
         Args:
             subscription_id: The id of the subscription.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4573,7 +4573,7 @@ class Subscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4590,9 +4590,9 @@ class Subscriptions:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4612,7 +4612,7 @@ class Subscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4629,9 +4629,9 @@ class Subscriptions:
 
         Args:
             subscription_id: The id of the subscription.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4651,7 +4651,7 @@ class Subscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4668,9 +4668,9 @@ class Subscriptions:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4690,7 +4690,7 @@ class Subscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4707,9 +4707,9 @@ class Subscriptions:
 
         Args:
             subscription_id: The id of the subscription.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4729,7 +4729,7 @@ class Subscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4746,9 +4746,9 @@ class Subscriptions:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4768,7 +4768,7 @@ class Subscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4786,7 +4786,7 @@ class Subscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4812,7 +4812,7 @@ class Subscriptions:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4839,7 +4839,7 @@ class Subscriptions:
             fields: Only these members of each of the subscriptions: a comma separated list of top-level member names (id, name, strategy_id, connection_account_id, enabled, paused, auto_submit, entry_locked, entry_lock_until, mode, allow_any_ticker, tickers, asset_class, trade_configuration, dropped_exit_legs, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -4858,10 +4858,10 @@ class Subscriptions:
 
         Args:
             subscription_id: The id of the subscription.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4882,7 +4882,7 @@ class Subscriptions:
             subscription_id: The id of the subscription.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4911,7 +4911,7 @@ class AsyncSubscriptions:
             subscription_id: The id of the subscription.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.check_live_readiness, subscription_id=subscription_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4924,7 +4924,7 @@ class AsyncSubscriptions:
         Args:
             subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.check_ticker_rollover, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -4936,9 +4936,9 @@ class AsyncSubscriptions:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.create, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4953,7 +4953,7 @@ class AsyncSubscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_create, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -4965,9 +4965,9 @@ class AsyncSubscriptions:
 
         Args:
             subscription_id: The id of the subscription.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete, subscription_id=subscription_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -4982,7 +4982,7 @@ class AsyncSubscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -4994,9 +4994,9 @@ class AsyncSubscriptions:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5011,7 +5011,7 @@ class AsyncSubscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -5023,9 +5023,9 @@ class AsyncSubscriptions:
 
         Args:
             subscription_id: The id of the subscription.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable, subscription_id=subscription_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5040,7 +5040,7 @@ class AsyncSubscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5052,9 +5052,9 @@ class AsyncSubscriptions:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5069,7 +5069,7 @@ class AsyncSubscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -5081,9 +5081,9 @@ class AsyncSubscriptions:
 
         Args:
             subscription_id: The id of the subscription.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable, subscription_id=subscription_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5098,7 +5098,7 @@ class AsyncSubscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5110,9 +5110,9 @@ class AsyncSubscriptions:
 
         Args:
             body: The request body.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5127,7 +5127,7 @@ class AsyncSubscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -5140,7 +5140,7 @@ class AsyncSubscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5165,7 +5165,7 @@ class AsyncSubscriptions:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, name=name, connection_account_id=connection_account_id, mode=mode, strategy_id=strategy_id, symbol=symbol, owned=owned, asset_class=asset_class, allow_any_ticker=allow_any_ticker, enabled=enabled, order_by=order_by, fields=fields, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -5191,7 +5191,7 @@ class AsyncSubscriptions:
             fields: Only these members of each of the subscriptions: a comma separated list of top-level member names (id, name, strategy_id, connection_account_id, enabled, paused, auto_submit, entry_locked, entry_lock_until, mode, allow_any_ticker, tickers, asset_class, trade_configuration, dropped_exit_legs, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5211,10 +5211,10 @@ class AsyncSubscriptions:
 
         Args:
             subscription_id: The id of the subscription.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.update, subscription_id=subscription_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -5230,7 +5230,7 @@ class AsyncSubscriptions:
             subscription_id: The id of the subscription.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_update, subscription_id=subscription_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -5253,7 +5253,7 @@ class Tickers:
         Args:
             ticker_id: The id of the ticker.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "ticker_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5274,7 +5274,7 @@ class Tickers:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -5296,7 +5296,7 @@ class Tickers:
             include_contracts: False (the default) lists a futures ticker as its root (ES), which carries `current_contract` and `next_contract`. True lists the dated contracts too, each with its own `expiration_date`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5326,7 +5326,7 @@ class AsyncTickers:
         Args:
             ticker_id: The id of the ticker.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, ticker_id=ticker_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5346,7 +5346,7 @@ class AsyncTickers:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, query=query, exchange=exchange, asset_class=asset_class, connection_account_id=connection_account_id, mode=mode, include_contracts=include_contracts, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -5367,7 +5367,7 @@ class AsyncTickers:
             include_contracts: False (the default) lists a futures ticker as its root (ES), which carries `current_contract` and `next_contract`. True lists the dated contracts too, each with its own `expiration_date`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5397,9 +5397,9 @@ class Trades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5419,7 +5419,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5437,7 +5437,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5465,7 +5465,7 @@ class Trades:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -5494,7 +5494,7 @@ class Trades:
             fields: Only these members of each of the trades: a comma separated list of top-level member names (id, subscription_id, signal_id, connection_account_id, broker_entry_order_id, broker_exit_order_id, symbol, asset_class, status, action, mode, auto_submit, reviewed, failure_code, failure_explanation, rejected_message, ignored_code, ignored_message, plan_message_codes, plan_messages, entry_order, exit_order, trade_configuration, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5513,9 +5513,9 @@ class Trades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5535,7 +5535,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5552,9 +5552,9 @@ class Trades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5574,7 +5574,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5591,9 +5591,9 @@ class Trades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5613,7 +5613,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5630,9 +5630,9 @@ class Trades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5652,7 +5652,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5669,10 +5669,10 @@ class Trades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5693,7 +5693,7 @@ class Trades:
             trade_id: The id of the trade.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5720,9 +5720,9 @@ class AsyncTrades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.approve, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5737,7 +5737,7 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_approve, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5750,7 +5750,7 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5777,7 +5777,7 @@ class AsyncTrades:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, id=id, connection_account_id=connection_account_id, mode=mode, strategy_id=strategy_id, subscription_id=subscription_id, signal_id=signal_id, symbol=symbol, status=status, asset_class=asset_class, date_range=date_range, start=start, end=end, fields=fields, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
@@ -5805,7 +5805,7 @@ class AsyncTrades:
             fields: Only these members of each of the trades: a comma separated list of top-level member names (id, subscription_id, signal_id, connection_account_id, broker_entry_order_id, broker_exit_order_id, symbol, asset_class, status, action, mode, auto_submit, reviewed, failure_code, failure_explanation, rejected_message, ignored_code, ignored_message, plan_message_codes, plan_messages, entry_order, exit_order, trade_configuration, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5825,9 +5825,9 @@ class AsyncTrades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.mark_read, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5842,7 +5842,7 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_mark_read, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5854,9 +5854,9 @@ class AsyncTrades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.reject, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5871,7 +5871,7 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_reject, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5883,9 +5883,9 @@ class AsyncTrades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.retry, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5900,7 +5900,7 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_retry, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5912,9 +5912,9 @@ class AsyncTrades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.unqueue, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
@@ -5929,7 +5929,7 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_unqueue, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
@@ -5941,10 +5941,10 @@ class AsyncTrades:
 
         Args:
             trade_id: The id of the trade.
-            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+            idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.update, trade_id=trade_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
@@ -5960,7 +5960,7 @@ class AsyncTrades:
             trade_id: The id of the trade.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_update, trade_id=trade_id, body=body, timeout=timeout, headers=headers, on_response=on_response)

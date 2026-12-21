@@ -32,7 +32,7 @@ from traderspost.stream_messages import (
     Unknown,
     parse_message,
 )
-from traderspost.streaming import HandshakeError, SessionShare, SocketClosed, Stream, Subscription, SyncStream, gateway_origin, move_to_gateway, shared_opener, websockets_connect
+from traderspost.streaming import HandshakeError, SessionShare, SocketClosed, Stream, Subscription, SyncStream, gateway_base, move_to_gateway, shared_opener, websockets_connect
 
 WEBSOCKETS = importlib.util.find_spec("websockets") is not None
 
@@ -584,16 +584,44 @@ class StreamTest(unittest.IsolatedAsyncioTestCase):
         await self.clock.settle()
 
         self.assertEqual("wss://relay.internal:8443/market", self.gateway.connects[0][0])
-        self.assertEqual("ws://127.0.0.1:8841/stream/market?x=1", move_to_gateway("wss://api.traderspost.io/stream/market?x=1", gateway_origin("http://127.0.0.1:8841")))
+        self.assertEqual("ws://127.0.0.1:8841/stream/market?x=1", move_to_gateway("wss://api.traderspost.io/stream/market?x=1", gateway_base("http://127.0.0.1:8841")))
         self.assertEqual("wss://a/b", move_to_gateway("wss://a/b", None))
-        self.assertEqual("wss://[::1]:9", gateway_origin("wss://[::1]:9/"))
+        self.assertEqual("wss://[::1]:9", gateway_base("wss://[::1]:9/"))
 
-        for bad in ("relay.internal", "ftp://relay", "wss://relay/stream", "wss://user:pw@relay", "wss://relay:99999", "wss://relay?x=1"):
+        for bad in ("relay.internal", "ftp://relay", "wss://user:pw@relay", "wss://relay:99999", "wss://relay?x=1", "wss://relay/tp#x"):
             with self.assertRaises(ConfigurationError):
-                gateway_origin(bad)
+                gateway_base(bad)
 
         with self.assertRaises(ConfigurationError):
             self.stream(gateway_url="nonsense")
+
+    async def test_a_gateway_url_with_a_path_keeps_it_as_a_prefix_of_the_stream_path_without_a_double_slash(self) -> None:
+        for gateway in ("https://proxy.example/prefix", "https://proxy.example/prefix/", "wss://proxy.example/prefix"):
+            self.assertEqual("wss://proxy.example/prefix", gateway_base(gateway))
+
+        self.assertEqual("wss://proxy.example/prefix/market", move_to_gateway("wss://api.traderspost.io/market", gateway_base("https://proxy.example/prefix/")))
+        self.assertEqual("ws://127.0.0.1:1/a/b/stream/market?x=1", move_to_gateway("wss://h/stream/market?x=1", gateway_base("http://127.0.0.1:1/a/b/")))
+
+        await self.run_stream(self.stream(gateway_url="https://proxy.example/prefix/"))
+        await self.clock.settle()
+
+        self.assertEqual("wss://proxy.example/prefix/market", self.gateway.connects[0][0])
+        self.assertEqual("ws://arg.test/tp", Client("t", gateway_url="http://arg.test/tp/")._gateway_url)
+
+    async def test_a_stream_waits_at_least_one_second_before_every_reconnect_whatever_the_jitter(self) -> None:
+        class NoJitter(random.Random):
+            def random(self) -> float:
+                return 0.0
+
+        self.gateway.refuse.append(HandshakeError(503))
+        await self.run_stream(self.stream(random=NoJitter()))
+        await self.clock.settle()
+        self.assertEqual(1.0, self.kinds(Reconnecting)[0].delay)
+
+        await self.clock.advance(0.9)
+        self.assertEqual(1, len(self.gateway.connects))  # the refused attempt only: nothing sooner than a second
+        await self.clock.advance(0.2)
+        self.assertEqual(2, len(self.gateway.connects))
 
     def test_the_client_takes_the_gateway_from_its_argument_and_never_from_the_environment(self) -> None:
         with mock.patch.dict("os.environ", {"TRADERSPOST_GATEWAY_URL": "wss://env.test:9443"}):
@@ -602,7 +630,7 @@ class StreamTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual("ws://arg.test", Client("t", gateway_url="http://arg.test")._gateway_url)
 
         with self.assertRaises(ConfigurationError):
-            Client("t", gateway_url="wss://relay/with/path")
+            Client("t", gateway_url="wss://relay/with/path?x=1")
 
     async def test_the_close_code_of_a_reconnect_is_none_when_there_was_no_socket_and_1006_when_it_dropped_without_one(self) -> None:
         self.gateway.refuse.append(HandshakeError(503, 1.0))
