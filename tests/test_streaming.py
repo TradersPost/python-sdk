@@ -663,6 +663,75 @@ class StreamTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("ticket-", str(raised.exception))
         self.assertEqual([], gateway.connects)
 
+    async def test_a_market_only_session_lists_the_paper_account_with_quotes_and_delivers_quotes_tagged_with_it(self) -> None:
+        paper = {"connection_account_id": "ca_paper", "name": "TradersPost Paper", "mode": "paper", "broker_slug": "traderspost", "platform_broker_slug": "traderspost", "channels": ["quotes"]}
+        self.gateway.accounts = [paper]
+        session = self.gateway.make_session()
+        self.assertEqual(["ca_paper"], [account.connection_account_id for account in session.accounts])  # a Paper-only token: the Paper account, quotes only
+        self.assertEqual(["quotes"], [channel.value if hasattr(channel, "value") else channel for channel in session.accounts[0].channels])
+        self.assertIsNone(session.endpoints.trading)
+
+        await self.run_stream(self.stream(Subscription.quotes(["AAPL"])))
+        socket = await self.greet()
+        socket.push({"type": "subscribed", "id": "s1", "subscription_id": "sub_1"})
+        tagged = quote(bid="189.12")
+        tagged["source"] = {"connection_account_id": "ca_paper", "mode": "paper", "broker_slug": "traderspost", "platform_broker_slug": "traderspost"}
+        socket.push(tagged)
+        await self.clock.settle()
+
+        self.assertEqual({"op": "subscribe", "id": "s1", "channels": ["quotes"], "symbols": ["AAPL"]}, socket.sent[0])
+        self.assertEqual(["ca_paper"], [account.connection_account_id for account in self.kinds(Hello)[0].accounts])
+        self.assertEqual("ca_paper", self.kinds(QuoteUpdate)[0].source.connection_account_id)
+        self.assertEqual("189.12", self.kinds(QuoteUpdate)[0].data.bid)
+        self.assertIsNone(self.error)
+
+    async def test_a_subscription_can_name_the_paper_account_for_quotes(self) -> None:
+        await self.run_stream(self.stream(Subscription.quotes(["AAPL"], accounts=["ca_paper"])))
+        socket = await self.greet()
+
+        self.assertEqual({"op": "subscribe", "id": "s1", "channels": ["quotes"], "symbols": ["AAPL"], "accounts": ["ca_paper"]}, socket.sent[0])
+
+    async def test_a_market_session_can_subscribe_to_sources_only(self) -> None:
+        await self.run_stream(self.stream(Subscription.quotes(["AAPL"], sources=["massive"])))
+        socket = await self.greet()
+        socket.push({"type": "subscribed", "id": "s1", "subscription_id": "sub_1"})
+        socket.push(quote(bid="189.12"))
+        await self.clock.settle()
+
+        self.assertEqual({"op": "subscribe", "id": "s1", "channels": ["quotes"], "symbols": ["AAPL"], "sources": ["massive"]}, socket.sent[0])
+        self.assertNotIn("accounts", socket.sent[0])
+        self.assertEqual("189.12", self.kinds(QuoteUpdate)[0].data.bid)
+        self.assertIsNone(self.error)
+
+    async def test_a_stream_can_subscribe_to_sources_while_it_runs(self) -> None:
+        stream = self.stream()
+        await self.run_stream(stream)
+        socket = await self.greet()
+
+        made = await stream.subscribe(channel="quotes", symbols=["MSFT"], sources=["traderspost"])
+        await self.clock.settle()
+
+        self.assertEqual(Subscription.quotes(["MSFT"], sources=["traderspost"]), made)
+        self.assertEqual({"op": "subscribe", "id": "s2", "channels": ["quotes"], "symbols": ["MSFT"], "sources": ["traderspost"]}, socket.sent[-1])
+
+    async def test_a_trading_stream_on_a_session_with_no_trading_endpoint_fails_clearly_without_connecting(self) -> None:
+        gateway = FakeGateway(self.clock, endpoint="market")
+        stream = Stream("trading", Subscription.trading(), open_session=gateway.open_session, connect=gateway.connect, clock=self.clock)
+        self.addAsyncCleanup(stream.close)
+
+        with self.assertRaises(StreamFatalError) as raised:
+            await asyncio.wait_for(stream.__anext__(), 5)
+
+        self.assertEqual(4403, raised.exception.close_code)
+        self.assertIn("no trading endpoint", str(raised.exception))
+        self.assertIn("stream:trading", str(raised.exception))
+        self.assertIn("REST polling", str(raised.exception))
+        self.assertNotIn("cannot", str(raised.exception))
+        self.assertNotIn("empty", str(raised.exception))
+        self.assertNotIn("ticket-", str(raised.exception))
+        self.assertEqual([], gateway.connects)
+        self.assertEqual(1, gateway.sessions)  # fatal: no retry
+
     async def test_max_connects_gives_up(self) -> None:
         self.gateway.refuse.extend([HandshakeError(503, 1.0), HandshakeError(503, 1.0)])
         task = await self.run_stream(self.stream(max_connects=2))

@@ -1,6 +1,7 @@
 # Builds, tests and packages this SDK on every pull request and push to main, and weekly so a new release of a dependency or a
 # toolchain cannot break it unseen. The tests run on the oldest, a middle and the newest language version the package supports; the checks that do not depend on the version (lint, types, build, wheel, README) run once, in parallel. The package is
 # generated: this file comes from the TradersPost repository, so change it there, not here.
+# Warnings fail the run (python -W error) on these pinned Python versions only; a job on a floating version (latest, a pre-release) would break on a new release, so it would not be strict.
 name: CI
 
 on:
@@ -48,7 +49,8 @@ jobs:
         timeout-minutes: 5
         run: |
           test -n "$CONTRACT_BASE_URL"
-          python -m unittest discover -s tests
+          # -W error: a warning (deprecation, resource leak, syntax) raised by the package or its tests fails the run.
+          python -W error -m unittest discover -s tests
 
   # What does not depend on the language version runs once, on the newest, beside the test cells. Not a required check.
   checks:
@@ -68,7 +70,7 @@ jobs:
           python -m pip install ruff mypy types-python-dateutil
           ruff check traderspost examples tests
           mypy
-      - run: python -m compileall -q examples traderspost
+      - run: python -W error -m compileall -q examples traderspost
       - name: The package builds and its metadata is valid
         timeout-minutes: 5
         run: |
@@ -83,4 +85,4 @@ jobs:
       - name: The README quick start is the example, and the example compiles
         run: |
           node contract/check-readme.js README.md examples/quickstart.py python
-          python -m py_compile examples/quickstart.py
+          python -W error -m py_compile examples/quickstart.py

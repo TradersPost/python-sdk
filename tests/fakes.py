@@ -103,6 +103,7 @@ class FakeGateway:
         self.refuse: List[Exception] = []
         self.session_errors: List[Exception] = []
         self.both = False
+        self.accounts: List[Dict[str, Any]] = []
         self.ticket_life = 60.0
 
     def make_session(self) -> StreamingSession:
@@ -123,7 +124,7 @@ class FakeGateway:
             {
                 "subprotocol": "traderspost.v1",
                 "endpoints": endpoints,
-                "accounts": [],
+                "accounts": self.accounts,
                 "limits": {"max_connections": 2, "max_subscriptions": 25, "max_symbols": 100, "max_message_bytes": 16384},
             }
         )
@@ -151,7 +152,7 @@ class FakeGateway:
             "expires_at": self.clock.iso(expires_in),
             "heartbeat_interval_ms": 25000,
             "limits": {"max_subscriptions": 25, "max_symbols": 100, "max_message_bytes": 16384},
-            "accounts": [],
+            "accounts": self.accounts,
             "sources": [],
         }
 
