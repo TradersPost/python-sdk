@@ -18,7 +18,7 @@ Until the package is published to PyPI, install it from the repository:
 pip install "git+https://github.com/TradersPost/traderspost-python.git"
 ```
 
-Once published: `pip install traderspost`. For `AsyncClient` add the `async` extra: `pip install "traderspost[async]"` (it brings `httpx`). (Installing from a clone with `pip install .` leaves `build/` and `*.egg-info` beside the sources; git ignores both.)
+Once published: `pip install traderspost`. For `AsyncClient` add the `async` extra: `pip install "traderspost[async]"` (it brings `httpx`); for [streaming](#streaming) add `streaming` (it brings `websockets`), or both: `pip install "traderspost[async,streaming]"`. (Installing from a clone with `pip install .` leaves `build/` and `*.egg-info` beside the sources; git ignores both.)
 
 ## Authentication
 
@@ -228,10 +228,7 @@ print(answer.data, answer.status, answer.request_id, answer.idempotent_replayed)
 ```
 
 `AsyncClient.with_response` does the same for coroutines. Set `logging.getLogger("traderspost").setLevel(logging.DEBUG)` to log each
-request, status, request id and retry (never the token or a body).
-
-An enum value this version does not know (a new status the server sends) is kept as the raw string and never fails the call, and is written back unchanged;
-the known values are typed members (`order.status == "filled"` and `OrderStatus.FILLED` both work).
+request, status and request id (never the token or a body).
 
 ## Streaming
 
