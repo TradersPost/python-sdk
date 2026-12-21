@@ -18,7 +18,7 @@ Until the package is published to PyPI, install it from the repository:
 pip install "git+https://github.com/TradersPost/traderspost-python.git"
 ```
 
-Once published: `pip install traderspost`. For `AsyncClient` add the `async` extra: `pip install "traderspost[async]"` (it brings `httpx`). (Installing from a clone with `pip install .` leaves `build/` and `*.egg-info` beside the sources; git ignores both.)
+Once published: `pip install traderspost`. For `AsyncClient` add the `async` extra: `pip install "traderspost[async]"` (it brings `httpx`); for [streaming](#streaming) add `streaming` (it brings `websockets`), or both: `pip install "traderspost[async,streaming]"`. (Installing from a clone with `pip install .` leaves `build/` and `*.egg-info` beside the sources; git ignores both.)
 
 ## Authentication
 
@@ -228,10 +228,7 @@ print(answer.data, answer.status, answer.request_id, answer.idempotent_replayed)
 ```
 
 `AsyncClient.with_response` does the same for coroutines. Set `logging.getLogger("traderspost").setLevel(logging.DEBUG)` to log each
-request, status, request id and retry (never the token or a body).
-
-An enum value this version does not know (a new status the server sends) is kept as the raw string and never fails the call, and is written back unchanged;
-the known values are typed members (`order.status == "filled"` and `OrderStatus.FILLED` both work).
+request, status and request id (never the token or a body).
 
 ## Streaming
 
@@ -289,6 +286,7 @@ except StreamFatalError as error:
 * A message type or field this version does not know never breaks the stream: it arrives as `Unknown` (with the raw JSON), and an enum value it does not know is kept as the raw string.
 * `Reconnecting` tells you the socket ended: what you hold from it is stale, and the new connection starts with new snapshots. Its `close_code` is the WebSocket close code (`1006` when the connection was lost without one) and `None` when there was no socket (the session or the handshake failed: `cause` says which).
 * Add subscriptions while it runs with `await stream.subscribe(Subscription.quotes(["MSFT"]))` or with the protocol's own fields, `await stream.subscribe(channel="quotes", symbols=["MSFT"])`; it answers the `Subscription` that `unsubscribe` takes.
+* **Only a TradersPost Paper account?** Paper is an account like any other, and it streams quotes only (not orders or positions). A token with only Paper gets a session with the `market` endpoint and the Paper account in `accounts` (channels `["quotes"]`), and quotes for `accounts` `"all"` or for its id arrive tagged with that id. `sources` still name TradersPost's own feeds (`Subscription.quotes(["AAPL"], sources=["massive"])`). `client.stream("trading", ...)` raises `StreamFatalError` (close code `4403`, never retried, no socket opened) when the session has no trading endpoint: the token lacks `stream:trading` or none of its accounts carries orders and positions. Use a broker account that streams (a broker's own paper account works) or REST polling. A `stream:trading`-only token with nothing that streams orders or positions has no session at all (`ValidationFailedError`, `no_streamable_accounts`).
 * `gateway_url=` on the client connects to another gateway than the one a session names. `connect=` replaces the WebSocket library: an `async def connect(url, subprotocol, ticket)` that returns a `Socket` whose `recv` and `send` raise `SocketClosed(code)` when the connection ends, and that raises `HandshakeError(status)` when the upgrade is refused (see `help(traderspost.streaming)`).
 * `4400` and `4403` raise `StreamFatalError` and are never retried. `4409` (a newer connection replaced this one) raises `StreamReplacedError`: reconnecting would take it back, so pass `reconnect_on_replaced=True` to opt in. `4410` (nothing to watch) ends the loop.
 * The queue holds 1000 messages (`queue_size=`). When you read slower than the quotes arrive, the oldest quotes are dropped (`stream.dropped_quotes` counts them). Orders, positions and snapshots are never dropped: the stream stops reading the socket until you catch up.

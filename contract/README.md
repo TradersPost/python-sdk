@@ -63,7 +63,7 @@ The SDKs are published from their own repositories, so each carries the file in 
 | rust | `contract-tests/tests/fixtures/real_frames.json` |
 | java | `contract-tests/src/test/resources/real-frames.json` (classpath `/real-frames.json`) |
 | csharp | `tests/TradersPost.Contract.Tests/real-frames.json` (copied to the output directory) |
-| swift | `ContractTests/Tests/ContractTests/real-frames.json` (a SwiftPM resource of the test target, read with `Bundle.module`) |
+| swift | `Tests/ContractTests/real-frames.json` (a SwiftPM resource of the test target, read with `Bundle.module`) |
 
 ### A new capture
 

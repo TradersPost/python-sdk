@@ -12,6 +12,10 @@ A stream is one socket on one endpoint (``"market"`` for quotes, ``"trading"`` f
 every connection (a ticket works once), waits for ``hello``, subscribes, pings, renews its session before it ends, and reconnects with
 a back-off, subscribing again every time. It never uses the reconnect of the WebSocket library, which would reuse a spent ticket.
 
+A session may hold only the ``market`` endpoint (a token with only a TradersPost Paper account: Paper is an account that carries ``quotes`` only,
+so ``accounts`` lists it and quotes arrive tagged with its id; ``sources`` still name TradersPost's own feeds): a ``"trading"`` stream then raises
+:class:`StreamFatalError` (``4403``, never retried) because the session has no trading endpoint.
+
 What ends the iteration: ``stream.close()`` (or leaving the ``async with``), ``4410`` (idle: nothing to watch), or an error you catch:
 :class:`StreamFatalError` (``4400``, ``4403``: never retried) and :class:`StreamReplacedError` (``4409``: a newer connection took
 over; reconnecting would take it back, so it is up to you: ``reconnect_on_replaced=True``).
@@ -815,7 +819,7 @@ class Stream:
             endpoint = getattr(session.endpoints, self._endpoint, None)
 
             if endpoint is None:
-                raise StreamFatalError(f"The token has no scope for the {self._endpoint} endpoint.", close_code=4403)
+                raise StreamFatalError(_missing_endpoint(self._endpoint), close_code=4403)
 
             socket = await self._connect(move_to_gateway(endpoint.url, self._gateway), session.subprotocol, endpoint.ticket)
         except SocketClosed as closed:
@@ -974,6 +978,18 @@ class Stream:
                 return
 
             await self._clock.sleep(pause)
+
+
+def _missing_endpoint(endpoint: str) -> str:
+    """Why a session has no ``endpoint``: ``market`` follows the token's scope, ``trading`` also needs an account that carries orders and positions."""
+    if endpoint == "trading":
+        return (
+            "The session has no trading endpoint: the token has no stream:trading scope, or none of its accounts carries orders and positions "
+            "(TradersPost Paper carries quotes only; a broker's own paper account streams orders and positions). "
+            "Use a broker account that streams, or REST polling. A market stream still runs for quotes."
+        )
+
+    return f"The session has no {endpoint} endpoint: the token has no stream:market scope."
 
 
 def _untrusted_certificate(error: BaseException) -> bool:
