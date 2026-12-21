@@ -13,6 +13,7 @@ from uuid import UUID
 
 import urllib3
 
+from traderspost.client import VERSION
 from traderspost import (
     APIConnectionError,
     AuthenticationError,
@@ -65,7 +66,7 @@ class ContractTest(unittest.TestCase):
         seen = mock("/__requests")
         self.assertEqual(["GET"], [r["method"] for r in seen])
         self.assertEqual("Bearer " + TOKEN, seen[0]["headers"]["authorization"])
-        self.assertTrue(seen[0]["headers"]["user-agent"].startswith("traderspost-python/0.1.0"), seen[0]["headers"]["user-agent"])
+        self.assertTrue(seen[0]["headers"]["user-agent"].startswith("traderspost-python/" + VERSION), seen[0]["headers"]["user-agent"])
         self.assertNotIn("idempotency-key", seen[0]["headers"])
 
     def test_the_token_comes_from_the_environment_and_is_required(self) -> None:
