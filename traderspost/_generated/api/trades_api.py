@@ -11,8 +11,10 @@
 """  # noqa: E501
 
 
+from __future__ import annotations  # TradersPost: the annotations of a method are read when its check is built, not at import
+
 import warnings
-from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
+from pydantic import Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
@@ -34,6 +36,7 @@ from traderspost._generated.models.trades_update_outcome import TradesUpdateOutc
 from traderspost._generated.models.trading_mode import TradingMode
 from traderspost._generated.models.update_trade_input import UpdateTradeInput
 
+from traderspost._lazy import validate_call  # TradersPost: the check of a call is built on its first call, not at import
 from traderspost._generated.api_client import ApiClient, RequestSerialized
 from traderspost._generated.api_response import ApiResponse
 from traderspost._generated.rest import RESTResponseType
@@ -56,8 +59,8 @@ class TradesApi:
     def approve_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -77,9 +80,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -141,8 +144,8 @@ class TradesApi:
     def approve_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -162,9 +165,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -226,8 +229,8 @@ class TradesApi:
     def approve_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -247,9 +250,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1195,8 +1198,8 @@ class TradesApi:
     def mark_trade_read(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1216,9 +1219,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1280,8 +1283,8 @@ class TradesApi:
     def mark_trade_read_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1301,9 +1304,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1365,8 +1368,8 @@ class TradesApi:
     def mark_trade_read_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1386,9 +1389,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1520,8 +1523,8 @@ class TradesApi:
     def reject_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1541,9 +1544,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1605,8 +1608,8 @@ class TradesApi:
     def reject_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1626,9 +1629,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1690,8 +1693,8 @@ class TradesApi:
     def reject_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1711,9 +1714,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1845,8 +1848,8 @@ class TradesApi:
     def retry_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1866,9 +1869,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1930,8 +1933,8 @@ class TradesApi:
     def retry_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1951,9 +1954,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2015,8 +2018,8 @@ class TradesApi:
     def retry_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2036,9 +2039,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2170,8 +2173,8 @@ class TradesApi:
     def unqueue_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2191,9 +2194,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2255,8 +2258,8 @@ class TradesApi:
     def unqueue_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2276,9 +2279,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2340,8 +2343,8 @@ class TradesApi:
     def unqueue_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2361,9 +2364,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2495,8 +2498,8 @@ class TradesApi:
     def update_trade(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         body: Optional[UpdateTradeInput] = None,
         _request_timeout: Union[
             None,
@@ -2517,9 +2520,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param body:
         :type body: UpdateTradeInput
@@ -2586,8 +2589,8 @@ class TradesApi:
     def update_trade_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         body: Optional[UpdateTradeInput] = None,
         _request_timeout: Union[
             None,
@@ -2608,9 +2611,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param body:
         :type body: UpdateTradeInput
@@ -2677,8 +2680,8 @@ class TradesApi:
     def update_trade_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the trade.")],
-        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
-        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.")] = None,
+        dry_run: Annotated[Optional[StrictBool], Field(description="When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.")] = None,
         body: Optional[UpdateTradeInput] = None,
         _request_timeout: Union[
             None,
@@ -2699,9 +2702,9 @@ class TradesApi:
 
         :param id: The id of the trade. (required)
         :type id: UUID
-        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
+        :param idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
         :type idempotency_key: str
-        :param dry_run: When true, nothing is changed. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
+        :param dry_run: When true, nothing is changed and no `Idempotency-Key` is reserved. The response says what would happen. Exactly `true`, `false`, `1` or `0`; any other value is `422` `validation_failed`.
         :type dry_run: bool
         :param body:
         :type body: UpdateTradeInput

@@ -29,8 +29,8 @@ async = ["httpx>=0.27"]
 
 [project.urls]
 Documentation = "https://docs.traderspost.io"
-Source = "https://github.com/TradersPost/traderspost-python"
-Issues = "https://github.com/TradersPost/traderspost-python/issues"
+Source = "https://github.com/TradersPost/traderspost-python-sdk"
+Issues = "https://github.com/TradersPost/traderspost-python-sdk/issues"
 
 [tool.setuptools]
 packages = ["traderspost", "traderspost._generated", "traderspost._generated.api", "traderspost._generated.models"]

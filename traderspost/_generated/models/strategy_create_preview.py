@@ -36,6 +36,7 @@ class StrategyCreatePreview(BaseModel):
         validate_by_name=True,
         validate_by_alias=True,
         validate_assignment=True,
+        defer_build=True,  # TradersPost: the schema of a model is built on its first use, not at import
         protected_namespaces=(),
     )
 

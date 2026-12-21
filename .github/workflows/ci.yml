@@ -39,6 +39,8 @@ jobs:
           cache: pip
       - run: pip install '.[streaming,async]'
       - name: Start the contract mock of the API
+        timeout-minutes: 5
+        shell: bash
         run: |
           nohup node contract/server.js 8089 > mock.log 2>&1 &
           for _ in $(seq 1 50); do curl -fsS http://127.0.0.1:8089/__requests >/dev/null && exit 0; sleep 0.2; done

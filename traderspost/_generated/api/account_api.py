@@ -11,13 +11,16 @@
 """  # noqa: E501
 
 
+from __future__ import annotations  # TradersPost: the annotations of a method are read when its check is built, not at import
+
 import warnings
-from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
+from pydantic import Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
 from traderspost._generated.models.account_details import AccountDetails
 
+from traderspost._lazy import validate_call  # TradersPost: the check of a call is built on its first call, not at import
 from traderspost._generated.api_client import ApiClient, RequestSerialized
 from traderspost._generated.api_response import ApiResponse
 from traderspost._generated.rest import RESTResponseType

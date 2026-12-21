@@ -82,6 +82,7 @@ class Order(BaseModel):
         validate_by_name=True,
         validate_by_alias=True,
         validate_assignment=True,
+        defer_build=True,  # TradersPost: the schema of a model is built on its first use, not at import
         protected_namespaces=(),
     )
 
@@ -306,6 +307,5 @@ class Order(BaseModel):
         })
         return _obj
 
-# TODO: Rewrite to not use raise_errors
-Order.model_rebuild(raise_errors=False)
+# TradersPost: no model_rebuild here, which would build the schema at import; the model is built, with these types, on its first use
 

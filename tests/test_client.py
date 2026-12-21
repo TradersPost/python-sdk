@@ -246,7 +246,8 @@ class ClientTest(unittest.TestCase):
             self.assertIs(error_class, type(raised.exception))
             self.assertEqual(status, raised.exception.status)
 
-        self.assertTrue(issubclass(ValidationFailedError, BadRequestError))
+        self.assertFalse(issubclass(ValidationFailedError, BadRequestError))  # flat: one class per status
+        self.assertFalse(issubclass(BadRequestError, ValidationFailedError))
 
     def test_the_local_and_the_no_answer_errors_are_outside_the_api_branch_and_carry_no_api_fields(self) -> None:
         for error_class in (ConfigurationError, InvalidArgumentError, APIConnectionError, APITimeoutError):
@@ -577,7 +578,8 @@ class ClientTest(unittest.TestCase):
         bad: List[Dict[str, Any]] = [
             {"timeout": 0}, {"timeout": -1}, {"timeout": "5"}, {"timeout": True}, {"timeout": (1.0,)},
             {"headers": "x"}, {"headers": {"X-A": 1}},
-            {"headers": {"Authorization": "Bearer other"}}, {"headers": {"content-type": "text/plain"}}, {"headers": {"ACCEPT": "*/*"}}, {"headers": {"Idempotency-Key": "k"}},
+            {"headers": {"Authorization": "Bearer other"}}, {"headers": {"content-type": "text/plain"}}, {"headers": {"ACCEPT": "*/*"}},
+            {"headers": {"user-agent": "mine/1"}}, {"headers": {"Idempotency-Key": "k"}},
             {"on_response": "not callable"},
         ]
 
@@ -594,17 +596,51 @@ class ClientTest(unittest.TestCase):
         server = self.serve(lambda path, attempt: (200, {}, {"dry_run": False, "result": {"id": ORDER_ID, "enabled": True, "changed": True}, "preview": None} if attempt == 2 else strategy))
         client = self.client(server)
 
-        client.strategies.get(ORDER_ID, headers={"X-Trace-Id": "t-1", "User-Agent": "mine/1"})
+        client.strategies.get(ORDER_ID, headers={"X-Trace-Id": "t-1"})
         client.strategies.enable(ORDER_ID, headers={"X-Trace-Id": "t-2"}, idempotency_key="k-9")
         client.strategies.get(ORDER_ID)
 
         first, second, third = server.seen
         self.assertEqual("t-1", first["headers"]["x-trace-id"])
-        self.assertEqual("mine/1", first["headers"]["user-agent"])
+        self.assertTrue(first["headers"]["user-agent"].startswith("traderspost-python/"))
         self.assertEqual("Bearer t0ken", first["auth"])
         self.assertEqual(("t-2", "k-9", "Bearer t0ken"), (second["headers"]["x-trace-id"], second["key"], second["auth"]))
         self.assertNotIn("x-trace-id", third["headers"])  # this call only
         self.assertTrue(third["headers"]["user-agent"].startswith("traderspost-python/"))
+
+    def test_a_preview_takes_no_idempotency_key_and_sends_none(self) -> None:
+        import inspect
+
+        from traderspost import _operations
+
+        previews = [
+            (cls.__name__, name)
+            for cls in vars(_operations).values()
+            if inspect.isclass(cls) and cls.__module__ == _operations.__name__
+            for name in vars(cls)
+            if name.startswith("preview_")
+        ]
+        self.assertGreater(len(previews), 20)
+
+        for owner, name in previews:
+            self.assertNotIn("idempotency_key", inspect.signature(getattr(getattr(_operations, owner), name)).parameters, f"{owner}.{name}")
+
+        server = self.serve(lambda path, attempt: (500, {}, {"code": "x"}))
+        client = self.client(server)
+
+        with self.assertRaises(TypeError):
+            client.strategies.preview_enable(ORDER_ID, idempotency_key="k")  # type: ignore[call-arg]
+
+        with self.assertRaises(InvalidArgumentError):
+            client.strategies.preview_enable(ORDER_ID, headers={"Idempotency-Key": "k"})
+
+        self.assertEqual([], server.seen)
+
+        with self.assertRaises(ServerError):  # the answer does not matter here: only what was sent
+            client.strategies.preview_enable(ORDER_ID)
+
+        self.assertEqual(1, len(server.seen))
+        self.assertIsNone(server.seen[0]["key"])
 
     def test_an_idempotency_key_is_refused_on_a_read(self) -> None:
         client = self.client(self.serve(lambda path, attempt: (200, {}, {})))

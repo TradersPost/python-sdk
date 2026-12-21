@@ -17,16 +17,31 @@ from enum import Enum
 from typing import Any, Callable, Set, Type, TypeVar
 
 from pydantic import BaseModel, GetCoreSchemaHandler
-from pydantic_core import CoreSchema, core_schema
+from pydantic_core import CoreSchema, SchemaValidator, core_schema
 
 from traderspost._generated import models as _models
+from traderspost._lazy import ARGUMENTS
 
 E = TypeVar("E", bound=Type[Enum])
 
 
 def _schema(cls: Type[Enum], source: Any, handler: GetCoreSchemaHandler) -> CoreSchema:
-    """The enum's own schema first (a known value is the member), a string second (an unknown one stays as it came)."""
-    return core_schema.union_schema([handler(source), core_schema.str_schema()], mode="left_to_right")
+    """The enum's own schema first (a known value is the member), a string second (an unknown one stays as it came).
+
+    That is for an answer. An argument of a call is checked by the enum alone, as an enum that keeps its unknown values would let a mistyped
+    ``status="opne"`` through as a string: ``ARGUMENTS`` says which of the two is being read, when the value is, so the result does not depend
+    on when a model or a method was built.
+    """
+    enum_schema = handler(source)
+    strict = SchemaValidator(enum_schema)
+
+    def validate(value: Any, tolerant_validator: Any) -> Any:
+        if ARGUMENTS.get():
+            return strict.validate_python(value)
+
+        return tolerant_validator(value)
+
+    return core_schema.no_info_wrap_validator_function(validate, core_schema.union_schema([enum_schema, core_schema.str_schema()], mode="left_to_right"))
 
 
 def tolerant(enum: E) -> E:
@@ -51,7 +66,7 @@ def rebuild(models: Set[Type[BaseModel]], build: Callable[[Type[BaseModel]], Non
     done: Set[Type[BaseModel]] = set()
 
     def visit(model: Type[BaseModel]) -> None:
-        if model in done:
+        if model in done or model not in models:  # a model that is not rebuilt is not built to rebuild another
             return
 
         done.add(model)
@@ -75,7 +90,8 @@ def install() -> None:
         if inspect.isclass(obj) and issubclass(obj, Enum) and issubclass(obj, str):
             tolerant(obj)
 
-    everything = {obj for obj in vars(_models).values() if inspect.isclass(obj) and issubclass(obj, BaseModel)}
+    # Only a model that was built already holds the old schema: a model that waits for its first use is built with the tolerant enums.
+    everything = {obj for obj in vars(_models).values() if inspect.isclass(obj) and issubclass(obj, BaseModel) and obj.__pydantic_complete__}
 
     def build(model: Type[BaseModel]) -> None:
         model.model_rebuild(force=True)

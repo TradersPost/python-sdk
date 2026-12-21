@@ -22,7 +22,8 @@ over; reconnecting would take it back, so it is up to you: ``reconnect_on_replac
 
 Where it connects: the address each session gives (``url``). To use another gateway (a staging or local one, a relay), pass
 ``gateway_url="wss://relay.internal:8443"`` to the client: its scheme, host and port replace those of the session's address, and the path
-stays. The plain constructor reads no environment variable for it; ``Client.from_env()`` reads ``TRADERSPOST_GATEWAY_URL``. A private
+stays. A path on the gateway (``https://proxy.example/tp``) is kept as a prefix of the session's path, as the path of ``base_url`` is for REST.
+The plain constructor reads no environment variable for it; ``Client.from_env()`` reads ``TRADERSPOST_GATEWAY_URL``. A private
 certificate authority: ``ca_bundle=`` on the client, or ``SSL_CERT_FILE``.
 
 Using another WebSocket library (``aiohttp``, ``httpx-ws``...) or a test double: give ``connect=`` an ``async`` function
@@ -91,7 +92,7 @@ __all__ = [
     "Stream",
     "Subscription",
     "SyncStream",
-    "gateway_origin",
+    "gateway_base",
     "shared_async_opener",
     "shared_opener",
     "move_to_gateway",
@@ -277,9 +278,10 @@ def shared_opener(share: SessionShare, endpoint: str, clock: Optional["Clock"] =
     return open_session
 
 
-def gateway_origin(gateway_url: str) -> str:
-    """The scheme (``ws`` or ``wss``), host and port of a gateway as written (``wss://relay.internal:8443``; ``http`` and ``https`` mean ``ws``
-    and ``wss``). Raises :class:`ConfigurationError` for anything else: a path, a query, credentials or another scheme."""
+def gateway_base(gateway_url: str) -> str:
+    """A gateway as written (``wss://relay.internal:8443``, or with a path prefix: ``https://proxy.example/tp``) as the ``ws`` or ``wss`` address
+    the stream paths are added to (``http`` and ``https`` mean ``ws`` and ``wss``), without a trailing slash. Raises :class:`ConfigurationError`
+    for anything else: a query, credentials or another scheme."""
     text = gateway_url.strip()
     parts = urlsplit(text)
     scheme = {"ws": "ws", "http": "ws", "wss": "wss", "https": "wss"}.get(parts.scheme.lower())
@@ -289,23 +291,24 @@ def gateway_origin(gateway_url: str) -> str:
     except ValueError:
         port = -1
 
-    if scheme is None or not parts.hostname or port == -1 or parts.path not in ("", "/") or parts.query or parts.fragment or parts.username or parts.password:
-        raise ConfigurationError(f'The gateway URL "{text}" is not a ws, wss, http or https address with a host and no path.')
+    if scheme is None or not parts.hostname or port == -1 or parts.query or parts.fragment or parts.username or parts.password:
+        raise ConfigurationError(f'The gateway URL "{text}" is not a ws, wss, http or https address with a host (and optionally a path), without a query or credentials.')
 
     host = f"[{parts.hostname}]" if ":" in parts.hostname else parts.hostname
 
-    return f"{scheme}://{host}" + (f":{port}" if port else "")
+    return f"{scheme}://{host}" + (f":{port}" if port else "") + parts.path.rstrip("/")
 
 
 def move_to_gateway(session_url: str, gateway: Optional[str]) -> str:
-    """The address to connect to: ``session_url`` with the scheme, host and port of ``gateway`` (an origin from :func:`gateway_origin`); unchanged without one."""
+    """The address to connect to: ``session_url`` with its scheme, host and port replaced by those of ``gateway`` (from :func:`gateway_base`),
+    whose path, if any, goes before the session's own path; unchanged without one."""
     if gateway is None:
         return session_url
 
     moved = urlsplit(session_url)
     target = urlsplit(gateway)
 
-    return urlunsplit((target.scheme, target.netloc, moved.path, moved.query, moved.fragment))
+    return urlunsplit((target.scheme, target.netloc, target.path + moved.path, moved.query, moved.fragment))
 
 
 @dataclass(frozen=True)
@@ -567,7 +570,7 @@ class Stream:
         renew_before: Seconds before ``expires_at`` at which the session is renewed (180).
         reconnect_on_replaced: Reconnect after ``4409`` instead of raising :class:`StreamReplacedError`.
         gateway_url: Connect to this gateway (``wss://relay.internal:8443``) instead of the address a session names: its scheme, host and
-            port replace those of the session's address. A client passes its own ``gateway_url`` here.
+            port replace those of the session's address, and its path (if any) becomes a prefix of the session's path. A client passes its own ``gateway_url`` here.
         max_connects: Stop with :class:`StreamClosedError` after this many connection attempts in a row without one that stayed up
             (``None`` is no limit).
 
@@ -612,7 +615,7 @@ class Stream:
         self._reconnect_on_replaced = reconnect_on_replaced
         self._unauthorized = 0
         self._max_connects = max_connects
-        self._gateway = gateway_origin(gateway_url) if gateway_url else None
+        self._gateway = gateway_base(gateway_url) if gateway_url else None
         self._mailbox: Optional[_Mailbox] = None
         self._task: Optional["asyncio.Task[None]"] = None
         self._stopping: Optional[asyncio.Event] = None

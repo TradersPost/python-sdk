@@ -16,7 +16,7 @@ T = TypeVar("T")
 Timeout = Union[float, Tuple[float, float]]
 
 # Names the SDK owns: a per-call header never replaces them (the idempotency key has its own argument).
-_PROTECTED = ("authorization", "content-type", "accept", "idempotency-key")
+_PROTECTED = ("authorization", "user-agent", "content-type", "accept", "idempotency-key")
 
 
 def _parse_retry_after(value: Optional[str]) -> Optional[float]:
