@@ -4,6 +4,7 @@ signed by a throwaway CA made in the test, for the REST client, the asynchronous
 import asyncio
 import importlib.util
 import json
+import socket
 import ssl
 import threading
 import unittest
@@ -131,7 +132,9 @@ class PrivateAuthorityTest(unittest.TestCase):
             with self.subTest(options=options), self.assertRaises(APIConnectionError) as caught:
                 self.client(**options).strategies.list()
 
-            self.assertIn("sslerror", str(caught.exception).lower())  # the cause is named, the request never
+            self.assertIn("certificate is not trusted", str(caught.exception))  # the cause is named, the request never
+            self.assertIn("ca_bundle=", str(caught.exception))
+            self.assertIsInstance(caught.exception.__cause__, ssl.SSLCertVerificationError)
             self.assertFalse(caught.exception.retryable)
             self.assertFalse(caught.exception.outcome_unknown)
 
@@ -283,6 +286,59 @@ class FromEnvironmentTest(unittest.TestCase):
         self.assertEqual("AsyncClient(base_url='https://api.traderspost.io')", repr(plain))
         self.assertEqual("AsyncClient(base_url='https://dev.example.test')", repr(dev))
         self.assertEqual("wss://relay.example.test:8443", dev._client._gateway_url)
+
+@unittest.skipUnless(OPENSSL, "the openssl command is needed to make a throwaway authority")
+class TlsFailureAfterSendingTest(unittest.TestCase):
+    """A TLS error that comes after the request was read: the write may have been applied."""
+
+    def setUp(self) -> None:
+        self.authority = Authority()
+        self.addCleanup(self.authority.close)
+        self.context = self.authority.server_context()
+        self.listener = socket.socket()
+        self.listener.bind(("127.0.0.1", 0))
+        self.listener.listen(8)
+        self.addCleanup(self.listener.close)
+        self.answer = b""
+
+        def serve() -> None:
+            while True:
+                try:
+                    connection, _ = self.listener.accept()
+                except OSError:
+                    return
+
+                raw = connection.dup()
+                with raw, self.context.wrap_socket(connection, server_side=True) as secured:
+                    secured.recv(65536)
+
+                    if self.answer:
+                        secured.sendall(self.answer)
+
+                    raw.sendall(b"\x17\x03\x03\x00\x20" + b"x" * 32)  # a record that does not decrypt
+                    raw.recv(1)
+
+        threading.Thread(target=serve, daemon=True).start()
+
+    def fail_a_write(self) -> APIConnectionError:
+        url = f"https://127.0.0.1:{self.listener.getsockname()[1]}"
+
+        with Client("t0ken", base_url=url, ca_bundle=str(self.authority.ca_file), timeout=5) as client:
+            with self.assertRaises(APIConnectionError) as caught:
+                client.orders.cancel_all("00000000-0000-4000-8000-000000000000")
+
+        return caught.exception
+
+    def test_before_the_answer(self) -> None:
+        error = self.fail_a_write()
+
+        self.assertEqual((False, True), (error.retryable, error.outcome_unknown))
+
+    def test_while_the_body_is_read(self) -> None:
+        self.answer = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{"
+        error = self.fail_a_write()
+
+        self.assertEqual((False, True), (error.retryable, error.outcome_unknown))
 
 
 if __name__ == "__main__":
