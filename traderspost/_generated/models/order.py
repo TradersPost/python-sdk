@@ -59,6 +59,8 @@ class Order(BaseModel):
     extended_hours: StrictBool = Field(description="True when the order may trade before and after the regular session.")
     client_order_id: Optional[StrictStr] = Field(description="The client order id the order was sent with: the caller's, or the one TradersPost derived from the Idempotency-Key. Null for a draft, which has none until it is sent, and when the broker has none.")
     order_class: OrderClass = Field(description="simple (one order), bracket (the entry with a take profit and a stop loss), oto (the entry with one exit) or oco.")
+    underlying_symbol: Optional[StrictStr] = Field(description="The symbol of the instrument an option is on. Null for any other order.")
+    strike_price: Optional[StrictStr] = Field(description="The strike price of an option. A decimal string. Null for any other order.")
     option_type: Optional[OptionType] = Field(description="call or put, for an option. Null otherwise.")
     expiration_date: Optional[StrictStr] = Field(description="The expiration day of an option, as YYYY-MM-DD. Null for any other order.")
     average_fill_price: Optional[StrictStr] = Field(description="What the filled quantity filled at. Null until something fills.")
@@ -76,7 +78,7 @@ class Order(BaseModel):
     failed_at: Optional[datetime] = Field(description="When the broker rejected or failed the order. Null if it did not.")
     replaced_at: Optional[datetime] = Field(description="When the order was replaced by another. Null if it was not.")
     legs: List[Order] = Field(description="The exit legs of a bracket (take profit, stop loss) or multi-leg order. Empty for a leg and for an order without legs.")
-    __properties: ClassVar[List[str]] = ["id", "symbol", "asset_class", "side", "instruction", "type", "status", "quantity", "filled_quantity", "notional", "estimated_quantity", "limit_price", "stop_price", "trail_type", "trail_price", "trail_percent", "time_in_force", "good_until_date", "extended_hours", "client_order_id", "order_class", "option_type", "expiration_date", "average_fill_price", "fees", "fee_currency", "reject_reason", "parent_order_id", "replaces", "replaced_by", "created_at", "submitted_at", "filled_at", "expired_at", "canceled_at", "failed_at", "replaced_at", "legs"]
+    __properties: ClassVar[List[str]] = ["id", "symbol", "asset_class", "side", "instruction", "type", "status", "quantity", "filled_quantity", "notional", "estimated_quantity", "limit_price", "stop_price", "trail_type", "trail_price", "trail_percent", "time_in_force", "good_until_date", "extended_hours", "client_order_id", "order_class", "underlying_symbol", "strike_price", "option_type", "expiration_date", "average_fill_price", "fees", "fee_currency", "reject_reason", "parent_order_id", "replaces", "replaced_by", "created_at", "submitted_at", "filled_at", "expired_at", "canceled_at", "failed_at", "replaced_at", "legs"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -173,6 +175,16 @@ class Order(BaseModel):
         # and model_fields_set contains the field
         if self.client_order_id is None and "client_order_id" in self.model_fields_set:
             _dict['client_order_id'] = None
+
+        # set to None if underlying_symbol (nullable) is None
+        # and model_fields_set contains the field
+        if self.underlying_symbol is None and "underlying_symbol" in self.model_fields_set:
+            _dict['underlying_symbol'] = None
+
+        # set to None if strike_price (nullable) is None
+        # and model_fields_set contains the field
+        if self.strike_price is None and "strike_price" in self.model_fields_set:
+            _dict['strike_price'] = None
 
         # set to None if option_type (nullable) is None
         # and model_fields_set contains the field
@@ -287,6 +299,8 @@ class Order(BaseModel):
             "extended_hours": obj.get("extended_hours"),
             "client_order_id": obj.get("client_order_id"),
             "order_class": obj.get("order_class"),
+            "underlying_symbol": obj.get("underlying_symbol"),
+            "strike_price": obj.get("strike_price"),
             "option_type": obj.get("option_type"),
             "expiration_date": obj.get("expiration_date"),
             "average_fill_price": obj.get("average_fill_price"),

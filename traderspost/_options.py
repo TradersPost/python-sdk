@@ -19,6 +19,9 @@ Timeout = Union[float, Tuple[float, float]]
 _PROTECTED = ("authorization", "user-agent", "content-type", "accept", "idempotency-key")
 
 
+_MAX_RETRY_AFTER = 315360000.0  # ten years: a larger wait is not one
+
+
 def _parse_retry_after(value: Optional[str]) -> Optional[float]:
     """Seconds a ``Retry-After`` header asks for (as seconds or as a date), ``None`` when absent or unreadable."""
     if value is None:
@@ -29,11 +32,14 @@ def _parse_retry_after(value: Optional[str]) -> Optional[float]:
     except ValueError:
         try:
             moment = email.utils.parsedate_to_datetime(value)
-        except (TypeError, ValueError, IndexError):
+        except (TypeError, ValueError, IndexError, OverflowError, OSError):
             return None
-        return max(moment.timestamp() - time.time(), 0.0)
+        try:
+            return min(max(moment.timestamp() - time.time(), 0.0), _MAX_RETRY_AFTER)
+        except (ValueError, OverflowError, OSError):
+            return None
 
-    return seconds if math.isfinite(seconds) and seconds >= 0 else None
+    return min(seconds, _MAX_RETRY_AFTER) if math.isfinite(seconds) and seconds >= 0 else None
 
 
 class _Facts:

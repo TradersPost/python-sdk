@@ -31,7 +31,7 @@ class OptionExpiration(BaseModel):
     """ # noqa: E501
     expiration_date: StrictStr = Field(description="The expiration date, as YYYY-MM-DD.")
     type: ExpirationType = Field(description="zero_dte, daily, weekly, monthly, end_of_month, quarterly or leaps, judged by calendar.")
-    days_to_expiration: StrictInt = Field(description="How many days from today the contract expires.")
+    days_to_expiration: StrictInt = Field(description="Calendar days from today in New York to the date: 0 expires today.")
     roots: List[StrictStr] = Field(description="The option roots listed on that date: an index has several (SPX on its monthly cycle, SPXW otherwise).")
     __properties: ClassVar[List[str]] = ["expiration_date", "type", "days_to_expiration", "roots"]
 

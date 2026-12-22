@@ -206,6 +206,26 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(2, len(set(keys)))
         self.assertRegex(keys[0], r"^[0-9a-f-]{36}$")
 
+    def test_a_write_answered_idempotency_in_progress_has_an_unknown_outcome_and_names_its_key(self) -> None:
+        for suffix in ("a409", "b409"):
+            with self.assertRaises(ConflictError) as raised:
+                self.client.strategies.enable(scenario(suffix), idempotency_key=KEY)
+
+            self.assertEqual("idempotency_in_progress", raised.exception.code, suffix)
+            self.assertTrue(raised.exception.outcome_unknown, suffix)
+            self.assertFalse(raised.exception.retryable, suffix)
+            self.assertEqual(KEY, raised.exception.idempotency_key, suffix)
+
+        for call in (
+            lambda: self.client.strategies.preview_enable(scenario("a409")),
+            lambda: self.client.strategies.get(scenario("a409")),
+            lambda: self.client.strategies.enable(scenario("409")),
+        ):
+            with self.assertRaises(ConflictError) as raised:
+                call()
+
+            self.assertFalse(raised.exception.outcome_unknown)
+
     def test_preview_enable_answers_the_preview_and_sends_dry_run(self) -> None:
         preview = self.client.strategies.preview_enable(STRATEGY_ID)
 

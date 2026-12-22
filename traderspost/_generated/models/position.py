@@ -19,8 +19,9 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from traderspost._generated.models.asset_class import AssetClass
+from traderspost._generated.models.option_type import OptionType
 from traderspost._generated.models.position_side import PositionSide
 from typing import Optional, Set
 from typing_extensions import Self
@@ -35,9 +36,14 @@ class Position(BaseModel):
     side: PositionSide = Field(description="long or short.")
     quantity: StrictStr = Field(description="The size of the position, always positive. A decimal string.")
     average_entry_price: StrictStr = Field(description="The average price the position was entered at. A decimal string.")
+    current_price: Optional[StrictStr] = Field(description="The price of one unit at the broker when the position was read. Null when the broker gives none. A decimal string.")
     unrealized_pl: StrictStr = Field(description="The profit or loss on the position at the broker's current price. Negative for a loss. A decimal string.")
     market_value: StrictStr = Field(description="What the position is worth at the broker's current price. A decimal string.")
-    __properties: ClassVar[List[str]] = ["symbol", "asset_class", "side", "quantity", "average_entry_price", "unrealized_pl", "market_value"]
+    underlying_symbol: Optional[StrictStr] = Field(description="The symbol of the instrument an option is on. Null for a position that is not an option.")
+    strike_price: Optional[StrictStr] = Field(description="The strike price of an option. A decimal string. Null for a position that is not an option.")
+    option_type: Optional[OptionType] = Field(description="call or put, for an option. Null otherwise.")
+    expiration_date: Optional[StrictStr] = Field(description="The expiration day of an option, as YYYY-MM-DD. Null for a position that is not an option.")
+    __properties: ClassVar[List[str]] = ["symbol", "asset_class", "side", "quantity", "average_entry_price", "current_price", "unrealized_pl", "market_value", "underlying_symbol", "strike_price", "option_type", "expiration_date"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -79,6 +85,31 @@ class Position(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if current_price (nullable) is None
+        # and model_fields_set contains the field
+        if self.current_price is None and "current_price" in self.model_fields_set:
+            _dict['current_price'] = None
+
+        # set to None if underlying_symbol (nullable) is None
+        # and model_fields_set contains the field
+        if self.underlying_symbol is None and "underlying_symbol" in self.model_fields_set:
+            _dict['underlying_symbol'] = None
+
+        # set to None if strike_price (nullable) is None
+        # and model_fields_set contains the field
+        if self.strike_price is None and "strike_price" in self.model_fields_set:
+            _dict['strike_price'] = None
+
+        # set to None if option_type (nullable) is None
+        # and model_fields_set contains the field
+        if self.option_type is None and "option_type" in self.model_fields_set:
+            _dict['option_type'] = None
+
+        # set to None if expiration_date (nullable) is None
+        # and model_fields_set contains the field
+        if self.expiration_date is None and "expiration_date" in self.model_fields_set:
+            _dict['expiration_date'] = None
+
         return _dict
 
     @classmethod
@@ -96,8 +127,13 @@ class Position(BaseModel):
             "side": obj.get("side"),
             "quantity": obj.get("quantity"),
             "average_entry_price": obj.get("average_entry_price"),
+            "current_price": obj.get("current_price"),
             "unrealized_pl": obj.get("unrealized_pl"),
-            "market_value": obj.get("market_value")
+            "market_value": obj.get("market_value"),
+            "underlying_symbol": obj.get("underlying_symbol"),
+            "strike_price": obj.get("strike_price"),
+            "option_type": obj.get("option_type"),
+            "expiration_date": obj.get("expiration_date")
         })
         return _obj
 

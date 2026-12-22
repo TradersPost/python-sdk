@@ -17,6 +17,7 @@ so ``accounts`` lists it and quotes arrive tagged with its id; ``sources`` still
 :class:`StreamFatalError` (``4403``, never retried) because the session has no trading endpoint.
 
 What ends the iteration: ``stream.close()`` (or leaving the ``async with``), ``4410`` (idle: nothing to watch), or an error you catch:
+:class:`StreamSubscriptionRefusedError` (the server refused a subscription and no other one is left),
 :class:`StreamFatalError` (``4400``, ``4403``: never retried) and :class:`StreamReplacedError` (``4409``: a newer connection took
 over; reconnecting would take it back, so it is up to you: ``reconnect_on_replaced=True``).
 
@@ -55,7 +56,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from types import TracebackType
 from urllib.parse import urlsplit, urlunsplit
-from typing import Any, Awaitable, Callable, Deque, Dict, Iterator, List, Literal, Optional, Protocol, Sequence, Tuple, Union
+from typing import Any, Awaitable, Callable, Deque, Dict, Iterator, List, Literal, Optional, Protocol, Sequence, Set, Tuple, Union
 
 from traderspost.exceptions import (
     APIConnectionError,
@@ -67,10 +68,12 @@ from traderspost.exceptions import (
     StreamClosedError,
     StreamFatalError,
     StreamReplacedError,
+    StreamSubscriptionRefusedError,
     TradersPostError,
 )
 from traderspost.models import StreamingSession
 from traderspost.stream_messages import (
+    ErrorMessage,
     Goodbye,
     Hello,
     Message,
@@ -108,6 +111,8 @@ _FATAL = {4400: "protocol error", 4403: "access removed"}
 _BACKOFF_BASE = 1.0
 _BACKOFF_CAP = 30.0
 _STABLE_AFTER = 30.0
+_LONGEST_RETRY_AFTER = 3600.0  # a Retry-After is honoured up to one hour: a hostile one of ten years must not stall the stream
+_MIN_RENEW_WAIT = 10.0  # the least wait before a session is renewed
 
 
 class Clock(Protocol):
@@ -545,8 +550,11 @@ class _Mailbox:
 class _Ended(Exception):
     """The connection ended: what to do next."""
 
-    def __init__(self, code: Optional[int], reason: str = "", cause: str = "", wait: float = 0.0, jittered: bool = False) -> None:
+    def __init__(
+        self, code: Optional[int], reason: str = "", cause: str = "", wait: float = 0.0, jittered: bool = False, error: Optional[BaseException] = None
+    ) -> None:
         super().__init__(cause)
+        self.error = error
         self.jittered = jittered
         self.code = code
         self.reason = reason
@@ -604,6 +612,8 @@ class Stream:
         self._subscriptions: List[Tuple[str, Subscription]] = []
         self._numbers = 0
         self._ids: Dict[str, str] = {}
+        self._withdrawn: Set[str] = set()  # unsubscribed before the ``subscribed`` answer brought the id to unsubscribe
+        self._refused: Set[str] = set()  # refused by the server on the current connection
         self._open_session = open_session
         self._connect = connect or websockets_connect()
         self._clock: Clock = clock or _SystemClock()
@@ -620,6 +630,8 @@ class Stream:
         self._task: Optional["asyncio.Task[None]"] = None
         self._stopping: Optional[asyncio.Event] = None
         self._socket: Optional[Socket] = None
+        self._ever_greeted = False  # some socket of this endpoint has said ``hello``
+        self._greeted = False  # the socket has said ``hello``: only then is a new subscription sent at once
         self.close_code: Optional[int] = None
 
         for subscription in [subscriptions] if isinstance(subscriptions, Subscription) else subscriptions:
@@ -708,7 +720,7 @@ class Stream:
         command_id = self._register(made)
         socket = self._socket
 
-        if socket is not None:
+        if socket is not None and self._greeted:  # before ``hello`` it goes with the others when ``hello`` arrives
             await socket.send(json.dumps(made.command(command_id)))
 
         return made
@@ -720,10 +732,16 @@ class Stream:
                 del self._subscriptions[index]
                 server_id = self._ids.pop(command_id, None)
 
-                if self._socket is not None and server_id is not None:
-                    await self._socket.send(json.dumps({"op": "unsubscribe", "id": f"u{command_id}", "subscription_id": server_id}))
+                if self._socket is not None:
+                    if server_id is None:
+                        self._withdrawn.add(command_id)
+                    else:
+                        await self._unsubscribe_on(self._socket, command_id, server_id)
 
                 return
+
+    async def _unsubscribe_on(self, socket: Socket, command_id: str, server_id: str) -> None:
+        await socket.send(json.dumps({"op": "unsubscribe", "id": f"u{command_id}", "subscription_id": server_id}))
 
     async def resync(self, subscription: Subscription) -> None:
         """Asks for new snapshots of an ``orders``/``positions`` subscription, after a gap in ``seq``."""
@@ -771,7 +789,7 @@ class Stream:
 
                 delay = self._delay(attempt, ended.wait, ended.jittered)
                 attempt += 1
-                await self._mailbox.put(Reconnecting(attempt=attempt, delay=delay, close_code=ended.code, cause=ended.cause))
+                await self._mailbox.put(Reconnecting(attempt=attempt, delay=delay, close_code=ended.code, cause=ended.cause, error=ended.error))
 
                 if not await self._pause(delay):
                     break
@@ -844,7 +862,7 @@ class Stream:
                     f"{self._endpoint}: the handshake was refused with HTTP {refused.status}", close_code=4403 if refused.status == 403 else None
                 ) from None
 
-            return _Ended(None, cause=f"handshake HTTP {refused.status}", wait=refused.retry_after or 0.0)
+            return _Ended(None, cause=f"handshake HTTP {refused.status}", wait=min(refused.retry_after or 0.0, _LONGEST_RETRY_AFTER))
         except (RateLimitError, ServerError, APIConnectionError, APITimeoutError) as failed:
             if _untrusted_certificate(failed):  # no retry fixes a certificate the system does not trust
                 raise StreamFatalError(
@@ -852,12 +870,20 @@ class Stream:
                     close_code=None,
                 ) from None
 
-            return _Ended(None, cause=f"session: {type(failed).__name__}", wait=getattr(failed, "retry_after", None) or 0.0)
+            return _Ended(None, cause=f"session: {type(failed).__name__}", wait=min(getattr(failed, "retry_after", None) or 0.0, _LONGEST_RETRY_AFTER), error=failed)
         except (OSError, asyncio.TimeoutError) as failed:
-            return _Ended(None, cause=type(failed).__name__)
+            return _Ended(None, cause=type(failed).__name__, error=failed)
+        except ConfigurationError as failed:
+            # Before the stream was ever connected a failing provider fails it, as it fails any first call; later it is asked again.
+            if not getattr(failed, "from_token_provider", False) or not self._ever_greeted:
+                raise
+
+            return _Ended(None, cause="session: the token provider failed", error=failed)
         except TradersPostError:
             raise
 
+        self._withdrawn.clear()
+        self._greeted = False
         self._socket = socket
         logger.debug("%s stream connected", self._endpoint)
         helpers: List["asyncio.Task[None]"] = []
@@ -902,7 +928,7 @@ class Stream:
                     document = None
 
                 if not isinstance(document, dict):
-                    await self._mailbox.put(Unknown(type="", raw={"frame": frame if isinstance(frame, str) else frame.decode("utf-8", "replace")}))
+                    await self._deliver(state, Unknown(type="", raw={"frame": frame if isinstance(frame, str) else frame.decode("utf-8", "replace")}))
                     continue
 
                 message = parse_message(document)
@@ -923,17 +949,64 @@ class Stream:
                 elif isinstance(message, Goodbye) and message.reconnect_after_ms:
                     state.wait = message.reconnect_after_ms / 1000
                 elif isinstance(message, Subscribed) and message.id is not None:
-                    self._ids[message.id] = message.subscription_id
+                    if message.id in self._withdrawn:
+                        self._withdrawn.discard(message.id)
 
-                await self._mailbox.put(message)
+                        try:
+                            await self._unsubscribe_on(socket, message.id, message.subscription_id)
+                        except (SocketClosed, OSError):
+                            pass  # the next ``recv`` says the socket is gone
+                    else:
+                        self._ids[message.id] = message.subscription_id
+
+                refusal = self._refusal(message) if isinstance(message, ErrorMessage) else None
+                await self._deliver(state, message)
+
+                if refusal is not None:
+                    raise refusal
         finally:
             if renewal is not None:
                 renewal.cancel()
 
+    def _refusal(self, message: ErrorMessage) -> Optional[StreamSubscriptionRefusedError]:
+        """The error that ends the stream when ``message`` refuses a subscribe and no subscription is left, else ``None``."""
+        refused = next((subscription for command_id, subscription in self._subscriptions if command_id == message.id), None)
+
+        if refused is None:  # it answers another command, or a subscription that was unsubscribed meanwhile
+            return None
+
+        self._refused.add(str(message.id))
+
+        if any(command_id not in self._refused for command_id, _ in self._subscriptions):
+            return None
+
+        what = ", ".join(refused.channels) + (f" of {', '.join(refused.symbols)}" if refused.symbols else "")
+
+        return StreamSubscriptionRefusedError(
+            f"{self._endpoint}: the subscription to {what} was refused: {message.message or message.code} ({message.code}). No other subscription is left, so the stream ended.",
+            subscription=refused,
+            code=message.code,
+        )
+
+    async def _deliver(self, state: "_Link", message: Message) -> None:
+        """Queues a message for the caller. While the queue is full nothing is read from the socket, so that time is not silence."""
+        assert self._mailbox is not None
+        state.blocked = True
+
+        try:
+            await self._mailbox.put(message)
+        finally:
+            state.blocked = False
+            state.seen = self._clock.monotonic()
+
     async def _subscribe_all(self, socket: Socket) -> None:
         self._ids.clear()
+        self._refused.clear()
+        subscriptions = list(self._subscriptions)
+        self._ever_greeted = True
+        self._greeted = True  # from here ``subscribe`` sends its own: it is not in the list taken above
 
-        for command_id, subscription in list(self._subscriptions):
+        for command_id, subscription in subscriptions:
             await socket.send(json.dumps(subscription.command(command_id)))
 
     async def _keepalive(self, socket: Socket, state: "_Link") -> None:
@@ -943,7 +1016,7 @@ class Stream:
         while True:
             await self._clock.sleep(self._ping_interval)
 
-            if self._clock.monotonic() - state.seen >= self._silence_timeout:
+            if not state.blocked and self._clock.monotonic() - state.seen >= self._silence_timeout:
                 state.silent = True
                 logger.debug("%s stream silent, reconnecting", self._endpoint)
                 await socket.close(1000)
@@ -959,9 +1032,11 @@ class Stream:
 
     async def _renew(self, socket: Socket, expires_at: datetime) -> None:
         """Opens a new session shortly before this one ends and hands this endpoint's new ticket to the socket."""
-        while True:
-            await self._clock.sleep(max(0.0, expires_at.timestamp() - self._clock.time() - self._renew_before))
+        left = expires_at.timestamp() - self._clock.time()
+        # Never sooner than half the life left: a session shorter than ``renew_before``, or a clock ahead, must not renew in a loop.
+        await self._clock.sleep(max(left - self._renew_before, left / 2, _MIN_RENEW_WAIT))
 
+        while True:
             pause = 30.0
 
             try:
@@ -973,7 +1048,10 @@ class Stream:
 
                 return
             except (RateLimitError, ServerError, APIConnectionError, APITimeoutError) as failed:
-                pause = max(pause, getattr(failed, "retry_after", None) or 0.0)  # try again later, as late as the API asked
+                pause = max(pause, min(getattr(failed, "retry_after", None) or 0.0, _LONGEST_RETRY_AFTER))  # try again later, as late as the API asked
+            except ConfigurationError as failed:
+                if not getattr(failed, "from_token_provider", False):
+                    return
             except (TradersPostError, SocketClosed, OSError):
                 return  # a refusal a retry cannot fix, or a socket that is gone: the session ends on its own and the loop reconnects
 
@@ -1047,6 +1125,7 @@ class _Link:
     seen: float
     wait: float = 0.0
     silent: bool = False
+    blocked: bool = False
 
 
 def _reconnect_after(reason: str) -> float:
