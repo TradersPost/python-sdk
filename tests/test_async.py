@@ -105,6 +105,28 @@ class AsyncTransportTest(unittest.IsolatedAsyncioTestCase):
         await asyncio.wait_for(gateway.disconnected.wait(), 5)  # the server saw the client leave: nothing completed
         self.assertEqual(1, len(gateway.requests))
 
+    async def test_a_cancelled_write_carries_its_key_and_an_unknown_outcome(self) -> None:
+        gateway = await self.gateway(hang)
+        client = await self.client(gateway)
+        caught: List[BaseException] = []
+
+        async def write() -> None:
+            try:
+                await client.orders.create(ORDER_ID, ORDER, idempotency_key="cancelled-key")
+            except asyncio.CancelledError as error:
+                caught.append(error)
+                raise
+
+        task = asyncio.create_task(write())
+        await asyncio.wait_for(gateway.received.wait(), 5)
+        task.cancel()
+
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+
+        self.assertEqual("cancelled-key", getattr(caught[0], "idempotency_key", None))
+        self.assertTrue(getattr(caught[0], "outcome_unknown", False))
+
     async def test_a_wait_for_that_expires_aborts_the_request_too(self) -> None:
         gateway = await self.gateway(hang)
         client = await self.client(gateway)
@@ -180,3 +202,56 @@ class AsyncTransportTest(unittest.IsolatedAsyncioTestCase):
     async def test_without_httpx_the_async_client_says_how_to_install_it(self) -> None:
         with mock.patch("traderspost.client.httpx", None), self.assertRaises(ConfigurationError):
             AsyncClient("t")
+
+
+@unittest.skipUnless(HTTPX, "httpx is not installed")
+class AsyncTokenProviderTest(unittest.IsolatedAsyncioTestCase):
+    async def test_an_async_or_plain_provider_is_asked_before_every_request(self) -> None:
+        async def answer(writer: asyncio.StreamWriter) -> None:
+            writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s" % (len(PAGE), PAGE))
+            await writer.drain()
+            writer.close()
+
+        gateway = await Gateway(answer).start()
+        calls: List[int] = []
+
+        async def later() -> str:
+            calls.append(1)
+
+            return f"token-{len(calls)}"
+
+        try:
+            for provider in (later, lambda: "plain"):
+                async with AsyncClient(token_provider=provider, base_url=gateway.url) as client:
+                    await client.strategies.list()
+                    await client.strategies.list()
+        finally:
+            await gateway.stop()
+
+        sent = [line for request in gateway.requests for line in request.split(b"\r\n") if line.lower().startswith(b"authorization")]
+        self.assertEqual([b"Bearer token-1", b"Bearer token-2", b"Bearer plain", b"Bearer plain"], [line.split(b": ", 1)[1] for line in sent])
+
+    async def test_a_failing_provider_or_one_cancelled_leaves_nothing_unknown(self) -> None:
+        async def fails() -> str:
+            raise RuntimeError("no")
+
+        async def never() -> str:
+            await asyncio.Event().wait()
+
+            return "t"
+
+        async with AsyncClient(token_provider=fails, base_url="http://127.0.0.1:9") as client:
+            with self.assertRaises(ConfigurationError) as raised:
+                await client.orders.create(ORDER_ID, ORDER)
+
+            self.assertFalse(raised.exception.outcome_unknown)
+
+        async with AsyncClient(token_provider=never, base_url="http://127.0.0.1:9") as client:
+            task = asyncio.create_task(client.orders.create(ORDER_ID, ORDER))
+            await asyncio.sleep(0)
+            task.cancel()
+
+            with self.assertRaises(asyncio.CancelledError) as cancelled:
+                await task
+
+            self.assertFalse(getattr(cancelled.exception, "outcome_unknown", False))

@@ -1,0 +1,1489 @@
+{
+    "pkce": {
+        "comment": "RFC 7636 appendix B: the challenge is the base64url (no padding) of the SHA-256 of the verifier.",
+        "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+        "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+    },
+    "scopes": [
+        "read:account",
+        "read:trading",
+        "write:config",
+        "write:trading:paper",
+        "write:trading:live",
+        "stream:market",
+        "stream:trading"
+    ],
+    "defaultScopes": [
+        "read:account",
+        "read:trading",
+        "write:config",
+        "write:trading:paper",
+        "stream:market",
+        "stream:trading"
+    ],
+    "callbacks": {
+        "comment": "What a redirect URL must give when the request was made with state `s-1` and the server's issuer is `https://api.example.test`.",
+        "state": "s-1",
+        "issuer": "https://api.example.test",
+        "cases": [
+            {
+                "name": "a good answer",
+                "url": "https://app.example.test/cb?code=abc&state=s-1&iss=https%3A%2F%2Fapi.example.test",
+                "code": "abc"
+            },
+            {
+                "name": "a custom scheme",
+                "url": "com.example.app:/oauth2redirect?code=abc&state=s-1&iss=https%3A%2F%2Fapi.example.test",
+                "code": "abc"
+            },
+            {
+                "name": "the person said no",
+                "url": "https://app.example.test/cb?error=access_denied&error_description=The+user+denied&state=s-1&iss=https%3A%2F%2Fapi.example.test",
+                "error": "access_denied",
+                "description": "The user denied"
+            },
+            {
+                "name": "another state",
+                "url": "https://app.example.test/cb?code=abc&state=other&iss=https%3A%2F%2Fapi.example.test",
+                "failure": "state"
+            },
+            {
+                "name": "no state",
+                "url": "https://app.example.test/cb?code=abc&iss=https%3A%2F%2Fapi.example.test",
+                "failure": "state"
+            },
+            {
+                "name": "another issuer",
+                "url": "https://app.example.test/cb?code=abc&state=s-1&iss=https%3A%2F%2Fevil.example.test",
+                "failure": "issuer"
+            },
+            {
+                "name": "no issuer",
+                "url": "https://app.example.test/cb?code=abc&state=s-1",
+                "failure": "issuer"
+            },
+            {
+                "name": "no code and no error",
+                "url": "https://app.example.test/cb?state=s-1&iss=https%3A%2F%2Fapi.example.test",
+                "failure": "code"
+            },
+            {
+                "name": "an error with the wrong state is still refused",
+                "url": "https://app.example.test/cb?error=access_denied&state=other&iss=https%3A%2F%2Fapi.example.test",
+                "failure": "state"
+            },
+            {
+                "name": "a wrong issuer with an error is refused as the issuer",
+                "url": "https://app.example.test/cb?error=access_denied&state=s-1&iss=https%3A%2F%2Fevil.example.test",
+                "failure": "issuer"
+            },
+            {
+                "name": "a wrong state and a wrong issuer is refused as the state",
+                "url": "https://app.example.test/cb?code=abc&state=other&iss=https%3A%2F%2Fevil.example.test",
+                "failure": "state"
+            },
+            {
+                "name": "an error and a code together is the error",
+                "url": "https://app.example.test/cb?code=abc&error=access_denied&state=s-1&iss=https%3A%2F%2Fapi.example.test",
+                "error": "access_denied"
+            },
+            {
+                "name": "a repeated state is refused",
+                "url": "https://app.example.test/cb?code=abc&state=s-1&state=s-1&iss=https%3A%2F%2Fapi.example.test",
+                "failure": "state"
+            },
+            {
+                "name": "a repeated issuer is refused",
+                "url": "https://app.example.test/cb?code=abc&state=s-1&iss=https%3A%2F%2Fapi.example.test&iss=https%3A%2F%2Fapi.example.test",
+                "failure": "issuer"
+            },
+            {
+                "name": "a repeated code is refused",
+                "url": "https://app.example.test/cb?code=abc&code=abc&state=s-1&iss=https%3A%2F%2Fapi.example.test",
+                "failure": "code"
+            }
+        ]
+    },
+    "basic": {
+        "comment": "The Authorization header of a client_secret_basic token request: each part is form-urlencoded (a space is `+`, only A-Z a-z 0-9 `-` `.` `_` `~` stay as they are, everything else is %XX in capitals) and then joined with `:` and base64-encoded (standard alphabet, padded).",
+        "clientId": "app 1",
+        "clientSecret": "s:3cret!'*~+%",
+        "encoded": "app+1:s%3A3cret%21%27%2A~%2B%25",
+        "authorization": "Basic YXBwKzE6cyUzQTNjcmV0JTIxJTI3JTJBfiUyQiUyNQ=="
+    },
+    "capSeconds": 315360000,
+    "addresses": {
+        "comment": "A base URL, an endpoint or a resource address: ok means the helpers accept it, otherwise they refuse it (the error kind is the language's configuration or invalid-argument error, not part of the vector). Plain http only for localhost, 127.0.0.1 and [::1]. An empty string that is given explicitly is refused as a base URL, an endpoint or an argument; only a value that was not given at all means the default. `exceptions` lists the languages whose type cannot tell an empty string from not given. The error text of a refused address never contains the password or the `user:pw@` userinfo (a generic hint that names localhost is fine).",
+        "cases": [
+            {
+                "name": "https",
+                "url": "https://api.example.test",
+                "ok": true
+            },
+            {
+                "name": "https with a port and a path",
+                "url": "https://api.example.test:8443/v1",
+                "ok": true
+            },
+            {
+                "name": "http on localhost",
+                "url": "http://localhost:8080",
+                "ok": true
+            },
+            {
+                "name": "http on 127.0.0.1",
+                "url": "http://127.0.0.1:8080",
+                "ok": true
+            },
+            {
+                "name": "http on [::1]",
+                "url": "http://[::1]:8080",
+                "ok": true
+            },
+            {
+                "name": "http on another host",
+                "url": "http://api.example.test",
+                "ok": false
+            },
+            {
+                "name": "http on a subdomain of localhost",
+                "url": "http://app.localhost",
+                "ok": false
+            },
+            {
+                "name": "http on a lookalike of localhost",
+                "url": "http://localhost.evil.test",
+                "ok": false
+            },
+            {
+                "name": "http on localhost as userinfo",
+                "url": "http://localhost@evil.test",
+                "ok": false
+            },
+            {
+                "name": "userinfo",
+                "url": "https://user:pw@api.example.test",
+                "ok": false
+            },
+            {
+                "name": "a backslash",
+                "url": "https://evil.test\\@api.example.test",
+                "ok": false
+            },
+            {
+                "name": "a space",
+                "url": "https://api.example .test",
+                "ok": false
+            },
+            {
+                "name": "a control character",
+                "url": "https://api.example.test/\u0001",
+                "ok": false
+            },
+            {
+                "name": "another scheme",
+                "url": "ftp://api.example.test",
+                "ok": false
+            },
+            {
+                "name": "no host",
+                "url": "https://",
+                "ok": false
+            },
+            {
+                "name": "empty",
+                "url": "",
+                "ok": false,
+                "exceptions": {
+                    "go": "a Go string field has no unset state: an empty BaseURL or endpoint is the zero value and means the default (it is still refused as the argument of ProtectedResourceAt)"
+                }
+            },
+            {
+                "name": "relative",
+                "url": "/oauth/token",
+                "ok": false
+            }
+        ]
+    },
+    "lifetimes": {
+        "comment": "The `expires_in` of a token answer and the expiry it gives: a number of seconds, `now` (already expired), `none` (no expiry) or `capped` (capSeconds).",
+        "cases": [
+            {
+                "name": "an hour",
+                "expiresIn": 3600,
+                "expect": 3600
+            },
+            {
+                "name": "a number as text",
+                "expiresIn": "120",
+                "expect": 120
+            },
+            {
+                "name": "zero is expired now",
+                "expiresIn": 0,
+                "expect": "now"
+            },
+            {
+                "name": "negative is expired now",
+                "expiresIn": -5,
+                "expect": "now"
+            },
+            {
+                "name": "absent",
+                "absent": true,
+                "expect": "none"
+            },
+            {
+                "name": "null",
+                "expiresIn": null,
+                "expect": "none"
+            },
+            {
+                "name": "text",
+                "expiresIn": "soon",
+                "expect": "none"
+            },
+            {
+                "name": "a boolean",
+                "expiresIn": true,
+                "expect": "none"
+            },
+            {
+                "name": "a list",
+                "expiresIn": [
+                    1
+                ],
+                "expect": "none"
+            },
+            {
+                "name": "huge",
+                "expiresIn": 1e+30,
+                "expect": "capped"
+            },
+            {
+                "name": "just over the cap",
+                "expiresIn": 315360001,
+                "expect": "capped"
+            }
+        ]
+    },
+    "retryAfter": {
+        "comment": "A `Retry-After` header value and the seconds the helpers report: a number, `none`, or `capped` (capSeconds).",
+        "cases": [
+            {
+                "name": "seconds",
+                "header": "30",
+                "expect": 30
+            },
+            {
+                "name": "zero",
+                "header": "0",
+                "expect": 0
+            },
+            {
+                "name": "huge",
+                "header": "99999999999",
+                "expect": "capped"
+            },
+            {
+                "name": "negative",
+                "header": "-1",
+                "expect": "none"
+            },
+            {
+                "name": "text",
+                "header": "abc",
+                "expect": "none"
+            },
+            {
+                "name": "empty",
+                "header": "",
+                "expect": "none"
+            }
+        ]
+    },
+    "tokens": {
+        "comment": "A 200 answer of the token endpoint (`body`) and what the helpers give: the tokens (`tokenType` as the server sent it, `refreshToken` null when absent, `scopes` split on spaces, `expires` set or none), or the `bad_response` error. Only a non-empty text `access_token` is required; wrong-typed secondary fields count as absent; an empty `token_type` means Bearer and a non-empty one other than bearer (any case) is refused. `null` means no value in the language's own way (null, nil, None, or an empty string where the type has no null).",
+        "cases": [
+            {
+                "name": "everything",
+                "body": {
+                    "access_token": "at",
+                    "token_type": "Bearer",
+                    "refresh_token": "rt",
+                    "scope": "orders:read accounts:read",
+                    "expires_in": 3600
+                },
+                "expect": {
+                    "accessToken": "at",
+                    "tokenType": "Bearer",
+                    "refreshToken": "rt",
+                    "scopes": [
+                        "orders:read",
+                        "accounts:read"
+                    ],
+                    "expires": "set"
+                }
+            },
+            {
+                "name": "only the access token",
+                "body": {
+                    "access_token": "at"
+                },
+                "expect": {
+                    "accessToken": "at",
+                    "tokenType": "Bearer",
+                    "refreshToken": null,
+                    "scopes": [],
+                    "expires": "none"
+                }
+            },
+            {
+                "name": "an empty token type",
+                "body": {
+                    "access_token": "at",
+                    "token_type": ""
+                },
+                "expect": {
+                    "accessToken": "at",
+                    "tokenType": "Bearer",
+                    "refreshToken": null,
+                    "scopes": [],
+                    "expires": "none"
+                }
+            },
+            {
+                "name": "a lowercase token type",
+                "body": {
+                    "access_token": "at",
+                    "token_type": "bearer"
+                },
+                "expect": {
+                    "accessToken": "at",
+                    "tokenType": "bearer",
+                    "refreshToken": null,
+                    "scopes": [],
+                    "expires": "none"
+                }
+            },
+            {
+                "name": "wrong-typed secondary fields",
+                "body": {
+                    "access_token": "at",
+                    "token_type": 7,
+                    "refresh_token": 5,
+                    "scope": 7,
+                    "expires_in": "soon"
+                },
+                "expect": {
+                    "accessToken": "at",
+                    "tokenType": "Bearer",
+                    "refreshToken": null,
+                    "scopes": [],
+                    "expires": "none"
+                }
+            },
+            {
+                "name": "another token type",
+                "body": {
+                    "access_token": "at",
+                    "token_type": "mac"
+                },
+                "failure": "bad_response"
+            },
+            {
+                "name": "no access token",
+                "body": {
+                    "token_type": "Bearer"
+                },
+                "failure": "bad_response"
+            },
+            {
+                "name": "an empty access token",
+                "body": {
+                    "access_token": ""
+                },
+                "failure": "bad_response"
+            },
+            {
+                "name": "an access token that is a number",
+                "body": {
+                    "access_token": 5
+                },
+                "failure": "bad_response"
+            }
+        ]
+    },
+    "registrations": {
+        "comment": "A 201 answer of the registration endpoint (`body`) and what the helpers give. Only a non-empty text `client_id` is required: a wrong-typed secondary field must never lose the one-time client secret. `null` means no value in the language's own way (null, nil, None, or an empty string where the type has no null).",
+        "cases": [
+            {
+                "name": "everything",
+                "body": {
+                    "client_id": "c1",
+                    "client_secret": "s",
+                    "client_id_issued_at": 1700000000,
+                    "client_secret_expires_at": 0,
+                    "client_name": "App",
+                    "redirect_uris": [
+                        "https://a.example.test/cb"
+                    ],
+                    "token_endpoint_auth_method": "client_secret_post"
+                },
+                "expect": {
+                    "clientId": "c1",
+                    "clientSecret": "s"
+                }
+            },
+            {
+                "name": "only the client id",
+                "body": {
+                    "client_id": "c1"
+                },
+                "expect": {
+                    "clientId": "c1",
+                    "clientSecret": null
+                }
+            },
+            {
+                "name": "a decimal issued-at time",
+                "body": {
+                    "client_id": "c1",
+                    "client_secret": "s",
+                    "client_id_issued_at": 1500000000.0
+                },
+                "expect": {
+                    "clientId": "c1",
+                    "clientSecret": "s"
+                }
+            },
+            {
+                "name": "wrong-typed secondary fields",
+                "body": {
+                    "client_id": "c1",
+                    "client_secret": "s",
+                    "client_name": 7,
+                    "redirect_uris": "x",
+                    "client_secret_expires_at": "never"
+                },
+                "expect": {
+                    "clientId": "c1",
+                    "clientSecret": "s"
+                }
+            },
+            {
+                "name": "no client id",
+                "body": {
+                    "client_secret": "s"
+                },
+                "failure": "bad_response"
+            },
+            {
+                "name": "an empty client id",
+                "body": {
+                    "client_id": ""
+                },
+                "failure": "bad_response"
+            },
+            {
+                "name": "a client id that is a number",
+                "body": {
+                    "client_id": 5
+                },
+                "failure": "bad_response"
+            }
+        ]
+    },
+    "clientMetadata": {
+        "comment": "A client metadata document built from `clientId` (the document's own address), `clientName` and `redirectUris`: ok means the helper writes the JSON, otherwise it refuses. These are the rules of the real server (ClientMetadata and RedirectUriPolicy).",
+        "cases": [
+            {
+                "name": "a good document",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": true
+            },
+            {
+                "name": "a document at the root path",
+                "clientId": "https://app.example.test/",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": true
+            },
+            {
+                "name": "no path",
+                "clientId": "https://app.example.test",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a query",
+                "clientId": "https://app.example.test/client.json?x=1",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a fragment",
+                "clientId": "https://app.example.test/client.json#x",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "userinfo",
+                "clientId": "https://user:pw@app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a dot segment",
+                "clientId": "https://app.example.test/a/../client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "an encoded dot segment",
+                "clientId": "https://app.example.test/a/%2e%2e/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "http",
+                "clientId": "http://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "100 characters",
+                "clientId": "https://app.example.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": true
+            },
+            {
+                "name": "101 characters",
+                "clientId": "https://app.example.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a name of 100 characters",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": true
+            },
+            {
+                "name": "a name of 101 characters",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "an empty name",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "",
+                "redirectUris": [
+                    "https://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a loopback redirect on 127.0.0.1",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "http://127.0.0.1:8080/cb"
+                ],
+                "ok": true
+            },
+            {
+                "name": "a loopback redirect on [::1]",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "http://[::1]:3000/cb"
+                ],
+                "ok": true
+            },
+            {
+                "name": "a loopback redirect on localhost",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "http://localhost/cb"
+                ],
+                "ok": true
+            },
+            {
+                "name": "an http redirect to another host",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "http://app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a custom scheme redirect",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "com.example.app:/cb"
+                ],
+                "ok": true
+            },
+            {
+                "name": "a custom scheme without a dot",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "myapp:/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a script redirect",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "javascript:alert(1)"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a redirect with a fragment",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb#x"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a redirect with userinfo",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://user:pw@app.example.test/cb"
+                ],
+                "ok": false
+            },
+            {
+                "name": "a redirect of 2049 characters",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                ],
+                "ok": false
+            },
+            {
+                "name": "no redirects",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [],
+                "ok": false
+            },
+            {
+                "name": "20 redirects",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb0",
+                    "https://app.example.test/cb1",
+                    "https://app.example.test/cb2",
+                    "https://app.example.test/cb3",
+                    "https://app.example.test/cb4",
+                    "https://app.example.test/cb5",
+                    "https://app.example.test/cb6",
+                    "https://app.example.test/cb7",
+                    "https://app.example.test/cb8",
+                    "https://app.example.test/cb9",
+                    "https://app.example.test/cb10",
+                    "https://app.example.test/cb11",
+                    "https://app.example.test/cb12",
+                    "https://app.example.test/cb13",
+                    "https://app.example.test/cb14",
+                    "https://app.example.test/cb15",
+                    "https://app.example.test/cb16",
+                    "https://app.example.test/cb17",
+                    "https://app.example.test/cb18",
+                    "https://app.example.test/cb19"
+                ],
+                "ok": true
+            },
+            {
+                "name": "21 redirects",
+                "clientId": "https://app.example.test/client.json",
+                "clientName": "App",
+                "redirectUris": [
+                    "https://app.example.test/cb0",
+                    "https://app.example.test/cb1",
+                    "https://app.example.test/cb2",
+                    "https://app.example.test/cb3",
+                    "https://app.example.test/cb4",
+                    "https://app.example.test/cb5",
+                    "https://app.example.test/cb6",
+                    "https://app.example.test/cb7",
+                    "https://app.example.test/cb8",
+                    "https://app.example.test/cb9",
+                    "https://app.example.test/cb10",
+                    "https://app.example.test/cb11",
+                    "https://app.example.test/cb12",
+                    "https://app.example.test/cb13",
+                    "https://app.example.test/cb14",
+                    "https://app.example.test/cb15",
+                    "https://app.example.test/cb16",
+                    "https://app.example.test/cb17",
+                    "https://app.example.test/cb18",
+                    "https://app.example.test/cb19",
+                    "https://app.example.test/cb20"
+                ],
+                "ok": false
+            }
+        ]
+    },
+    "api": {
+        "comment": "The public names the nine OAuth helpers expose, as each language spells them, so every language's tests can assert the names exist and none drifts. An operation, field or member is the identifier a caller types (a bare method name for a method, the type's own name for a constructor). Java reads fields through getters. Ruby's value types are nested under TradersPost::OAuth. C# suffixes the network operations with Async. A null is something the language has no equivalent for.",
+        "operations": {
+            "construct": {
+                "go": "NewOAuth",
+                "typescript": "OAuth",
+                "python": "OAuth",
+                "ruby": "OAuth",
+                "php": "OAuth",
+                "java": "OAuth.builder",
+                "csharp": "OAuthClient",
+                "rust": "OAuth::new",
+                "swift": "OAuth"
+            },
+            "withMetadata": {
+                "go": "WithMetadata",
+                "typescript": "withMetadata",
+                "python": "with_metadata",
+                "ruby": "with_metadata",
+                "php": "withMetadata",
+                "java": "withMetadata",
+                "csharp": "WithMetadata",
+                "rust": "with_metadata",
+                "swift": "withMetadata"
+            },
+            "discover": {
+                "go": "Discover",
+                "typescript": "discover",
+                "python": "discover",
+                "ruby": "discover",
+                "php": "discover",
+                "java": "discover",
+                "csharp": "DiscoverAsync",
+                "rust": "discover",
+                "swift": "discover"
+            },
+            "protectedResource": {
+                "go": "ProtectedResource",
+                "typescript": "protectedResource",
+                "python": "protected_resource",
+                "ruby": "protected_resource",
+                "php": "protectedResource",
+                "java": "protectedResource",
+                "csharp": "ProtectedResourceAsync",
+                "rust": "protected_resource",
+                "swift": "protectedResource"
+            },
+            "protectedResourceAt": {
+                "go": "ProtectedResourceAt",
+                "typescript": "protectedResourceAt",
+                "python": "protected_resource_at",
+                "ruby": "protected_resource_at",
+                "php": "protectedResourceAt",
+                "java": "protectedResourceAt",
+                "csharp": "ProtectedResourceAtAsync",
+                "rust": "protected_resource_at",
+                "swift": "protectedResource"
+            },
+            "resourceMetadataUrl": {
+                "go": "ResourceMetadataURL",
+                "typescript": "resourceMetadataUrl",
+                "python": "resource_metadata_url",
+                "ruby": "resource_metadata_url",
+                "php": "resourceMetadataUrl",
+                "java": "resourceMetadataUrl",
+                "csharp": "ResourceMetadataUrl",
+                "rust": "resource_metadata_url",
+                "swift": "resourceMetadataURL"
+            },
+            "newCodeVerifier": {
+                "go": "NewCodeVerifier",
+                "typescript": "newCodeVerifier",
+                "python": "new_code_verifier",
+                "ruby": "new_code_verifier",
+                "php": "newCodeVerifier",
+                "java": "newCodeVerifier",
+                "csharp": "NewCodeVerifier",
+                "rust": "new_code_verifier",
+                "swift": "newCodeVerifier"
+            },
+            "codeChallenge": {
+                "go": "CodeChallenge",
+                "typescript": "codeChallenge",
+                "python": "code_challenge",
+                "ruby": "code_challenge",
+                "php": "codeChallenge",
+                "java": "codeChallenge",
+                "csharp": "CodeChallenge",
+                "rust": "code_challenge",
+                "swift": "codeChallenge"
+            },
+            "newAuthorizationRequest": {
+                "go": "NewAuthorizationRequest",
+                "typescript": "newAuthorizationRequest",
+                "python": "new_authorization_request",
+                "ruby": "new_authorization_request",
+                "php": "newAuthorizationRequest",
+                "java": "newAuthorizationRequest",
+                "csharp": "NewAuthorizationRequest",
+                "rust": "new_authorization_request",
+                "swift": "newAuthorizationRequest"
+            },
+            "parseCallback": {
+                "go": "ParseCallback",
+                "typescript": "parseCallback",
+                "python": "parse_callback",
+                "ruby": "parse_callback",
+                "php": "parseCallback",
+                "java": "parseCallback",
+                "csharp": "ParseCallback",
+                "rust": "parse_callback",
+                "swift": "parseCallback"
+            },
+            "exchange": {
+                "go": "Exchange",
+                "typescript": "exchange",
+                "python": "exchange",
+                "ruby": "exchange",
+                "php": "exchange",
+                "java": "exchange",
+                "csharp": "ExchangeAsync",
+                "rust": "exchange",
+                "swift": "exchange"
+            },
+            "refresh": {
+                "go": "Refresh",
+                "typescript": "refresh",
+                "python": "refresh",
+                "ruby": "refresh",
+                "php": "refresh",
+                "java": "refresh",
+                "csharp": "RefreshAsync",
+                "rust": "refresh",
+                "swift": "refresh"
+            },
+            "register": {
+                "go": "Register",
+                "typescript": "register",
+                "python": "register",
+                "ruby": "register",
+                "php": "register",
+                "java": "register",
+                "csharp": "RegisterAsync",
+                "rust": "register",
+                "swift": "register"
+            },
+            "clientMetadataDocumentJson": {
+                "go": "JSON",
+                "typescript": "json",
+                "python": "to_json",
+                "ruby": "to_json",
+                "php": "toJson",
+                "java": "toJson",
+                "csharp": "ToJson",
+                "rust": "to_json",
+                "swift": "json"
+            },
+            "defaultScopes": {
+                "go": "DefaultScopes",
+                "typescript": "defaults",
+                "python": "defaults",
+                "ruby": "defaults",
+                "php": "defaults",
+                "java": "defaults",
+                "csharp": "Defaults",
+                "rust": "defaults",
+                "swift": "defaults"
+            },
+            "tokenSet.expired": {
+                "go": "Expired",
+                "typescript": "expired",
+                "python": "expired",
+                "ruby": "expired?",
+                "php": "expired",
+                "java": "expired",
+                "csharp": "Expired",
+                "rust": "expired",
+                "swift": "isExpired"
+            }
+        },
+        "types": {
+            "oauth": {
+                "go": "OAuth",
+                "typescript": "OAuth",
+                "python": "OAuth",
+                "ruby": "OAuth",
+                "php": "OAuth",
+                "java": "OAuth",
+                "csharp": "OAuthClient",
+                "rust": "OAuth",
+                "swift": "OAuth"
+            },
+            "asyncOauth": {
+                "go": null,
+                "typescript": null,
+                "python": "AsyncOAuth",
+                "ruby": null,
+                "php": null,
+                "java": null,
+                "csharp": null,
+                "rust": null,
+                "swift": null
+            },
+            "config": {
+                "go": "OAuthConfig",
+                "typescript": "OAuthConfig",
+                "python": "OAuthConfig",
+                "ruby": null,
+                "php": null,
+                "java": "OAuth.Builder",
+                "csharp": "OAuthOptions",
+                "rust": "OAuthConfig",
+                "swift": "OAuthConfig"
+            },
+            "error": {
+                "go": "OAuthError",
+                "typescript": "OAuthError",
+                "python": "OAuthError",
+                "ruby": "OAuthError",
+                "php": "OAuthException",
+                "java": "TradersPostOAuthException",
+                "csharp": "OAuthException",
+                "rust": "OAuthError",
+                "swift": "OAuthError"
+            },
+            "oauthMetadata": {
+                "go": "OAuthMetadata",
+                "typescript": "OAuthMetadata",
+                "python": "OAuthMetadata",
+                "ruby": "OAuth::OAuthMetadata",
+                "php": "OAuthMetadata",
+                "java": "OAuthMetadata",
+                "csharp": "OAuthMetadata",
+                "rust": "OAuthMetadata",
+                "swift": "OAuthMetadata"
+            },
+            "protectedResourceMetadata": {
+                "go": "ProtectedResourceMetadata",
+                "typescript": "ProtectedResourceMetadata",
+                "python": "ProtectedResourceMetadata",
+                "ruby": "OAuth::ProtectedResourceMetadata",
+                "php": "ProtectedResourceMetadata",
+                "java": "ProtectedResourceMetadata",
+                "csharp": "ProtectedResourceMetadata",
+                "rust": "ProtectedResourceMetadata",
+                "swift": "ProtectedResourceMetadata"
+            },
+            "registeredClient": {
+                "go": "RegisteredClient",
+                "typescript": "RegisteredClient",
+                "python": "RegisteredClient",
+                "ruby": "OAuth::RegisteredClient",
+                "php": "RegisteredClient",
+                "java": "RegisteredClient",
+                "csharp": "RegisteredClient",
+                "rust": "RegisteredClient",
+                "swift": "RegisteredClient"
+            },
+            "clientMetadataDocument": {
+                "go": "ClientMetadataDocument",
+                "typescript": "ClientMetadataDocument",
+                "python": "ClientMetadataDocument",
+                "ruby": "OAuth::ClientMetadataDocument",
+                "php": "ClientMetadataDocument",
+                "java": "ClientMetadataDocument",
+                "csharp": "ClientMetadataDocument",
+                "rust": "ClientMetadataDocument",
+                "swift": "ClientMetadataDocument"
+            },
+            "authorizationRequest": {
+                "go": "AuthorizationRequest",
+                "typescript": "AuthorizationRequest",
+                "python": "AuthorizationRequest",
+                "ruby": "OAuth::AuthorizationRequest",
+                "php": "AuthorizationRequest",
+                "java": "AuthorizationRequest",
+                "csharp": "AuthorizationRequest",
+                "rust": "AuthorizationRequest",
+                "swift": "AuthorizationRequest"
+            },
+            "tokenSet": {
+                "go": "TokenSet",
+                "typescript": "TokenSet",
+                "python": "TokenSet",
+                "ruby": "OAuth::TokenSet",
+                "php": "TokenSet",
+                "java": "TokenSet",
+                "csharp": "TokenSet",
+                "rust": "TokenSet",
+                "swift": "TokenSet"
+            },
+            "scope": {
+                "go": "Scope",
+                "typescript": "Scope",
+                "python": "Scope",
+                "ruby": "Scope",
+                "php": "Scope",
+                "java": "Scope",
+                "csharp": "Scope",
+                "rust": "Scope",
+                "swift": "Scope"
+            },
+            "clientAuthMethod": {
+                "go": "ClientAuthMethod",
+                "typescript": "ClientAuthMethod",
+                "python": "ClientAuthMethod",
+                "ruby": null,
+                "php": "ClientAuthMethod",
+                "java": "ClientAuthMethod",
+                "csharp": "ClientAuthMethod",
+                "rust": "ClientAuthMethod",
+                "swift": "ClientAuthMethod"
+            }
+        },
+        "errorCodes": [
+            "state_mismatch",
+            "issuer_mismatch",
+            "missing_code",
+            "bad_response"
+        ],
+        "errorCodeNames": {
+            "state_mismatch": {
+                "go": "OAuthStateMismatch",
+                "typescript": "StateMismatch",
+                "python": "STATE_MISMATCH",
+                "ruby": "STATE_MISMATCH",
+                "php": "STATE_MISMATCH",
+                "java": "STATE_MISMATCH",
+                "csharp": "StateMismatch",
+                "rust": "STATE_MISMATCH",
+                "swift": "stateMismatch"
+            },
+            "issuer_mismatch": {
+                "go": "OAuthIssuerMismatch",
+                "typescript": "IssuerMismatch",
+                "python": "ISSUER_MISMATCH",
+                "ruby": "ISSUER_MISMATCH",
+                "php": "ISSUER_MISMATCH",
+                "java": "ISSUER_MISMATCH",
+                "csharp": "IssuerMismatch",
+                "rust": "ISSUER_MISMATCH",
+                "swift": "issuerMismatch"
+            },
+            "missing_code": {
+                "go": "OAuthMissingCode",
+                "typescript": "MissingCode",
+                "python": "MISSING_CODE",
+                "ruby": "MISSING_CODE",
+                "php": "MISSING_CODE",
+                "java": "MISSING_CODE",
+                "csharp": "MissingCode",
+                "rust": "MISSING_CODE",
+                "swift": "missingCode"
+            },
+            "bad_response": {
+                "go": "OAuthBadResponse",
+                "typescript": "BadResponse",
+                "python": "BAD_RESPONSE",
+                "ruby": "BAD_RESPONSE",
+                "php": "BAD_RESPONSE",
+                "java": "BAD_RESPONSE",
+                "csharp": "BadResponse",
+                "rust": "BAD_RESPONSE",
+                "swift": "badResponse"
+            }
+        },
+        "errorFields": {
+            "code": {
+                "go": "Code",
+                "typescript": "code",
+                "python": "code",
+                "ruby": "code",
+                "php": "errorCode",
+                "java": "getCode",
+                "csharp": "Code",
+                "rust": "code",
+                "swift": "code"
+            },
+            "description": {
+                "go": "Description",
+                "typescript": "description",
+                "python": "description",
+                "ruby": "description",
+                "php": "description",
+                "java": "getDescription",
+                "csharp": "Description",
+                "rust": "description",
+                "swift": "description"
+            },
+            "status": {
+                "go": "Status",
+                "typescript": "status",
+                "python": "status",
+                "ruby": "status",
+                "php": "status",
+                "java": "getStatus",
+                "csharp": "Status",
+                "rust": "status",
+                "swift": "status"
+            },
+            "retryAfter": {
+                "go": "RetryAfter",
+                "typescript": "retryAfter",
+                "python": "retry_after",
+                "ruby": "retry_after",
+                "php": "retryAfter",
+                "java": "getRetryAfter",
+                "csharp": "RetryAfter",
+                "rust": "retry_after",
+                "swift": "retryAfter"
+            },
+            "challenge": {
+                "go": "Challenge",
+                "typescript": "challenge",
+                "python": "challenge",
+                "ruby": "challenge",
+                "php": "challenge",
+                "java": "getChallenge",
+                "csharp": "Challenge",
+                "rust": "challenge",
+                "swift": "challenge"
+            }
+        },
+        "tokenSetFields": {
+            "accessToken": {
+                "go": "AccessToken",
+                "typescript": "accessToken",
+                "python": "access_token",
+                "ruby": "access_token",
+                "php": "accessToken",
+                "java": "getAccessToken",
+                "csharp": "AccessToken",
+                "rust": "access_token",
+                "swift": "accessToken"
+            },
+            "tokenType": {
+                "go": "TokenType",
+                "typescript": "tokenType",
+                "python": "token_type",
+                "ruby": "token_type",
+                "php": "tokenType",
+                "java": "getTokenType",
+                "csharp": "TokenType",
+                "rust": "token_type",
+                "swift": "tokenType"
+            },
+            "refreshToken": {
+                "go": "RefreshToken",
+                "typescript": "refreshToken",
+                "python": "refresh_token",
+                "ruby": "refresh_token",
+                "php": "refreshToken",
+                "java": "getRefreshToken",
+                "csharp": "RefreshToken",
+                "rust": "refresh_token",
+                "swift": "refreshToken"
+            },
+            "scopes": {
+                "go": "Scopes",
+                "typescript": "scopes",
+                "python": "scopes",
+                "ruby": "scopes",
+                "php": "scopes",
+                "java": "getScopes",
+                "csharp": "Scopes",
+                "rust": "scopes",
+                "swift": "scopes"
+            },
+            "expiresAt": {
+                "go": "ExpiresAt",
+                "typescript": "expiresAt",
+                "python": "expires_at",
+                "ruby": "expires_at",
+                "php": "expiresAt",
+                "java": "getExpiresAt",
+                "csharp": "ExpiresAt",
+                "rust": "expires_at",
+                "swift": "expiresAt"
+            }
+        },
+        "authorizationRequestFields": {
+            "url": {
+                "go": "URL",
+                "typescript": "url",
+                "python": "url",
+                "ruby": "url",
+                "php": "url",
+                "java": "getUrl",
+                "csharp": "Url",
+                "rust": "url",
+                "swift": "url"
+            },
+            "state": {
+                "go": "State",
+                "typescript": "state",
+                "python": "state",
+                "ruby": "state",
+                "php": "state",
+                "java": "getState",
+                "csharp": "State",
+                "rust": "state",
+                "swift": "state"
+            },
+            "codeVerifier": {
+                "go": "CodeVerifier",
+                "typescript": "codeVerifier",
+                "python": "code_verifier",
+                "ruby": "code_verifier",
+                "php": "codeVerifier",
+                "java": "getCodeVerifier",
+                "csharp": "CodeVerifier",
+                "rust": "code_verifier",
+                "swift": "codeVerifier"
+            }
+        },
+        "registeredClientFields": {
+            "clientId": {
+                "go": "ClientID",
+                "typescript": "clientId",
+                "python": "client_id",
+                "ruby": "client_id",
+                "php": "clientId",
+                "java": "getClientId",
+                "csharp": "ClientId",
+                "rust": "client_id",
+                "swift": "clientID"
+            },
+            "clientSecret": {
+                "go": "ClientSecret",
+                "typescript": "clientSecret",
+                "python": "client_secret",
+                "ruby": "client_secret",
+                "php": "clientSecret",
+                "java": "getClientSecret",
+                "csharp": "ClientSecret",
+                "rust": "client_secret",
+                "swift": "clientSecret"
+            },
+            "clientIdIssuedAt": {
+                "go": "ClientIDIssuedAt",
+                "typescript": "clientIdIssuedAt",
+                "python": "client_id_issued_at",
+                "ruby": "client_id_issued_at",
+                "php": "clientIdIssuedAt",
+                "java": "getClientIdIssuedAt",
+                "csharp": "ClientIdIssuedAt",
+                "rust": "client_id_issued_at",
+                "swift": "clientIDIssuedAt"
+            },
+            "clientSecretExpiresAt": {
+                "go": "ClientSecretExpiresAt",
+                "typescript": "clientSecretExpiresAt",
+                "python": "client_secret_expires_at",
+                "ruby": "client_secret_expires_at",
+                "php": "clientSecretExpiresAt",
+                "java": "getClientSecretExpiresAt",
+                "csharp": "ClientSecretExpiresAt",
+                "rust": "client_secret_expires_at",
+                "swift": "clientSecretExpiresAt"
+            },
+            "clientName": {
+                "go": "ClientName",
+                "typescript": "clientName",
+                "python": "client_name",
+                "ruby": "client_name",
+                "php": "clientName",
+                "java": "getClientName",
+                "csharp": "ClientName",
+                "rust": "client_name",
+                "swift": "clientName"
+            },
+            "redirectUris": {
+                "go": "RedirectURIs",
+                "typescript": "redirectUris",
+                "python": "redirect_uris",
+                "ruby": "redirect_uris",
+                "php": "redirectUris",
+                "java": "getRedirectUris",
+                "csharp": "RedirectUris",
+                "rust": "redirect_uris",
+                "swift": "redirectURIs"
+            },
+            "grantTypes": {
+                "go": "GrantTypes",
+                "typescript": "grantTypes",
+                "python": "grant_types",
+                "ruby": "grant_types",
+                "php": "grantTypes",
+                "java": "getGrantTypes",
+                "csharp": "GrantTypes",
+                "rust": "grant_types",
+                "swift": "grantTypes"
+            },
+            "responseTypes": {
+                "go": "ResponseTypes",
+                "typescript": "responseTypes",
+                "python": "response_types",
+                "ruby": "response_types",
+                "php": "responseTypes",
+                "java": "getResponseTypes",
+                "csharp": "ResponseTypes",
+                "rust": "response_types",
+                "swift": "responseTypes"
+            },
+            "tokenEndpointAuthMethod": {
+                "go": "TokenEndpointAuthMethod",
+                "typescript": "tokenEndpointAuthMethod",
+                "python": "token_endpoint_auth_method",
+                "ruby": "token_endpoint_auth_method",
+                "php": "tokenEndpointAuthMethod",
+                "java": "getTokenEndpointAuthMethod",
+                "csharp": "TokenEndpointAuthMethod",
+                "rust": "token_endpoint_auth_method",
+                "swift": "tokenEndpointAuthMethod"
+            }
+        },
+        "scopes": {
+            "read:account": {
+                "go": "ScopeReadAccount",
+                "typescript": "ReadAccount",
+                "python": "READ_ACCOUNT",
+                "ruby": "READ_ACCOUNT",
+                "php": "READ_ACCOUNT",
+                "java": "READ_ACCOUNT",
+                "csharp": "ReadAccount",
+                "rust": "ReadAccount",
+                "swift": "readAccount"
+            },
+            "read:trading": {
+                "go": "ScopeReadTrading",
+                "typescript": "ReadTrading",
+                "python": "READ_TRADING",
+                "ruby": "READ_TRADING",
+                "php": "READ_TRADING",
+                "java": "READ_TRADING",
+                "csharp": "ReadTrading",
+                "rust": "ReadTrading",
+                "swift": "readTrading"
+            },
+            "write:config": {
+                "go": "ScopeWriteConfig",
+                "typescript": "WriteConfig",
+                "python": "WRITE_CONFIG",
+                "ruby": "WRITE_CONFIG",
+                "php": "WRITE_CONFIG",
+                "java": "WRITE_CONFIG",
+                "csharp": "WriteConfig",
+                "rust": "WriteConfig",
+                "swift": "writeConfig"
+            },
+            "write:trading:paper": {
+                "go": "ScopeWriteTradingPaper",
+                "typescript": "WriteTradingPaper",
+                "python": "WRITE_TRADING_PAPER",
+                "ruby": "WRITE_TRADING_PAPER",
+                "php": "WRITE_TRADING_PAPER",
+                "java": "WRITE_TRADING_PAPER",
+                "csharp": "WriteTradingPaper",
+                "rust": "WriteTradingPaper",
+                "swift": "writeTradingPaper"
+            },
+            "write:trading:live": {
+                "go": "ScopeWriteTradingLive",
+                "typescript": "WriteTradingLive",
+                "python": "WRITE_TRADING_LIVE",
+                "ruby": "WRITE_TRADING_LIVE",
+                "php": "WRITE_TRADING_LIVE",
+                "java": "WRITE_TRADING_LIVE",
+                "csharp": "WriteTradingLive",
+                "rust": "WriteTradingLive",
+                "swift": "writeTradingLive"
+            },
+            "stream:market": {
+                "go": "ScopeStreamMarket",
+                "typescript": "StreamMarket",
+                "python": "STREAM_MARKET",
+                "ruby": "STREAM_MARKET",
+                "php": "STREAM_MARKET",
+                "java": "STREAM_MARKET",
+                "csharp": "StreamMarket",
+                "rust": "StreamMarket",
+                "swift": "streamMarket"
+            },
+            "stream:trading": {
+                "go": "ScopeStreamTrading",
+                "typescript": "StreamTrading",
+                "python": "STREAM_TRADING",
+                "ruby": "STREAM_TRADING",
+                "php": "STREAM_TRADING",
+                "java": "STREAM_TRADING",
+                "csharp": "StreamTrading",
+                "rust": "StreamTrading",
+                "swift": "streamTrading"
+            },
+            "defaults": {
+                "go": "DefaultScopes",
+                "typescript": "defaults",
+                "python": "defaults",
+                "ruby": "defaults",
+                "php": "defaults",
+                "java": "defaults",
+                "csharp": "Defaults",
+                "rust": "defaults",
+                "swift": "defaults"
+            }
+        }
+    }
+}

@@ -5,9 +5,11 @@ caller decides, with what the errors expose (status, headers, ``retry_after``, t
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import logging
 import os
+import re
 import ssl
 import time
 import uuid
@@ -17,7 +19,7 @@ from typing import Any, Awaitable, Callable, Dict, Iterator, List, Literal, Opti
 from urllib.parse import urlparse
 
 import urllib3
-from urllib3.exceptions import ConnectTimeoutError, HTTPError, NewConnectionError, ProxyError, SSLError
+from urllib3.exceptions import ConnectTimeoutError, HTTPError, NewConnectionError, ProxyError
 from urllib3.exceptions import TimeoutError as Urllib3TimeoutError
 
 try:
@@ -31,16 +33,21 @@ from traderspost._generated.exceptions import ApiException
 from traderspost._generated.models.problem import Problem
 from traderspost._operations import AsyncOperations, Operations
 from traderspost._guard import AT_BROKER
-from traderspost._options import CALL_OPTIONS, Response, ResponseInfo, Timeout, _parse_retry_after
+from traderspost._options import CALL_OPTIONS, Response, ResponseInfo, Timeout, _parse_retry_after, _seconds
 from traderspost._transport import Transport
 from traderspost._native import _REPLAY, _Needs
 from traderspost.streaming import Clock, ConnectFactory, SessionShare, Stream, Subscription, SyncStream, gateway_base, shared_async_opener, shared_opener, websockets_connect
-from traderspost.exceptions import APIConnectionError, APITimeoutError, ConfigurationError, FieldIssue, TradersPostError, error_for
+from traderspost.exceptions import APIConnectionError, APITimeoutError, ApiError, ConfigurationError, FieldIssue, InvalidArgumentError, TradersPostError, error_for
 
 _LOG = logging.getLogger("traderspost")
 P = ParamSpec("P")
+TokenProvider = Callable[[], str]
+"""``token_provider=`` of :class:`Client`: returns the current access token."""
+AsyncTokenProvider = Callable[[], Union[str, Awaitable[str]]]
+"""``token_provider=`` of :class:`AsyncClient`: the same, which may also be an ``async def``."""
+_UNSENDABLE = re.compile(r"[\x00-\x1f\x7f]")  # an HTTP library's error about such a header value would repeat it, and with it the token
 T = TypeVar("T")
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 DEFAULT_BASE_URL = "https://api.traderspost.io"
 DEFAULT_TIMEOUT = 30.0
 TOKEN_ENVIRONMENT_VARIABLE = "TRADERSPOST_TOKEN"
@@ -101,7 +108,55 @@ def _says_outcome_unknown(response: Any) -> bool:
     except (TypeError, ValueError):
         return False
 
-    return isinstance(body, dict) and body.get("outcome_unknown") is True
+    if not isinstance(body, dict):
+        return False
+
+    # A key in progress or kept (409) does not say whether the first call was applied.
+    return body.get("outcome_unknown") is True or (response.status == 409 and body.get("code") == "idempotency_in_progress")
+
+
+def _without_nulls(value: Any) -> Any:
+    """An order or position request without its null members: null says nothing there (in strategy settings it does, "turn this off")."""
+    if isinstance(value, dict):
+        return {name: _without_nulls(member) for name, member in value.items() if member is not None}
+
+    return [_without_nulls(member) for member in value] if isinstance(value, list) else value
+
+
+def _certificate_error(error: BaseException) -> Optional[ssl.SSLCertVerificationError]:
+    """The untrusted certificate behind a failed request, however deep the libraries wrapped it, else ``None``."""
+    pending: List[Any] = [error]
+    seen: set[int] = set()
+
+    while pending:
+        current = pending.pop()
+
+        if not isinstance(current, BaseException) or id(current) in seen:
+            continue
+
+        if isinstance(current, ssl.SSLCertVerificationError):
+            return current
+
+        seen.add(id(current))
+        pending.extend((current.__cause__, current.__context__, getattr(current, "reason", None), *current.args))
+
+    return None
+
+
+def _provider_error(why: str) -> ConfigurationError:
+    """A token provider that gave no token. It is marked, because a stream tries again after it (other configuration errors end it)."""
+    error = ConfigurationError(f"{why}, so nothing was sent.")
+    error.from_token_provider = True  # type: ignore[attr-defined]
+
+    return error
+
+
+def _provided_token(token: Any) -> str:
+    """What the provider returned, checked. No message repeats it."""
+    if not isinstance(token, str) or not token.strip() or _UNSENDABLE.search(token.strip()):
+        raise _provider_error("The token_provider returned no usable token (a non-empty string without line breaks or other control characters)")
+
+    return token.strip()
 
 
 class _DeadlineExceeded(Exception):
@@ -120,11 +175,12 @@ def _timed_out(error: BaseException) -> bool:
 
 
 def _sent_nothing(error: BaseException) -> bool:
-    """A connection error that happened before the request left: safe to repeat even for a write."""
+    """A connection error that happened before the request left: safe to repeat even for a write. A TLS error is not one: it can come
+    after the request was read, while the answer is awaited or its body is read."""
     if httpx is not None and isinstance(error, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)):
         return True
 
-    return isinstance(error, (NewConnectionError, ConnectTimeoutError, ProxyError, SSLError))
+    return isinstance(error, (NewConnectionError, ConnectTimeoutError, ProxyError))
 
 
 def _total_seconds(timeout: Optional[Timeout]) -> Optional[float]:
@@ -183,6 +239,17 @@ def _read_body(response: Any, deadline: Optional[float]) -> None:
     response.data = b"".join(chunks)
 
 
+class _SendsOnce:
+    """A ``urllib3.PoolManager`` of the caller, asked to send each request once: its own default repeats a ``DELETE`` or a ``PUT`` that got
+    no answer (or a 503 with ``Retry-After``, after a sleep) and follows redirects."""
+
+    def __init__(self, pool: Any) -> None:
+        self._pool = pool
+
+    def request(self, method: str, url: str, **options: Any) -> Any:
+        return self._pool.request(method, url, retries=False, **options)
+
+
 class _ApiClient(Transport):
     """The generated client with this SDK's behavior: key, timeout over the whole answer and errors. It sends each call once."""
 
@@ -190,14 +257,19 @@ class _ApiClient(Transport):
         super().__init__(configuration)
         self.user_agent = user_agent
         self._timeout = timeout
+        self.token_provider: Optional[AsyncTokenProvider] = None
 
     def call_api(self, method, url, header_params=None, body=None, post_params=None, _request_timeout=None):  # type: ignore[no-untyped-def]
         headers = dict(header_params or {})
         write = method.upper() in _WRITES
+        preview = "dry_run=true" in url  # changes nothing: its outcome is never unknown
         at_broker = AT_BROKER.get()
         parts = urlparse(url)
 
-        if write and "dry_run=true" not in url and not any(name.lower() == "idempotency-key" for name in headers):
+        if "" in parts.path.partition("/v1/")[2].split("/") and "/v1/" in parts.path:  # an empty id would call another route
+            raise InvalidArgumentError("An id in the path of this call is empty.")
+
+        if write and not preview and not any(name.lower() == "idempotency-key" for name in headers):
             replay = _REPLAY.get()  # the second run of an asynchronous operation sends nothing: its key is the one the request went with
             headers["Idempotency-Key"] = replay.key if replay is not None and replay.key else str(uuid.uuid4())
 
@@ -208,32 +280,72 @@ class _ApiClient(Transport):
             headers = {name: value for name, value in headers.items() if name.lower() not in names} | dict(options.headers)
 
         timeout = options.timeout if options is not None and options.timeout is not None else (_request_timeout if _request_timeout is not None else self._timeout)
+        if at_broker:
+            body = _without_nulls(body)  # an unset member and one set to None are the same order, so an idempotent repeat sends the same bytes
+
+        self._authorize(headers)  # before the deadline and the guard below: a failing provider fails the call with nothing sent
         total = _total_seconds(timeout)
         key = next((value for name, value in headers.items() if name.lower() == "idempotency-key"), None) if write else None
         deadline = None if total is None else time.monotonic() + total
 
         try:
             response = self._exchange(method, url, headers, body, post_params, timeout, deadline)
+        except KeyboardInterrupt as interrupt:
+            _interrupted(interrupt, key)
+            raise
         except ApiException as error:
             if error.status not in (0, None):
                 raise
-            raise _connection_error(parts.netloc, error, False, False, key) from error  # the generated layer wraps a TLS failure: nothing was sent, and repeating cannot fix it
+
+            # The generated layer wraps every TLS failure. An untrusted certificate is refused in the handshake, so nothing was sent and
+            # repeating cannot fix it; any other may have come after the request was sent.
+            repeat, unknown = (False, False) if _certificate_error(error) is not None else _advice(write, at_broker, failure=error)
+            failed = _connection_error(parts.netloc, error, repeat, unknown and not preview, key)
+            raise failed from failed.__cause__ or error
         except _TRANSPORT_ERRORS as error:
             repeat, unknown = _advice(write, at_broker, failure=error)
+            unknown = unknown and not preview
 
             if _timed_out(error):
                 raise APITimeoutError(f"The request to {parts.netloc} timed out.", retryable=repeat, outcome_unknown=unknown, idempotency_key=key) from error
-            raise _connection_error(parts.netloc, error, repeat, unknown, key) from error
+            failed = _connection_error(parts.netloc, error, repeat, unknown, key)
+            raise failed from failed.__cause__ or error
 
         _LOG.debug("%s %s -> %s (request id %s)", method, parts.path, response.status, response.getheader("X-Request-Id"))
 
-        response.traderspost_retryable, response.traderspost_outcome_unknown = _advice(write, at_broker, response)
+        repeat, unknown = _advice(write, at_broker, response)
+
+        if preview:
+            unknown = False
+        elif write and response.status >= 300 and _says_outcome_unknown(response):  # the server's own word, whatever the status
+            repeat, unknown = False, True
+
+        response.traderspost_retryable, response.traderspost_outcome_unknown = repeat, unknown
         response.traderspost_idempotency_key = key
+        response.traderspost_write = write
 
         if options is not None and options.on_response is not None:
             options.on_response(ResponseInfo(response.status, {str(name).lower(): str(value) for name, value in response.headers.items()}))
 
         return self._answered(response)
+
+    def _authorize(self, headers: Dict[str, str]) -> None:
+        """Asks the token provider, when there is one, for the token of this request."""
+        if self.token_provider is None:
+            return
+
+        try:
+            token = self.token_provider()
+        except Exception as error:
+            raise _provider_error("The token_provider failed") from error
+
+        if inspect.isawaitable(token):
+            if inspect.iscoroutine(token):
+                token.close()
+
+            raise ConfigurationError("The token_provider of Client must return a string; an async one is for AsyncClient.")
+
+        headers["Authorization"] = f"Bearer {_provided_token(token)}"
 
     def _exchange(self, method: str, url: str, headers: Dict[str, str], body: Any, post_params: Any, timeout: Optional[Timeout], deadline: Optional[float]) -> Any:
         """One request on the transport, answered with its whole body read: urllib3 here, httpx in the asynchronous client."""
@@ -251,10 +363,28 @@ class _ApiClient(Transport):
         return response
 
     def response_deserialize(self, response_data, response_types_map=None):  # type: ignore[no-untyped-def]
-        if 200 <= response_data.status <= 299:
+        if not 200 <= response_data.status <= 299:
+            raise _problem_error(response_data)
+
+        if not getattr(response_data, "traderspost_write", False):
             return super().response_deserialize(response_data, response_types_map)
 
-        raise _problem_error(response_data)
+        key = getattr(response_data, "traderspost_idempotency_key", None)  # a preview has none
+
+        try:
+            answer = super().response_deserialize(response_data, response_types_map)
+        except Exception as error:  # whatever the generated code cannot read
+            raise _unreadable(response_data, key) from error
+
+        empty = answer.data is None and (response_types_map or {}).get(str(response_data.status)) is not None
+        outcome = getattr(answer.data, "actual_instance", None)  # ``{dry_run, result, preview}``, for a write that may be a dry run
+        dry_run = getattr(outcome, "dry_run", None)
+        unapplied = key is not None and (dry_run is True or (dry_run is False and getattr(outcome, "result", None) is None))
+
+        if empty or unapplied:
+            raise _unreadable(response_data, key)
+
+        return answer
 
 
 # --- The asynchronous transport -------------------------------------------------------------------------------------------------------
@@ -302,6 +432,23 @@ class _BridgeApiClient(_ApiClient):
         super().__init__(configuration, timeout, user_agent)
         self._http = http
 
+    def _authorize(self, headers: Dict[str, str]) -> None:
+        """Nothing here: the provider may be async, so it is asked in :meth:`_attempt`, which sends the request."""
+
+    async def _ask_provider(self, headers: Dict[str, str]) -> None:
+        if self.token_provider is None:
+            return
+
+        try:
+            token = self.token_provider()
+
+            if inspect.isawaitable(token):
+                token = await token
+        except Exception as error:
+            raise _provider_error("The token_provider failed") from error
+
+        headers["Authorization"] = f"Bearer {_provided_token(token)}"
+
     def _exchange(self, method: str, url: str, headers: Dict[str, str], body: Any, post_params: Any, timeout: Optional[Timeout], deadline: Optional[float]) -> Any:
         replay = _REPLAY.get()
 
@@ -310,6 +457,8 @@ class _BridgeApiClient(_ApiClient):
 
             raise _Needs(lambda: self._attempt(method, url, headers, body, timeout), key)
 
+        _REPLAY.set(None)  # taken: a task that ``on_response`` starts copies this context, and must send its own request
+
         if isinstance(replay.outcome, BaseException):
             raise replay.outcome
 
@@ -317,8 +466,13 @@ class _BridgeApiClient(_ApiClient):
 
     async def _attempt(self, method: str, url: str, headers: Dict[str, str], body: Any, timeout: Optional[Timeout]) -> Any:
         """The answer, or the transport error as a value for the second run to raise through the shared error mapping."""
+        await self._ask_provider(headers)  # outside the guard below: nothing is sent yet, so a cancellation leaves nothing unknown
+
         try:
             return await self._fetch(method, url, headers, body, timeout)
+        except asyncio.CancelledError as cancelled:
+            _interrupted(cancelled, next((value for name, value in headers.items() if name.lower() == "idempotency-key"), None))
+            raise
         except _TRANSPORT_ERRORS as error:
             return error
 
@@ -326,7 +480,7 @@ class _BridgeApiClient(_ApiClient):
         content = json.dumps(body) if body is not None else None
 
         async def exchange() -> _BufferedResponse:
-            async with self._http.stream(method, url, headers=headers, content=content, timeout=_httpx_timeout(timeout)) as answer:
+            async with self._http.stream(method, url, headers=headers, content=content, timeout=_httpx_timeout(timeout), follow_redirects=False) as answer:
                 data = await answer.aread()
 
                 return _BufferedResponse(answer.status_code, answer.reason_phrase, answer.headers, data)
@@ -342,8 +496,41 @@ class _BridgeApiClient(_ApiClient):
             raise _DeadlineExceeded("The answer (start and body) did not arrive in time.") from None
 
 
+def _interrupted(error: BaseException, idempotency_key: Optional[str]) -> None:
+    """Says on a cancellation or an interrupt of a write what an error of the SDK would say: it may have been applied, and with which key.
+    The exception itself stays what it was, so that the task or program still stops."""
+    if idempotency_key is not None:
+        error.idempotency_key = idempotency_key  # type: ignore[attr-defined]
+        error.outcome_unknown = True  # type: ignore[attr-defined]
+
+
+def _unreadable(response: Any, idempotency_key: Optional[str]) -> ApiError:
+    """The error for a 2xx answer to a write (or its preview) that cannot be read: with a key, the write may have been applied."""
+    return ApiError(
+        "The API answered a write with a body this SDK could not read.",
+        status=response.status,
+        code="unexpected_response",
+        headers={str(name).lower(): str(value) for name, value in response.headers.items()},
+        body=response.data.decode("utf-8", errors="replace"),
+        idempotency_key=idempotency_key,
+        outcome_unknown=idempotency_key is not None,
+    )
+
+
 def _connection_error(host: str, error: BaseException, retryable: bool = False, outcome_unknown: bool = False, idempotency_key: Optional[str] = None) -> APIConnectionError:
-    """Names the host and the cause, never the request."""
+    """Names the host and the cause, never the request. An untrusted certificate is the error's ``__cause__``, and says how to trust it."""
+    untrusted = _certificate_error(error)
+
+    if untrusted is not None:
+        failed = APIConnectionError(
+            f"Could not reach {host or 'the API'}: its certificate is not trusted ({untrusted.verify_message}). "
+            "Trust its authority with ca_bundle= on the client, or with SSL_CERT_FILE.",
+            retryable=retryable, outcome_unknown=outcome_unknown, idempotency_key=idempotency_key,
+        )
+        failed.__cause__ = untrusted
+
+        return failed
+
     cause = str(getattr(error, "reason", None) or error).strip().splitlines()[0] if str(error).strip() else type(error).__name__
 
     return APIConnectionError(f"Could not reach {host or 'the API'}: {cause[:300]}", retryable=retryable, outcome_unknown=outcome_unknown, idempotency_key=idempotency_key)
@@ -437,19 +624,33 @@ def _build(
     user_agent: Optional[str],
     bridge: Optional["httpx.AsyncClient"] = None,
     trust: Optional[ssl.SSLContext] = None,
+    token_provider: Optional[AsyncTokenProvider] = None,
 ) -> _ApiClient:
-    secret = token if token is not None else os.environ.get(TOKEN_ENVIRONMENT_VARIABLE, "")
+    if token is not None and token_provider is not None:
+        raise ConfigurationError("Pass token=... or token_provider=..., not both.")
 
-    if not secret.strip():
-        raise ConfigurationError(f"No API token: pass token=... or set the {TOKEN_ENVIRONMENT_VARIABLE} environment variable.")
+    secret: Optional[str] = None
 
-    configuration = Configuration(host=_resolve_base_url(base_url), access_token=secret.strip())
+    if token_provider is None:
+        secret = (token if token is not None else os.environ.get(TOKEN_ENVIRONMENT_VARIABLE, "")).strip()
+
+        if not secret:
+            raise ConfigurationError(f"No API token: pass token=... or token_provider=..., or set the {TOKEN_ENVIRONMENT_VARIABLE} environment variable.")
+
+        if _UNSENDABLE.search(secret):
+            raise ConfigurationError("The API token holds a line break or another control character, so it cannot be sent.")
+    elif not callable(token_provider):
+        raise ConfigurationError("token_provider must be a function that returns the current access token.")
+
+    configuration = Configuration(host=_resolve_base_url(base_url), access_token=secret)
     configuration.retries = False  # urllib3 must not retry behind our back: this client never retries
     agent = f"traderspost-python/{VERSION}" + (f" {user_agent}" if user_agent else "")
     api_client = _ApiClient(configuration, timeout, agent) if bridge is None else _BridgeApiClient(configuration, timeout, agent, bridge)
 
+    api_client.token_provider = token_provider
+
     if http_client is not None:
-        api_client.rest_client.pool_manager = http_client
+        api_client.rest_client.pool_manager = _SendsOnce(http_client)  # type: ignore[assignment]
     elif trust is not None and bridge is None:
         api_client.rest_client.pool_manager = urllib3.PoolManager(ssl_context=trust, retries=False)
 
@@ -461,6 +662,11 @@ class Client(Operations):
 
     Args:
         token: A personal API token or an OAuth access token. Left out, the ``TRADERSPOST_TOKEN`` environment variable.
+        token_provider: Instead of ``token``: a function you write that returns the current access token, for tokens that change (an OAuth
+            access token lasts an hour). Called before every request, and so before every streaming session is opened (the first
+            connection, each renewal and each reconnect). Nothing of what it returns is kept and nothing is refreshed for you. One that
+            raises or returns no token fails that call with a :class:`~traderspost.ConfigurationError` (yours is its ``__cause__``)
+            before anything is sent. Pass ``token`` or ``token_provider``, never both.
         base_url: The API, ``https://api.traderspost.io`` when left out. The constructor never reads an environment variable for it (only :meth:`from_env` does).
         timeout: Seconds one attempt may take, response headers and body together (30 by default), or a ``(connect, read)`` pair (added up); ``None`` waits forever.
         http_client: A ``urllib3.PoolManager`` to send the requests with (proxies, certificates, a test double). It is not closed by
@@ -483,6 +689,7 @@ class Client(Operations):
         self,
         token: Optional[str] = None,
         *,
+        token_provider: Optional[TokenProvider] = None,
         base_url: Optional[str] = None,
         timeout: Optional[Timeout] = DEFAULT_TIMEOUT,
         http_client: Optional[urllib3.PoolManager] = None,
@@ -493,16 +700,20 @@ class Client(Operations):
         if ca_bundle is not None and http_client is not None:
             raise ConfigurationError("Pass ca_bundle or http_client, not both: an http_client carries its own trust (urllib3.PoolManager(ca_certs=...)).")
 
+        if timeout is not None and not (_seconds(timeout) or (isinstance(timeout, tuple) and len(timeout) == 2 and all(_seconds(part) for part in timeout))):
+            raise ConfigurationError("timeout must be a positive, finite number of seconds (or a (connect, read) pair of them), or None to wait forever.")
+
         self._base_url = _resolve_base_url(base_url)
         self._gateway_url = _resolve_gateway_url(gateway_url)
         self._trust = _trust(ca_bundle)
         self._owns_http_client = http_client is None
+        self._token_provider: Optional[AsyncTokenProvider] = token_provider
         self._api_client = self._make_api_client(token, base_url, timeout, http_client, user_agent)
         self._sessions = SessionShare(lambda: self.streaming.open())  # the streams of this client share one session request
         super().__init__(self._api_client)
 
     def _make_api_client(self, token: Optional[str], base_url: Optional[str], timeout: Optional[Timeout], http_client: Optional[urllib3.PoolManager], user_agent: Optional[str]) -> _ApiClient:
-        return _build(token, base_url, timeout, http_client, user_agent, trust=self._trust)
+        return _build(token, base_url, timeout, http_client, user_agent, trust=self._trust, token_provider=self._token_provider)
 
     @classmethod
     def from_env(cls, token: Optional[str] = None, *, base_url: Optional[str] = None, gateway_url: Optional[str] = None, **options: Any) -> "Client":
@@ -513,8 +724,11 @@ class Client(Operations):
         a variable that is empty counts as not set, and an argument you pass wins over its variable. ``options`` are those of the constructor
         (``timeout``, ``ca_bundle``...).
         """
+        if token is None and options.get("token_provider") is None:
+            token = _from_environment(TOKEN_ENVIRONMENT_VARIABLE)
+
         return cls(
-            token if token is not None else _from_environment(TOKEN_ENVIRONMENT_VARIABLE),
+            token,
             base_url=base_url if base_url is not None else _from_environment(BASE_URL_ENVIRONMENT_VARIABLE),
             gateway_url=gateway_url if gateway_url is not None else _from_environment(GATEWAY_URL_ENVIRONMENT_VARIABLE),
             **options,
@@ -604,7 +818,7 @@ class _BridgedClient(Client):
         super().__init__(token, **options)
 
     def _make_api_client(self, token: Optional[str], base_url: Optional[str], timeout: Optional[Timeout], http_client: Optional[urllib3.PoolManager], user_agent: Optional[str]) -> _ApiClient:
-        return _build(token, base_url, timeout, None, user_agent, bridge=self._http)  # the requests go through httpx: its own trust
+        return _build(token, base_url, timeout, None, user_agent, bridge=self._http, token_provider=self._token_provider)  # the requests go through httpx: its own trust
 
 
 class AsyncClient(AsyncOperations):
@@ -627,6 +841,7 @@ class AsyncClient(AsyncOperations):
         self,
         token: Optional[str] = None,
         *,
+        token_provider: Optional[AsyncTokenProvider] = None,
         base_url: Optional[str] = None,
         timeout: Optional[Timeout] = DEFAULT_TIMEOUT,
         http_client: Optional["httpx.AsyncClient"] = None,
@@ -642,7 +857,7 @@ class AsyncClient(AsyncOperations):
 
         self._owns_http_client = http_client is None
         self._http = http_client if http_client is not None else httpx.AsyncClient(follow_redirects=False, verify=_trust(ca_bundle) or True)
-        self._client = _BridgedClient(token, self._http, base_url=base_url, timeout=timeout, user_agent=user_agent, gateway_url=gateway_url, ca_bundle=ca_bundle)
+        self._client = _BridgedClient(token, self._http, token_provider=token_provider, base_url=base_url, timeout=timeout, user_agent=user_agent, gateway_url=gateway_url, ca_bundle=ca_bundle)
         super().__init__(self._client)
         self._sessions = SessionShare(async_opener=lambda: self.streaming.open())  # the streams of this client share one session request
 
@@ -650,8 +865,11 @@ class AsyncClient(AsyncOperations):
     def from_env(cls, token: Optional[str] = None, *, base_url: Optional[str] = None, gateway_url: Optional[str] = None, **options: Any) -> "AsyncClient":
         """Like :meth:`Client.from_env`: a client set up from ``TRADERSPOST_TOKEN``, ``TRADERSPOST_BASE_URL`` and ``TRADERSPOST_GATEWAY_URL``, for
         development, tests and the CI of your own app (an empty variable is not set; an argument you pass wins)."""
+        if token is None and options.get("token_provider") is None:
+            token = _from_environment(TOKEN_ENVIRONMENT_VARIABLE)
+
         return cls(
-            token if token is not None else _from_environment(TOKEN_ENVIRONMENT_VARIABLE),
+            token,
             base_url=base_url if base_url is not None else _from_environment(BASE_URL_ENVIRONMENT_VARIABLE),
             gateway_url=gateway_url if gateway_url is not None else _from_environment(GATEWAY_URL_ENVIRONMENT_VARIABLE),
             **options,

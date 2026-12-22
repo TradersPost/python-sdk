@@ -397,7 +397,7 @@ class QuotesApi:
     def list_connection_account_quotes(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
-        symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
+        symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTC-USD or BTC/USD (BTCUSD reads as a stock unless `asset_class` is crypto), a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
         asset_class: Annotated[Optional[TickerAssetClass], Field(description="Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.")] = None,
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
         _request_timeout: Union[
@@ -419,7 +419,7 @@ class QuotesApi:
 
         :param id: The id of the connection account. (required)
         :type id: UUID
-        :param symbols: The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`. (required)
+        :param symbols: The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTC-USD or BTC/USD (BTCUSD reads as a stock unless `asset_class` is crypto), a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`. (required)
         :type symbols: str
         :param asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
         :type asset_class: TickerAssetClass
@@ -487,7 +487,7 @@ class QuotesApi:
     def list_connection_account_quotes_with_http_info(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
-        symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
+        symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTC-USD or BTC/USD (BTCUSD reads as a stock unless `asset_class` is crypto), a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
         asset_class: Annotated[Optional[TickerAssetClass], Field(description="Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.")] = None,
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
         _request_timeout: Union[
@@ -509,7 +509,7 @@ class QuotesApi:
 
         :param id: The id of the connection account. (required)
         :type id: UUID
-        :param symbols: The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`. (required)
+        :param symbols: The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTC-USD or BTC/USD (BTCUSD reads as a stock unless `asset_class` is crypto), a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`. (required)
         :type symbols: str
         :param asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
         :type asset_class: TickerAssetClass
@@ -577,7 +577,7 @@ class QuotesApi:
     def list_connection_account_quotes_without_preload_content(
         self,
         id: Annotated[UUID, Field(description="The id of the connection account.")],
-        symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
+        symbols: Annotated[str, Field(strict=True, max_length=4000, description="The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTC-USD or BTC/USD (BTCUSD reads as a stock unless `asset_class` is crypto), a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`.")],
         asset_class: Annotated[Optional[TickerAssetClass], Field(description="Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.")] = None,
         mode: Annotated[Optional[TradingMode], Field(description="Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.")] = None,
         _request_timeout: Union[
@@ -599,7 +599,7 @@ class QuotesApi:
 
         :param id: The id of the connection account. (required)
         :type id: UUID
-        :param symbols: The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`. (required)
+        :param symbols: The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \"SPY 261120C185\" with the space written as %20 or +, a crypto pair as BTC-USD or BTC/USD (BTCUSD reads as a stock unless `asset_class` is crypto), a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on `symbols`. (required)
         :type symbols: str
         :param asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
         :type asset_class: TickerAssetClass

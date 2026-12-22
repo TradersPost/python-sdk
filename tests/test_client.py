@@ -1,3 +1,4 @@
+import asyncio
 import email.utils
 import json
 import os
@@ -9,6 +10,8 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 from typing import Any, Callable, Dict, List, Tuple
+
+import urllib3
 
 from traderspost import (
     ApiError,
@@ -58,6 +61,13 @@ class Reset:
     """A body cut short: the connection closes after its first bytes."""
 
 
+class Raw:
+    """A body sent as these bytes, not as JSON of a value."""
+
+    def __init__(self, data: bytes) -> None:
+        self.data = data
+
+
 class Server:
     """Answers from `answer(path, attempt)` -> (status, headers, body) and records every request.
 
@@ -76,7 +86,12 @@ class Server:
                 seen.append({"method": self.command, "path": self.path, "body": raw, "key": self.headers.get("Idempotency-Key"), "auth": self.headers.get("Authorization"),
                              "headers": {name.lower(): value for name, value in self.headers.items()}})
                 status, headers, body = answer(self.path, len(seen))
-                payload = json.dumps(body).encode() if not isinstance(body, (Stalled, Reset)) else b'{"data": [], "pagination": {"limit": 1, "has_more": false, "next_cursor": null}}'
+                if isinstance(body, Raw):
+                    payload = body.data
+                elif isinstance(body, (Stalled, Reset)):
+                    payload = b'{"data": [], "pagination": {"limit": 1, "has_more": false, "next_cursor": null}}'
+                else:
+                    payload = json.dumps(body).encode()
                 try:
                     if isinstance(body, (Stalled, Reset)):
                         self.send_response(status)
@@ -177,6 +192,46 @@ class ClientTest(unittest.TestCase):
         self.assertFalse(hasattr(Client("t"), "max_retries"))
         with self.assertRaises(TypeError):
             Client("t", max_retries=2)  # type: ignore[call-arg]
+
+    def test_an_answer_to_a_write_that_cannot_be_read_is_an_api_error_with_its_key_and_an_unknown_outcome(self) -> None:
+        order = CreateOrderInput(symbol="AAPL", side="buy", order_type="market", quantity="1")
+
+        for _, answer in (
+            ("text/html", b"<html>Bad gateway</html>"),
+            ("application/json", b'{"dry_run": false, "result":'),
+            ("application/json", b"null"),
+            ("application/json", b'{"dry_run": true}'),
+            ("application/json", b"\xff\xfe"),
+        ):
+            with self.subTest(answer=answer):
+                server = Server(lambda path, attempt, answer=answer: (200, {}, Raw(answer)))
+                self.addCleanup(server.close)
+                client = self.client(server)
+
+                with self.assertRaises(ApiError) as raised:
+                    client.orders.create(ORDER_ID, order, idempotency_key="read-key")
+
+                self.assertEqual("unexpected_response", raised.exception.code)
+                self.assertEqual(200, raised.exception.status)
+                self.assertEqual("read-key", raised.exception.idempotency_key)
+                self.assertTrue(raised.exception.outcome_unknown)
+                self.assertFalse(raised.exception.retryable)
+
+                with self.assertRaises(TradersPostError) as previewed:
+                    client.orders.preview_create(ORDER_ID, order)
+
+                self.assertFalse(previewed.exception.outcome_unknown)
+
+    def test_an_interrupted_write_carries_its_key_and_an_unknown_outcome(self) -> None:
+        client = Client("t0ken", base_url=closed_port())
+        order = CreateOrderInput(symbol="AAPL", side="buy", order_type="market", quantity="1")
+
+        with mock.patch("traderspost.client._ApiClient._exchange", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt) as raised:
+                client.orders.create(ORDER_ID, order, idempotency_key="interrupted-key")
+
+        self.assertEqual("interrupted-key", getattr(raised.exception, "idempotency_key", None))
+        self.assertTrue(getattr(raised.exception, "outcome_unknown", False))
 
     def test_a_write_error_exposes_the_idempotency_key_that_was_sent_and_a_problem_raises_its_class(self) -> None:
         problem = {
@@ -293,6 +348,10 @@ class ClientTest(unittest.TestCase):
             (503, retry, {"code": "x"}, (True, False), (True, False), (False, True)),
             (503, kept, {"code": "x"}, (False, True), (True, False), (False, True)),
             (503, says[0], says[1], (False, True), (True, False), (False, True)),
+            # For a write the body is believed whatever the status says; a read is never of unknown outcome.
+            (422, none, says[1], (False, True), (False, False), (False, True)),
+            (429, retry, says[1], (False, True), (True, False), (False, True)),
+            (500, none, says[1], (False, True), (False, False), (False, True)),
         ]
 
         for status, headers, body, plain, read, at_broker in matrix:
@@ -924,6 +983,181 @@ class ClientTest(unittest.TestCase):
                 return [str(first.data[0].id)] + [str(s.id) async for s in client.strategies.list_all()]
 
         self.assertEqual(["a", "a", "b", "c"], asyncio.run(run()))
+
+
+
+class ServerSaysUnknownAndTokenProviderTest(unittest.TestCase):
+    def serve(self, answer: Answer) -> Server:
+        server = Server(answer)
+        self.addCleanup(server.close)
+
+        return server
+
+    def test_a_preview_is_never_outcome_unknown_whatever_the_status_or_body(self) -> None:
+        order = CreateOrderInput(symbol="AAPL", side="buy", order_type="market", quantity="1")
+
+        for status in (422, 500, 503):
+            server = self.serve(lambda path, attempt, status=status: (status, {}, {"code": "x", "outcome_unknown": True}))
+
+            with self.subTest(status=status), self.assertRaises(ApiError) as raised:
+                Client("t", base_url=server.url).orders.preview_create(ORDER_ID, order)
+
+            self.assertFalse(raised.exception.outcome_unknown)
+
+    def test_a_token_provider_is_called_before_every_request(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {}, page([], None)))
+        tokens = iter(["token-1", "token-2"])
+        client = Client(token_provider=lambda: next(tokens), base_url=server.url)
+
+        client.strategies.list()
+        client.strategies.list()
+
+        self.assertEqual(["Bearer token-1", "Bearer token-2"], [request["auth"] for request in server.seen])
+
+    def test_a_token_and_a_token_provider_or_neither_is_a_configuration_error(self) -> None:
+        with self.assertRaises(ConfigurationError):
+            Client("t", token_provider=lambda: "t")
+
+        with self.assertRaises(ConfigurationError):
+            Client(token_provider="t")  # type: ignore[arg-type]
+
+        with mock.patch.dict(os.environ, {"TRADERSPOST_TOKEN": "from-env"}):
+            # The variable is only the default of ``token``: it does not collide with a provider.
+            Client(token_provider=lambda: "t")
+            Client.from_env(token_provider=lambda: "t")
+            AsyncClient.from_env(token_provider=lambda: "t")
+
+    def test_a_failing_provider_fails_the_call_before_it_is_sent_and_nothing_is_unknown(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {}, {}))
+        boom = RuntimeError("refresh refused")
+
+        def fails() -> str:
+            raise boom
+
+        for provider, cause in ((fails, boom), (lambda: "", None), (lambda: "secret-token\nbroken", None), (lambda: None, None)):
+            client = Client(token_provider=provider, base_url=server.url)  # type: ignore[arg-type]
+
+            with self.assertRaises(ConfigurationError) as raised:
+                client.strategies.enable(ORDER_ID)
+
+            self.assertIs(cause, raised.exception.__cause__)
+            self.assertFalse(raised.exception.outcome_unknown)
+            self.assertNotIn("secret-token", str(raised.exception))
+
+        self.assertEqual([], server.seen)
+
+    def test_a_provider_token_with_a_control_character_is_refused_with_nothing_sent(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {}, {}))
+
+        for bad in ("secret\ttoken", "secret\x01token", "secret\x7ftoken"):
+            with self.subTest(bad=repr(bad)), self.assertRaises(ConfigurationError):
+                Client(token_provider=lambda bad=bad: bad, base_url=server.url).account.get()
+
+        self.assertEqual([], server.seen)
+
+    def test_an_async_provider_is_refused_by_the_synchronous_client(self) -> None:
+        async def provider() -> str:
+            return "t"
+
+        server = self.serve(lambda path, attempt: (200, {}, {}))
+
+        with self.assertRaises(ConfigurationError):
+            Client(token_provider=provider, base_url=server.url).account.get()  # type: ignore[arg-type]
+
+        self.assertEqual([], server.seen)
+
+    def test_a_token_with_a_line_break_is_refused_without_repeating_it(self) -> None:
+        with self.assertRaises(ConfigurationError) as raised:
+            Client("secret\ntoken")
+
+        self.assertNotIn("secret", str(raised.exception))
+
+    def test_an_order_member_set_to_none_is_sent_like_one_left_out(self) -> None:
+        server = self.serve(lambda path, attempt: (500, {}, {}))
+        client = Client("t", base_url=server.url)
+        fields: Dict[str, Any] = {"symbol": "BTC/USD", "side": "buy", "order_type": "limit", "quantity": "1", "limit_price": "2"}
+
+        for order in (CreateOrderInput(**fields), CreateOrderInput(**fields, stop_price=None)):
+            with self.assertRaises(ApiError):
+                client.orders.create(ORDER_ID, order, idempotency_key="k")
+
+        self.assertEqual(server.seen[0]["body"], server.seen[1]["body"])
+        self.assertNotIn(b"null", server.seen[1]["body"])
+
+    def test_a_client_timeout_that_would_fail_every_call_is_refused(self) -> None:
+        for timeout in (0, -1, float("nan"), float("inf"), (1, 0)):
+            with self.subTest(timeout=timeout), self.assertRaises(ConfigurationError):
+                Client("t", timeout=timeout)
+
+        Client("t", timeout=None)
+
+class SentOnceTest(unittest.TestCase):
+    def drop(self) -> Tuple[str, List[bytes]]:
+        """A server that reads a request and closes without an answer."""
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(8)
+        self.addCleanup(listener.close)
+        seen: List[bytes] = []
+
+        def serve() -> None:
+            while True:
+                try:
+                    connection, _ = listener.accept()
+                except OSError:
+                    return
+
+                with connection:
+                    seen.append(connection.recv(65536).split(b"\r\n")[0])
+
+        threading.Thread(target=serve, daemon=True).start()
+
+        return f"http://127.0.0.1:{listener.getsockname()[1]}", seen
+
+    def test_a_pool_of_yours_that_retries_never_sends_a_write_twice(self) -> None:
+        url, seen = self.drop()
+        pool = urllib3.PoolManager()
+        self.addCleanup(pool.clear)
+
+        with self.assertRaises(APIConnectionError) as caught:
+            Client("t0ken", base_url=url, http_client=pool).orders.cancel_all(ORDER_ID)
+
+        self.assertEqual(1, len(seen))
+        self.assertTrue(caught.exception.outcome_unknown)
+
+    def test_an_empty_id_is_refused_before_anything_is_sent(self) -> None:
+        url, seen = self.drop()
+
+        with self.assertRaises(InvalidArgumentError):
+            Client("t0ken", base_url=url).orders.cancel(ORDER_ID, "")
+
+        self.assertEqual([], seen)
+
+    def test_a_2xx_to_a_write_without_its_result_has_the_key_and_an_unknown_outcome(self) -> None:
+        server = Server(lambda path, attempt: (200, {}, {"dry_run": False, "result": None, "preview": None}))
+        self.addCleanup(server.close)
+
+        with self.assertRaises(ApiError) as caught:
+            Client("t0ken", base_url=server.url).orders.cancel_all(ORDER_ID, idempotency_key="k")
+
+        self.assertTrue(caught.exception.outcome_unknown)
+        self.assertEqual("k", caught.exception.idempotency_key)
+
+
+class SpawnedFromOnResponseTest(unittest.IsolatedAsyncioTestCase):
+    async def test_a_call_started_by_on_response_is_sent_and_not_answered_with_this_calls_answer(self) -> None:
+        server = Server(lambda path, attempt: (200, {}, page([], None)))
+        self.addCleanup(server.close)
+        started: List["asyncio.Task[Any]"] = []
+
+        async with AsyncClient("t0ken", base_url=server.url) as client:
+            def follow_up(_: Any) -> None:
+                started.append(asyncio.get_running_loop().create_task(client.strategies.list()))
+
+            await client.strategies.list(on_response=follow_up)
+            await started[0]
+
+        self.assertEqual(2, len(server.seen))
 
 
 if __name__ == "__main__":

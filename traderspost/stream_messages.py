@@ -12,7 +12,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, ValidationError, field_validator, Field
 from pydantic_core.core_schema import ValidationInfo
 
 from traderspost._enums import tolerant
@@ -267,6 +267,8 @@ class StreamOrder(_Model):
     extended_hours: Optional[bool] = None
     client_order_id: Optional[str] = None
     order_class: Optional[OrderClass] = None
+    underlying_symbol: Optional[str] = None
+    strike_price: Optional[str] = None
     option_type: Optional[OptionType] = None
     expiration_date: Optional[str] = None
     average_fill_price: Optional[str] = None
@@ -292,8 +294,13 @@ class StreamPosition(_Model):
     side: Optional[PositionSide] = None
     quantity: str
     average_entry_price: Optional[str] = None
+    current_price: Optional[str] = None
     unrealized_pl: Optional[str] = None
     market_value: Optional[str] = None
+    underlying_symbol: Optional[str] = None
+    strike_price: Optional[str] = None
+    option_type: Optional[OptionType] = None
+    expiration_date: Optional[str] = None
 
 
 class PositionChange(_Model):
@@ -427,15 +434,19 @@ class Reconnecting(BaseModel):
 
     ``close_code`` is the WebSocket close code of the socket that ended: ``1006`` when it ended without one (the connection was lost), and
     ``None`` when there was no socket (the session could not be opened or the handshake was refused: ``cause`` says which).
+
+    ``error`` is what was raised when the session or the connection could not be opened, with its own cause (a token provider that
+    failed is the ``__cause__`` of a ``ConfigurationError``); ``None`` for a socket that was closed.
     """
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
 
     type: str = "reconnecting"
     attempt: int
     delay: float
     close_code: Optional[int] = None
     cause: str = ""
+    error: Optional[BaseException] = Field(default=None, exclude=True)
 
 
 class Unknown(BaseModel):

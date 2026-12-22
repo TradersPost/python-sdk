@@ -13,7 +13,7 @@ from fakes import FakeClock, FakeGateway, FakeSocket, order, quote, real_frame, 
 from tls import OPENSSL, Authority, tolerate_refused_handshakes
 
 from traderspost import AsyncClient, AuthenticationError, Client, ConfigurationError, InvalidArgumentError, RateLimitError, ServerError
-from traderspost import StreamClosedError, StreamFatalError, StreamReplacedError, ValidationFailedError
+from traderspost import StreamClosedError, StreamFatalError, StreamReplacedError, StreamSubscriptionRefusedError, ValidationFailedError
 from traderspost.stream_messages import (
     AccountStatus,
     ErrorMessage,
@@ -123,6 +123,109 @@ class StreamTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("realtime", update.data.status)
         self.assertEqual("massive", update.source.source)
 
+    def refusal(self, command_id: str, code: str = "not_found") -> Dict[str, Any]:
+        return {"type": "error", "ts": self.clock.iso(0), "id": command_id, "code": code, "message": "Unknown account."}
+
+    async def test_a_refused_subscription_with_no_other_ends_the_stream_with_an_error_that_names_it(self) -> None:
+        subscription = Subscription.quotes(["AAPL"])
+        await self.run_stream(self.stream(subscription))
+        socket = await self.greet()
+        socket.push(self.refusal("s1"))
+        await self.clock.settle()
+
+        self.assertIsInstance(self.error, StreamSubscriptionRefusedError)
+        self.assertIsInstance(self.error, StreamClosedError)
+        self.assertIs(subscription, self.error.subscription)  # type: ignore[union-attr]
+        self.assertEqual("not_found", self.error.code)  # type: ignore[union-attr]
+        self.assertIn("quotes of AAPL was refused: Unknown account.", str(self.error))
+        self.assertEqual("error", self.messages[-1].type)
+        self.assertEqual(1000, socket.closed_with)
+        await self.clock.advance(120)
+        self.assertEqual(1, len(self.gateway.sockets))
+
+    async def test_a_refusal_is_only_a_message_while_another_subscription_is_accepted_or_waiting(self) -> None:
+        stream = self.stream(Subscription.quotes(["AAPL"]), Subscription.quotes(["MSFT"]))
+        await self.run_stream(stream)
+        socket = await self.greet()
+        socket.push(self.refusal("s1"))  # s2 is waiting
+        await self.clock.settle()
+
+        self.assertIsNone(self.error)
+        self.assertEqual("error", self.messages[-1].type)
+
+        socket.push({"type": "subscribed", "ts": self.clock.iso(0), "id": "s2", "subscription_id": "sub_2", "channels": ["quotes"]})
+        await self.clock.settle()
+        self.assertIsNone(self.error)
+
+    async def test_the_last_of_two_refused_ends_the_stream(self) -> None:
+        second = Subscription.quotes(["MSFT"])
+        await self.run_stream(self.stream(Subscription.quotes(["AAPL"]), second))
+        socket = await self.greet()
+        socket.push(self.refusal("s1"))
+        socket.push(self.refusal("s2", "limit_exceeded"))
+        await self.clock.settle()
+
+        self.assertIs(second, self.error.subscription)  # type: ignore[union-attr]
+
+    async def test_an_error_for_another_command_or_an_unsubscribed_subscription_ends_nothing(self) -> None:
+        subscription = Subscription.quotes(["AAPL"])
+        stream = self.stream(subscription)
+        await self.run_stream(stream)
+        socket = await self.greet()
+        socket.push(self.refusal("u1"))
+        await stream.unsubscribe(subscription)
+        socket.push(self.refusal("s1"))
+        await self.clock.settle()
+
+        self.assertIsNone(self.error)
+
+    async def test_a_token_provider_that_fails_before_the_stream_was_ever_connected_ends_it(self) -> None:
+        failure = ConfigurationError("no token")
+        failure.from_token_provider = True  # type: ignore[attr-defined]
+        self.gateway.session_errors = [failure]
+        await self.run_stream(self.stream())
+        await self.clock.advance(5)
+
+        self.assertIs(failure, self.error)
+        self.assertEqual(0, len(self.gateway.sockets))
+        self.assertEqual(0, len(self.kinds(Reconnecting)))
+
+    async def test_a_token_provider_that_fails_at_a_reconnect_is_tried_again_with_the_backoff(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet()
+        failure = ConfigurationError("no token")
+        failure.from_token_provider = True  # type: ignore[attr-defined]
+        self.gateway.session_errors = [failure]
+        socket.end(1006)
+        await self.clock.advance(10)
+
+        self.assertIsNone(self.error)
+        self.assertEqual(2, len(self.gateway.sockets))
+        self.assertEqual(2, len(self.kinds(Reconnecting)))
+        self.assertIs(failure, self.kinds(Reconnecting)[1].error)
+
+    async def test_a_token_provider_that_fails_at_a_renewal_is_tried_again(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet(expires_in=200.0)
+        failure = ConfigurationError("no token")
+        failure.from_token_provider = True  # type: ignore[attr-defined]
+        self.gateway.session_errors = [failure]
+        await self.idle(socket, 110)
+        self.assertEqual([], socket.ops("reauthorize"))
+
+        await self.idle(socket, 30)
+
+        self.assertEqual(1, len(socket.ops("reauthorize")))
+
+    async def test_the_provider_of_a_client_failing_is_that_kind_of_error(self) -> None:
+        def fails() -> str:
+            raise RuntimeError("no")
+
+        with self.assertRaises(ConfigurationError) as raised:
+            Client(token_provider=fails).streaming.open()
+
+        self.assertTrue(getattr(raised.exception, "from_token_provider", False))
+
     async def test_it_pings_every_twenty_seconds_with_an_id(self) -> None:
         await self.run_stream(self.stream())
         socket = await self.greet()
@@ -156,6 +259,72 @@ class StreamTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(first.ops("subscribe"), second.ops("subscribe"))
         self.assertEqual(["s1", "s2"], [command["id"] for command in second.ops("subscribe")])
+
+    async def test_a_session_that_ends_within_the_renewal_lead_is_renewed_at_half_its_life(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet(expires_in=100)
+
+        await self.idle(socket, 49)
+        self.assertEqual(1, self.gateway.sessions)
+
+        await self.idle(socket, 1)
+        self.assertEqual(2, self.gateway.sessions)
+
+    async def test_a_session_that_has_already_ended_is_renewed_after_ten_seconds(self) -> None:
+        await self.run_stream(self.stream())
+        socket = await self.greet(expires_in=-60)
+
+        await self.idle(socket, 9)
+        self.assertEqual(1, self.gateway.sessions)
+
+        await self.idle(socket, 1)
+        self.assertEqual(2, self.gateway.sessions)
+
+    async def test_an_unsubscribe_before_the_subscribed_answer_is_sent_when_the_answer_arrives(self) -> None:
+        subscription = Subscription.quotes(["AAPL"])
+        stream = self.stream(subscription)
+        await self.run_stream(stream)
+        socket = await self.greet()
+
+        await stream.unsubscribe(subscription)
+        self.assertEqual([], socket.ops("unsubscribe"))
+
+        socket.push({"type": "subscribed", "id": "s1", "subscription_id": "sub_1", "channels": ["quotes"]})
+        await self.clock.settle()
+
+        self.assertEqual(["sub_1"], [command["subscription_id"] for command in socket.ops("unsubscribe")])
+
+    async def test_a_consumer_slower_than_the_silence_timeout_does_not_lose_the_socket(self) -> None:
+        stream = self.stream(queue_size=1)
+        await stream.start()
+        socket = await self.greet()
+        socket.push(order(1))
+        socket.push(order(2))
+
+        await self.clock.advance(120)
+
+        self.assertIsNone(socket.closed_with)
+
+        for _ in range(3):
+            await stream.__anext__()
+
+        await self.clock.settle()
+        await self.clock.advance(20)
+        self.assertIsNone(socket.closed_with)
+
+        await self.clock.advance(60)
+        self.assertEqual(1000, socket.closed_with)
+
+    async def test_a_subscribe_after_the_socket_opens_and_before_hello_is_sent_once(self) -> None:
+        stream = self.stream(Subscription.quotes(["AAPL"]))
+        await self.run_stream(stream)
+
+        await stream.subscribe(Subscription.quotes(["MSFT"]))
+        self.assertEqual([], self.gateway.sockets[0].ops("subscribe"))
+
+        socket = await self.greet()
+
+        self.assertEqual([["AAPL"], ["MSFT"]], [command["symbols"] for command in socket.ops("subscribe")])
 
     async def test_it_renews_the_session_before_it_ends_with_the_new_ticket(self) -> None:
         await self.run_stream(self.stream())
@@ -241,6 +410,22 @@ class StreamTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(1, len(self.gateway.connects))
         await self.clock.advance(0.2)
         self.assertEqual(2, len(self.gateway.connects))
+
+    async def test_a_hostile_retry_after_is_honoured_for_at_most_an_hour(self) -> None:
+        self.gateway.refuse.append(HandshakeError(503, 315360000.0))
+        await self.run_stream(self.stream())
+        await self.clock.settle()
+
+        self.assertEqual(3600.0, self.kinds(Reconnecting)[0].delay)
+        await self.clock.advance(3600.1)
+        self.assertEqual(2, len(self.gateway.connects))
+
+        self.setUp()
+        self.gateway.session_errors.append(RateLimitError("slow", status=429, retry_after=315360000.0))
+        await self.run_stream(self.stream())
+        await self.clock.settle()
+
+        self.assertEqual(3600.0, self.kinds(Reconnecting)[0].delay)
 
     async def test_a_forbidden_handshake_is_fatal(self) -> None:
         self.gateway.refuse.append(HandshakeError(403))

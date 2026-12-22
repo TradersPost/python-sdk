@@ -43,6 +43,7 @@ __all__ = [
     "StreamClosedError",
     "StreamFatalError",
     "StreamReplacedError",
+    "StreamSubscriptionRefusedError",
     "TradersPostError",
     "ValidationFailedError",
 ]
@@ -106,8 +107,11 @@ class TradersPostError(Exception):
 
     ``outcome_unknown`` is true only for a **write** (POST, PUT, PATCH, DELETE) that may have been applied and for which there is no
     definitive answer: a timeout or a lost connection after the request was sent, a stalled body, a bare 502, 503 or 504 (a 503 without
-    ``Retry-After``, or one that says ``outcome_unknown`` or ``Idempotency-Key-Kept: true``), and a 408. It is never true for a read,
-    for any other 4xx, or for a failure before the request was sent. ``retryable`` and ``outcome_unknown`` are never both true.
+    ``Retry-After``, or one that says ``outcome_unknown`` or ``Idempotency-Key-Kept: true``), and a 408. Otherwise it is never true for
+    a read, for any other 4xx, or for a failure before the request was sent. An answer to a write whose body says ``outcome_unknown: true`` is
+    believed whatever its status; a preview (dry run) is never unknown. ``retryable`` and ``outcome_unknown`` are never both true.
+    A write answered 409 ``idempotency_in_progress`` (its key is in progress or kept) is unknown too: that answer does not say whether
+    the first call was applied.
     When ``outcome_unknown`` is true the call may have been applied: read the state, or repeat it with the same idempotency key; never
     repeat it with a new key.
     """
@@ -258,8 +262,7 @@ class RateLimitError(ApiError):
     """429: too many requests; ``retry_after`` is the seconds to wait. ``retryable`` is true: nothing was applied. Wait ``retry_after`` seconds, then repeat the call yourself."""
 
     def __init__(self, message: str, **details: Any) -> None:
-        details["retryable"] = True
-        details["outcome_unknown"] = False
+        details["retryable"] = True  # dropped by the root when the server says the outcome is unknown
         super().__init__(message, **details)
 
 
@@ -289,6 +292,16 @@ class StreamClosedError(TradersPostError):
 
 class StreamFatalError(StreamClosedError):
     """The server refused the stream for good: ``4400`` (a protocol error: fix the client) or ``4403`` (access removed). It is never retried."""
+
+
+class StreamSubscriptionRefusedError(StreamClosedError):
+    """The server refused a subscription and the stream has no other one, accepted or waiting, so there is nothing left to receive.
+    ``subscription`` is the :class:`~traderspost.streaming.Subscription` that was refused, ``code`` the server's (``not_found``,
+    ``insufficient_scope``, ``limit_exceeded``...). While another subscription is live, a refusal is only an ``ErrorMessage``."""
+
+    def __init__(self, message: str, *, subscription: Any, code: str) -> None:
+        super().__init__(message, reason=code)
+        self.subscription = subscription
 
 
 class StreamReplacedError(StreamClosedError):
