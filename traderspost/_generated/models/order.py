@@ -33,8 +33,9 @@ from traderspost._generated.models.time_in_force import TimeInForce
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class Order(BaseModel):
+class Order(Model):
     """
     An order, in the one shape every answer that shows an order uses: an order at the broker (listed, read, canceled, sent, the order of a closed position), a draft a preview planned (status `draft`, no `id`) and the legs of a bracket or multi-leg order, which have this same shape with `legs` empty. Quantities and prices are canonical decimal strings, times are UTC, and what a broker does not report is null.
     """ # noqa: E501
@@ -91,7 +92,7 @@ class Order(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -319,6 +320,11 @@ class Order(BaseModel):
             "replaced_at": obj.get("replaced_at"),
             "legs": [Order.from_dict(_item) for _item in obj["legs"]] if obj.get("legs") is not None else None
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 # TradersPost: no model_rebuild here, which would build the schema at import; the model is built, with these types, on its first use

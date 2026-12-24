@@ -25,8 +25,9 @@ from traderspost._generated.models.signal_preview import SignalPreview
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class SignalDryRun(BaseModel):
+class SignalDryRun(Model):
     """
     What `POST /v1/signals?dry_run=true` previews, always with a 200 (in the `preview` of the answer): whether TradersPost would accept the payload and, for a valid one sent to a strategy, how sending it would go. Nothing is submitted and no key is reserved. Documentation of the shape the controller writes.
     """ # noqa: E501
@@ -47,7 +48,7 @@ class SignalDryRun(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -107,6 +108,11 @@ class SignalDryRun(BaseModel):
             "payload": obj.get("payload"),
             "plan": SignalPreview.from_dict(obj["plan"]) if obj.get("plan") is not None else None
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

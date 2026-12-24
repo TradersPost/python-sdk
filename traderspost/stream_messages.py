@@ -10,9 +10,9 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
-from typing import Any, Dict, List, Optional, Union
+from typing import Annotated, Any, Dict, List, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, ValidationError, field_validator, Field
+from pydantic import BaseModel, ConfigDict, ValidationError, WrapValidator, field_validator, Field
 from pydantic_core.core_schema import ValidationInfo
 
 from traderspost._enums import tolerant
@@ -132,6 +132,17 @@ class StreamSource(_Model):
     channels: List[StreamChannel]
 
 
+def _readable(value: Any, handler: Any) -> Any:
+    try:
+        return handler(value)
+    except ValidationError:
+        return None
+
+
+# When a session ends: ``None`` when the gateway said nothing readable, so the rest of the message is still read.
+_Expiry = Annotated[Optional[datetime], WrapValidator(_readable)]
+
+
 class Hello(_Model):
     """The first message of a socket. ``expires_at`` is when its session ends unless it is renewed (the stream does that for you)."""
 
@@ -139,7 +150,7 @@ class Hello(_Model):
     ts: Optional[datetime] = None
     protocol: str
     session_id: str
-    expires_at: datetime
+    expires_at: _Expiry = None
     heartbeat_interval_ms: int
     limits: StreamLimits
     accounts: List[StreamAccount]
@@ -195,7 +206,7 @@ class Reauthorized(_Model):
     type: str = "reauthorized"
     ts: Optional[datetime] = None
     id: Optional[str] = None
-    expires_at: datetime
+    expires_at: _Expiry = None
 
 
 class Pong(_Model):

@@ -24,8 +24,9 @@ from traderspost._generated.models.quantity_calculation_method import QuantityCa
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class QuantitySetting(BaseModel):
+class QuantitySetting(Model):
     """
     How a position is sized, with whether a signal may replace it. `type` says how to read `value`, and both are null when no sizing is set. `will_apply` is set for the risk based types only: false when no stop loss gives them a distance to risk, so the sizing would not be used. It is null for every other type.
     """ # noqa: E501
@@ -46,7 +47,7 @@ class QuantitySetting(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -107,6 +108,11 @@ class QuantitySetting(BaseModel):
             "signal_may_override": obj.get("signal_may_override"),
             "will_apply": obj.get("will_apply")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

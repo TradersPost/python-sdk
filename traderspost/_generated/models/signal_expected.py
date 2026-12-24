@@ -27,8 +27,9 @@ from traderspost._generated.models.signal_action import SignalAction
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class SignalExpected(BaseModel):
+class SignalExpected(Model):
     """
     What a submitted signal asks for, so it can be checked against the trades it makes.
     """ # noqa: E501
@@ -55,7 +56,7 @@ class SignalExpected(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -157,6 +158,11 @@ class SignalExpected(BaseModel):
             "take_profit": obj.get("take_profit"),
             "stop_loss": obj.get("stop_loss")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

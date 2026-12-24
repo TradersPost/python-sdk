@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import email.utils
 import math
+import re
 import time
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Any, Callable, Generic, Mapping, Optional, Tuple, TypeVar, Union
+from typing import Any, Awaitable, Callable, Generic, Mapping, Optional, Tuple, TypeVar, Union
 
 from traderspost.exceptions import FieldIssue, InvalidArgumentError
 
@@ -16,9 +17,11 @@ T = TypeVar("T")
 Timeout = Union[float, Tuple[float, float]]
 
 # Names the SDK owns: a per-call header never replaces them (the idempotency key has its own argument).
-_PROTECTED = ("authorization", "user-agent", "content-type", "accept", "idempotency-key")
+_PROTECTED = ("authorization", "user-agent", "content-type", "accept", "idempotency-key", "host")
 
 
+_HEADER_NAME = re.compile(r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")
+_HEADER_VALUE = re.compile(r"[\t\x20-\x7e]*")
 _MAX_RETRY_AFTER = 315360000.0  # ten years: a larger wait is not one
 
 
@@ -86,7 +89,7 @@ class CallOptions:
 
     timeout: Optional[Timeout] = None
     headers: Optional[Mapping[str, str]] = None
-    on_response: Optional[Callable[[ResponseInfo], None]] = None
+    on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None  # an awaitable only with `AsyncClient`
 
 
 CALL_OPTIONS: ContextVar[Optional[CallOptions]] = ContextVar("traderspost_call_options", default=None)
@@ -97,7 +100,10 @@ def _bad(name: str, why: str) -> InvalidArgumentError:
 
 
 def _seconds(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
+    if isinstance(value, float):
+        return math.isfinite(value) and value > 0
+
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0  # no conversion: a huge int does not fit a float
 
 
 def call_options(timeout: Any = None, headers: Any = None, on_response: Any = None) -> Optional[CallOptions]:
@@ -111,6 +117,13 @@ def call_options(timeout: Any = None, headers: Any = None, on_response: Any = No
     if headers is not None:
         if not isinstance(headers, Mapping) or not all(isinstance(name, str) and isinstance(value, str) for name, value in headers.items()):
             raise _bad("headers", "Input should be a mapping of header names to string values")
+
+        for name, value in headers.items():
+            if not _HEADER_NAME.fullmatch(name):
+                raise _bad("headers", f"{name!r} is not a header name")
+
+            if not _HEADER_VALUE.fullmatch(value):
+                raise _bad("headers", f"the value of {name} should be printable ASCII text")
 
         refused = [name for name in headers if name.lower() in _PROTECTED]
 

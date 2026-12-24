@@ -24,8 +24,9 @@ from traderspost._generated.models.option_expiration import OptionExpiration
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class OptionExpirations(BaseModel):
+class OptionExpirations(Model):
     """
     The expiration dates a connection account's broker lists for an underlying, read live and by ascending date. The list is one bounded answer, not a page: `total` is how many dates the broker listed and `truncated` is true when the earliest 500 are all that is returned, so narrow with `expiration_type`.
     """ # noqa: E501
@@ -45,7 +46,7 @@ class OptionExpirations(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -96,6 +97,11 @@ class OptionExpirations(BaseModel):
             "total": obj.get("total"),
             "truncated": obj.get("truncated")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

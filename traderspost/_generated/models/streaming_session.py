@@ -26,8 +26,9 @@ from traderspost._generated.models.streaming_limits import StreamingLimits
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class StreamingSession(BaseModel):
+class StreamingSession(Model):
     """
     Everything a client needs to open its streaming connections: one endpoint for market data and one for trading, each with its own address and ticket, for the endpoints its scopes allow. Open one socket on each endpoint you use: both speak the same protocol (`subprotocol`) and take the same commands. The API credential itself never goes to the stream.
     """ # noqa: E501
@@ -48,7 +49,7 @@ class StreamingSession(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -106,6 +107,11 @@ class StreamingSession(BaseModel):
             "accounts": [StreamingAccount.from_dict(_item) for _item in obj["accounts"]] if obj.get("accounts") is not None else None,
             "limits": StreamingLimits.from_dict(obj["limits"]) if obj.get("limits") is not None else None
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

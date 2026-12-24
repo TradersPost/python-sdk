@@ -24,8 +24,9 @@ from traderspost._generated.models.trading_mode import TradingMode
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class ConnectionToggleChange(BaseModel):
+class ConnectionToggleChange(Model):
     """
     A connection an enable or disable would change, and the sides it would change on.
     """ # noqa: E501
@@ -45,7 +46,7 @@ class ConnectionToggleChange(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -90,6 +91,11 @@ class ConnectionToggleChange(BaseModel):
             "modes": obj.get("modes"),
             "target_enabled": obj.get("target_enabled")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

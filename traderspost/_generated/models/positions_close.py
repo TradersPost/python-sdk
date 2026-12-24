@@ -26,8 +26,9 @@ from traderspost._generated.models.write_status import WriteStatus
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class PositionsClose(BaseModel):
+class PositionsClose(Model):
     """
     What closing every open position of a connection account did: one exit order per position, sent one at a time. A position the broker refuses, or a request that fails, is in `failed` and the rest are still closed. An exit order the broker accepted is not a fill: read the orders and the positions to confirm.
     """ # noqa: E501
@@ -51,7 +52,7 @@ class PositionsClose(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -112,6 +113,11 @@ class PositionsClose(BaseModel):
             "unknown_symbols": obj.get("unknown_symbols"),
             "not_attempted_symbols": obj.get("not_attempted_symbols")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

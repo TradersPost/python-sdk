@@ -25,8 +25,9 @@ from traderspost._generated.models.broker_failure_next_step import BrokerFailure
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class BrokerFailure(BaseModel):
+class BrokerFailure(Model):
     """
     A request to the broker that failed, as a result says it: the facts the app tells a trader and never the broker's own words, a URL, headers or a body. The problem a call answers with when a request fails carries the same members.
     """ # noqa: E501
@@ -50,7 +51,7 @@ class BrokerFailure(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -119,6 +120,11 @@ class BrokerFailure(BaseModel):
             "support_email": obj.get("support_email"),
             "log_id": obj.get("log_id")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

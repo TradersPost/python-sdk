@@ -27,8 +27,9 @@ from traderspost._generated.models.signal_take_profit import SignalTakeProfit
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class SignalPayload(BaseModel):
+class SignalPayload(Model):
     """
     One signal, as the strategy webhook receives it: a JSON object with at least ticker and action. Unknown keys are ignored. A number is sent as text (\"100\", \"0.5\"), never as a JSON number (it is refused with 422); the minimum and maximum of a field hold for its value. Any field may be a formula, which is text that starts with an equals sign and that TradersPost evaluates for each signal instead of reading it as the value, except `ticker`, `action`, `test`, `cancel`, `extendedHours` and `ignoreTradingWindows`, which have to be what they say.
     """ # noqa: E501
@@ -91,7 +92,7 @@ class SignalPayload(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -188,6 +189,11 @@ class SignalPayload(BaseModel):
         for _key in obj.keys():
             if _key not in cls.__properties:
                 _obj.additional_properties[_key] = obj.get(_key)
+
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
 
         return _obj
 

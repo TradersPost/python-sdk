@@ -24,8 +24,9 @@ from traderspost._generated.models.position import Position
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class PositionsClosePreview(BaseModel):
+class PositionsClosePreview(Model):
     """
     The open positions a close of all of them would send an exit order for.
     """ # noqa: E501
@@ -44,7 +45,7 @@ class PositionsClosePreview(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -94,6 +95,11 @@ class PositionsClosePreview(BaseModel):
             "would_close": [Position.from_dict(_item) for _item in obj["would_close"]] if obj.get("would_close") is not None else None,
             "count": obj.get("count")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

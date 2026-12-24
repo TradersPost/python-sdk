@@ -24,8 +24,9 @@ from traderspost._generated.models.quote import Quote
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class QuoteList(BaseModel):
+class QuoteList(Model):
     """
     The broker's own current quotes of many symbols, read live in one call. A symbol the broker has no quote for is listed in `missing` and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once.
     """ # noqa: E501
@@ -44,7 +45,7 @@ class QuoteList(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -94,6 +95,11 @@ class QuoteList(BaseModel):
             "data": [Quote.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None,
             "missing": obj.get("missing")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

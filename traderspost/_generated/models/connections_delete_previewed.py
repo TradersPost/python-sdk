@@ -24,8 +24,9 @@ from traderspost._generated.models.connection_delete_preview import ConnectionDe
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class ConnectionsDeletePreviewed(BaseModel):
+class ConnectionsDeletePreviewed(Model):
     """
     A dry run: nothing was changed. `preview` is what the write would do, and `result` is null.
     """ # noqa: E501
@@ -45,7 +46,7 @@ class ConnectionsDeletePreviewed(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -98,6 +99,11 @@ class ConnectionsDeletePreviewed(BaseModel):
             "result": obj.get("result"),
             "preview": ConnectionDeletePreview.from_dict(obj["preview"]) if obj.get("preview") is not None else None
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

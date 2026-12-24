@@ -83,7 +83,7 @@ class TradersPostError(Exception):
         |   +-- RateLimitError          429
         |   +-- ServerError             5xx
         |       any other status (405, 410, 413...) is an ApiError itself
-        +-- APIConnectionError      no answer came (refused, reset, DNS, TLS); ``__cause__`` is the underlying error
+        +-- APIConnectionError      no whole answer came (refused, reset, DNS, TLS, cut off); ``__cause__`` is the underlying error
         +-- APITimeoutError         the deadline passed (headers or body); ``__cause__`` is the underlying error
         +-- ConfigurationError      the client was built wrongly (no token, a bad base URL): nothing was sent
         +-- InvalidArgumentError    something you passed or built is not valid: nothing was sent
@@ -100,18 +100,21 @@ class TradersPostError(Exception):
     number or a date; ``None`` when absent), ``headers`` and ``body`` of an :class:`ApiError`.
 
     ``retryable`` only says whether repeating the same call is safe (a write: with the same ``idempotency_key``). A read: after a 429,
-    502, 503 or 504, or when no answer came (a timeout included). A write: after a 429, after a 503 with ``Retry-After`` that does not
-    say ``outcome_unknown`` and is not ``Idempotency-Key-Kept: true``, and after a connection that failed before the request was sent;
+    502, 503 or 504, or when no whole answer came (a timeout included). A write: after a 429, after a 503 with ``Retry-After`` that does not
+    say ``outcome_unknown`` and is not ``Idempotency-Key-Kept: true`` and whose body could be read, and after a connection that failed before the request was sent;
     an order or position write (it acts at a broker) after a 429 or such a connection failure only, never after a 503. It is **false**
     for every other failure of a write and for every other 4xx. It is a hint: nothing is repeated for you.
 
     ``outcome_unknown`` is true only for a **write** (POST, PUT, PATCH, DELETE) that may have been applied and for which there is no
     definitive answer: a timeout or a lost connection after the request was sent, a stalled body, a bare 502, 503 or 504 (a 503 without
-    ``Retry-After``, or one that says ``outcome_unknown`` or ``Idempotency-Key-Kept: true``), and a 408. Otherwise it is never true for
+    ``Retry-After``, or one that says ``outcome_unknown`` or ``Idempotency-Key-Kept: true``), a 408, any 5xx of an order or position write (it
+    acts at a broker), a 5xx of any write whose compressed body cannot be read,
+    a 409 ``idempotency_in_progress`` or with no code, and a success answer that cannot be read. Otherwise it is never true for
     a read, for any other 4xx, or for a failure before the request was sent. An answer to a write whose body says ``outcome_unknown: true`` is
     believed whatever its status; a preview (dry run) is never unknown. ``retryable`` and ``outcome_unknown`` are never both true.
     A write answered 409 ``idempotency_in_progress`` (its key is in progress or kept) is unknown too: that answer does not say whether
     the first call was applied.
+    A write answered with ``Idempotency-Key-Kept: true`` is unknown and not retryable, whatever its status.
     When ``outcome_unknown`` is true the call may have been applied: read the state, or repeat it with the same idempotency key; never
     repeat it with a new key.
     """
@@ -168,7 +171,8 @@ class ApiError(_CallFailure):
         request_id: The id to quote to support (from the problem, else the ``X-Request-Id`` header).
         retry_after: Seconds the API asks to wait before trying again, when it said so.
         headers: The response headers, lower-cased names.
-        body: The raw text of the answer's body (what ``problem`` was parsed from).
+        body: The raw text of the answer's body (what ``problem`` was parsed from). ``None`` for a success answer of an operation whose
+            answer holds a secret (a webhook address, a stream ticket): no error keeps it.
         idempotency_key: For a write, the ``Idempotency-Key`` that was sent (yours, or the one the client made). Send it again with
             ``idempotency_key=error.idempotency_key`` to repeat the call without doing it twice.
     """
@@ -239,7 +243,7 @@ class PermissionDeniedError(ApiError):
         """The scopes the call needed, when the answer says so (a 403 for a missing scope)."""
         try:
             fields = json.loads(self.body or "")
-        except ValueError:
+        except (ValueError, RecursionError):
             return []
         scopes = fields.get("required_scopes") if isinstance(fields, dict) else None
 
@@ -268,16 +272,17 @@ class RateLimitError(ApiError):
 
 class ServerError(ApiError):
     """5xx: TradersPost or the broker failed. The call may or may not have been applied: read the state before repeating a write
-    (``retryable`` is true for a read, and for a write only after a 503 with ``Retry-After``; a bare 502, 503 or 504 on a write says ``outcome_unknown``)."""
+    (``retryable`` is true for a read after a 502, 503 or 504, and for a write that does not act at a broker only after a 503 with ``Retry-After``;
+    a bare 502, 503 or 504 on a write, and any 5xx on an order or position write, says ``outcome_unknown``)."""
 
 
 class APIConnectionError(_CallFailure):
-    """No answer came: the connection failed, was reset or was refused, or its body broke. ``__cause__`` is the underlying error.
+    """No whole answer came: the connection failed, was reset or was refused, or the answer began and was cut off. ``__cause__`` is the underlying error.
     ``retryable`` is true for a read, and for a write only when the request was never sent; a write that may have been sent says ``outcome_unknown``."""
 
 
 class APITimeoutError(_CallFailure):
-    """No answer came in time (``timeout=`` of the client or of the call; headers and body together). ``__cause__`` is the underlying error.
+    """No whole answer came in time (``timeout=`` of the client or of the call; headers and body together). ``__cause__`` is the underlying error.
     For a write, ``outcome_unknown`` is true unless the connection was never made."""
 
 
@@ -291,7 +296,13 @@ class StreamClosedError(TradersPostError):
 
 
 class StreamFatalError(StreamClosedError):
-    """The server refused the stream for good: ``4400`` (a protocol error: fix the client) or ``4403`` (access removed). It is never retried."""
+    """The server refused the stream for good: ``4400`` (a protocol error: fix the client) or ``4403`` (access removed). It is never retried.
+
+    ``status`` is the HTTP status of a refused WebSocket handshake, ``None`` when the stream ended for another reason."""
+
+    def __init__(self, message: str, *, close_code: Optional[int] = None, reason: Optional[str] = None, status: Optional[int] = None) -> None:
+        super().__init__(message, close_code=close_code, reason=reason)
+        self.status = status
 
 
 class StreamSubscriptionRefusedError(StreamClosedError):

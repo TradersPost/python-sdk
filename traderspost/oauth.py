@@ -38,8 +38,11 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 from urllib.parse import parse_qsl, quote_plus, unquote, urlencode, urlsplit
 
 import urllib3
+from urllib3.exceptions import DecodeError
 
-from traderspost._options import Timeout, _parse_retry_after
+from traderspost._deadline import bounded, until
+from traderspost._guard import names
+from traderspost._options import Timeout, _parse_retry_after, _seconds
 from traderspost.client import (
     DEFAULT_BASE_URL,
     DEFAULT_TIMEOUT,
@@ -47,6 +50,8 @@ from traderspost.client import (
     _connection_error,
     _DeadlineExceeded,
     _httpx_timeout,
+    _drop_identity,
+    _read_chunks,
     _timed_out,
     _total_seconds,
     _TRANSPORT_ERRORS,
@@ -114,8 +119,8 @@ class Scope(str, Enum):
         return [cls.READ_ACCOUNT, cls.READ_TRADING, cls.WRITE_CONFIG, cls.WRITE_TRADING_PAPER, cls.STREAM_MARKET, cls.STREAM_TRADING]
 
 
-def _join_scopes(scopes: Sequence[Union[Scope, str]]) -> str:
-    return " ".join(scope.value if isinstance(scope, Scope) else str(scope) for scope in scopes)
+def _join_scopes(scopes: Union[str, Sequence[Union[Scope, str]]]) -> str:
+    return " ".join(scope.value if isinstance(scope, Scope) else scope for scope in names(scopes, "scopes") or ())
 
 
 class ClientAuthMethod(str, Enum):
@@ -572,10 +577,10 @@ def _timeout_of(timeout: Optional[Timeout]) -> Timeout:
     checked = []
 
     for value in values:
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or math.isnan(value) or math.isinf(value) or value <= 0:
+        if not _seconds(value):  # no conversion before the cap: a huge int does not fit a float
             raise problem
 
-        checked.append(min(float(value), _MAX_TIMEOUT))
+        checked.append(float(min(value, _MAX_TIMEOUT)))  # type: ignore[type-var,arg-type]
 
     return tuple(checked) if isinstance(timeout, tuple) else checked[0]  # type: ignore[return-value]
 
@@ -589,6 +594,9 @@ def _checked(config: OAuthConfig) -> OAuthConfig:
         if url is not None:
             _require_https(url, what)
 
+            if "#" in url:  # what is added to it would be part of the fragment, which is not sent
+                raise ConfigurationError(f"The {what} must not hold a fragment (#).")
+
     return config
 
 
@@ -599,6 +607,10 @@ class _Core:
         base_url = config.base_url.rstrip("/")
 
         _require_https(config.base_url, "base URL of the OAuth helpers")
+
+        if "?" in config.base_url or "#" in config.base_url:  # paths are added to it, and it is the issuer
+            raise ConfigurationError("The base URL of the OAuth helpers must not have a query or a fragment.")
+
         _checked(config)
         timeout = _timeout_of(config.timeout)
 
@@ -636,7 +648,7 @@ class _Core:
     def new_authorization_request(
         self,
         redirect_uri: str,
-        scopes: Optional[Sequence[Union[Scope, str]]] = None,
+        scopes: Optional[Union[str, Sequence[Union[Scope, str]]]] = None,
         state: Optional[str] = None,
         resource: Optional[str] = None,
     ) -> AuthorizationRequest:
@@ -684,7 +696,7 @@ class _Core:
     def _get(self, url: str) -> Tuple[str, str, Dict[str, str], Optional[bytes]]:
         return "GET", url, {}, None
 
-    def _register_request(self, name: Optional[str], redirect_uris: Sequence[str], client_auth: Union[ClientAuthMethod, str]) -> Tuple[str, str, Dict[str, str], Optional[bytes]]:
+    def _register_request(self, name: Optional[str], redirect_uris: Union[str, Sequence[str]], client_auth: Union[ClientAuthMethod, str]) -> Tuple[str, str, Dict[str, str], Optional[bytes]]:
         if not redirect_uris:
             raise InvalidArgumentError("An app needs at least one redirect URI.")
 
@@ -696,7 +708,7 @@ class _Core:
         if method is ClientAuthMethod.CLIENT_SECRET_BASIC:
             raise InvalidArgumentError("An app registers with the client authentication method none or client_secret_post.")
 
-        payload: Dict[str, Any] = {"redirect_uris": list(redirect_uris), "token_endpoint_auth_method": method.value}
+        payload: Dict[str, Any] = {"redirect_uris": list(names(redirect_uris, "redirect_uris") or ()), "token_endpoint_auth_method": method.value}
 
         if name:
             payload["client_name"] = name
@@ -719,7 +731,7 @@ class _Core:
 
         return self._token_request(form)
 
-    def _refresh_request(self, refresh_token: str, scopes: Optional[Sequence[Union[Scope, str]]], resource: Optional[str]) -> Tuple[str, str, Dict[str, str], Optional[bytes]]:
+    def _refresh_request(self, refresh_token: str, scopes: Optional[Union[str, Sequence[Union[Scope, str]]]], resource: Optional[str]) -> Tuple[str, str, Dict[str, str], Optional[bytes]]:
         if not refresh_token:
             raise InvalidArgumentError("A refresh needs the refresh token.")
 
@@ -763,7 +775,7 @@ class _Core:
 
             try:
                 parsed = json.loads(body)
-            except ValueError:
+            except (ValueError, RecursionError):
                 parsed = None
 
             if isinstance(parsed, dict) and isinstance(parsed.get("error"), str) and parsed["error"]:
@@ -771,10 +783,15 @@ class _Core:
 
             raise OAuthError(code, description, status=status, retry_after=_parse_retry_after(headers.get("retry-after")), challenge=headers.get("www-authenticate", ""))
 
+        reason = ""
+
         try:
             parsed = json.loads(body)
-        except ValueError as error:
-            raise OAuthError(OAuthError.BAD_RESPONSE, f"The answer of {host} is not JSON: {error}", status=status) from None
+        except (ValueError, RecursionError) as error:
+            reason = str(error)  # where it failed, not what it read
+
+        if reason:  # raised outside the handler: the parser's error holds the document, and a token answer is a secret
+            raise OAuthError(OAuthError.BAD_RESPONSE, f"The answer of {host} is not JSON: {reason}", status=status)
 
         if not isinstance(parsed, dict):
             raise OAuthError(OAuthError.BAD_RESPONSE, f"The answer of {host} is not a JSON object.", status=status)
@@ -786,7 +803,7 @@ class _Core:
         if metadata.issuer != self._base_url:
             raise OAuthError(
                 OAuthError.BAD_RESPONSE,
-                f"The server described itself as {metadata.issuer or 'nothing'}, not as {self._base_url}: the issuer must equal the base URL exactly "
+                f"The server described itself as {'another issuer' if metadata.issuer else 'nothing'}, not as {self._base_url}: the issuer must equal the base URL exactly "
                 "(a trailing slash of the base URL is not part of it).",
             )
 
@@ -881,20 +898,29 @@ def _failure(request_url: str, method: str, error: BaseException) -> TradersPost
     return _connection_error(host, error, retryable=read)
 
 
+def _whole(begun: List[Any]) -> bool:
+    """Whether all of the JSON object of a success had come when the connection broke: its tokens are good, and the refresh token or
+    code is spent. ``begun`` is the status, the headers and the chunks read, empty before the headers. A part of an object never parses."""
+    try:
+        return bool(begun) and 200 <= begun[0] < 300 and isinstance(json.loads(b"".join(begun[2])), dict)
+    except (ValueError, RecursionError):
+        return False
+
+
 class OAuth(_Core):
     """The sign-in of an app that acts for other people: it builds the authorization request, reads the redirect, trades the code for
     tokens and renews them. It needs no token and no :class:`~traderspost.Client`: pass the access token it returns to ``Client(token)``.
     It is safe to share between threads; close it (or use it as a context manager) when done.
 
     Raises :class:`~traderspost.ConfigurationError` for a base URL or endpoint that is not ``https`` (``http`` only for ``localhost``,
-    ``127.0.0.1`` and ``[::1]``), one with user information, whitespace or a backslash, a timeout that is not a positive finite number,, or a secret method without a secret.
+    ``127.0.0.1`` and ``[::1]``), one with user information, whitespace or a backslash, a timeout that is not a positive finite number, or a secret method without a secret.
     """
 
     def __init__(self, config: OAuthConfig) -> None:
         super().__init__(config)
         self._owns_pool = config.http_client is None
         trust = _trust(config.ca_bundle)
-        self._pool: Any = config.http_client if config.http_client is not None else urllib3.PoolManager(ssl_context=trust, retries=False)
+        self._pool: Any = config.http_client if config.http_client is not None else bounded(urllib3.PoolManager(ssl_context=trust, retries=False))
 
     def close(self) -> None:
         """Closes the connections this object opened (an ``http_client`` you passed is yours to close)."""
@@ -921,7 +947,7 @@ class OAuth(_Core):
 
         return ProtectedResourceMetadata.from_dict(self._call(*self._get(metadata_url))[1])
 
-    def register(self, name: Optional[str], redirect_uris: Sequence[str], client_auth: Union[ClientAuthMethod, str] = ClientAuthMethod.NONE) -> RegisteredClient:
+    def register(self, name: Optional[str], redirect_uris: Union[str, Sequence[str]], client_auth: Union[ClientAuthMethod, str] = ClientAuthMethod.NONE) -> RegisteredClient:
         """Makes an app (``POST /oauth/register``), with no login and no review. ``client_auth`` is ``"none"`` (a public app that uses PKCE)
         or ``"client_secret_post"`` (a confidential app that gets a secret). ``redirect_uris`` are 1 to 20 addresses: https, http on a
         loopback host, or a private-use scheme such as ``com.example.app:/oauth2redirect``. ``name`` is shown on the approval screen."""
@@ -931,14 +957,19 @@ class OAuth(_Core):
 
     def exchange(self, code: str, redirect_uri: str, code_verifier: str, resource: Optional[str] = None) -> TokenSet:
         """Trades the code for tokens. ``redirect_uri`` and ``code_verifier`` are those of the authorization request. A code works once:
-        using it again is an ``invalid_grant`` that also revokes what it issued."""
+        using it again is an ``invalid_grant`` that also revokes what it issued. A call that timed out, was cancelled, lost its connection or
+        got an answer that cannot be used (a 5xx, not JSON, too large) may have spent the code: treat it as spent and sign in again."""
         status, answer = self._call(*self._exchange_request(code, redirect_uri, code_verifier, resource))
 
         return self._tokens(answer, status, "")
 
-    def refresh(self, refresh_token: str, scopes: Optional[Sequence[Union[Scope, str]]] = None, resource: Optional[str] = None) -> TokenSet:
+    def refresh(self, refresh_token: str, scopes: Optional[Union[str, Sequence[Union[Scope, str]]]] = None, resource: Optional[str] = None) -> TokenSet:
         """Renews the access token. The refresh token rotates: store the one in the result (a server that answers none keeps the old one
-        valid, so the result carries it). ``scopes`` asks for fewer scopes than the grant has; a scope it never had is ``invalid_scope``."""
+        valid, so the result carries it). ``scopes`` asks for fewer scopes than the grant has; a scope it never had is ``invalid_scope``.
+
+        A call that timed out, was cancelled, lost its connection or got an answer that cannot be used (a 5xx, not JSON, too large) may
+        have spent the refresh token: treat it as spent and sign the person in again. Processes that share a stored token take a lock,
+        read it again and refresh only if it is still expired."""
         status, answer = self._call(*self._refresh_request(refresh_token, scopes, resource))
 
         return self._tokens(answer, status, refresh_token)
@@ -951,42 +982,49 @@ class OAuth(_Core):
         deadline = None if total is None else time.monotonic() + total
 
         failure: Optional[TradersPostError] = None
+        begun: List[Any] = []
 
         try:
-            status, answered, data = self._exchange(method, url, headers, body, timeout, deadline)
+            status, answered, data = self._exchange(method, url, headers, body, timeout, deadline, begun)
         except _TRANSPORT_ERRORS as error:
-            failure = _failure(url, method, error)
+            if _whole(begun):
+                status, answered, data = begun[0], begun[1], b"".join(begun[2])[: _BODY_LIMIT + 1]
+            else:
+                failure = _failure(url, method, error)
 
         if failure is not None:
             raise failure  # outside the handler: the error is not chained, and the request (a secret) it may hold stays out of the trace
 
         return status, self._json(_origin(url), status, answered, data)
 
-    def _exchange(self, method: str, url: str, headers: Dict[str, str], body: Optional[bytes], timeout: Timeout, deadline: Optional[float]) -> Tuple[int, Dict[str, str], bytes]:
+    def _exchange(self, method: str, url: str, headers: Dict[str, str], body: Optional[bytes], timeout: Timeout, deadline: Optional[float], begun: List[Any]) -> Tuple[int, Dict[str, str], bytes]:
         if isinstance(timeout, (int, float)):
             wait = urllib3.Timeout(total=float(timeout))
         else:
             wait = urllib3.Timeout(connect=timeout[0], read=timeout[1])
 
-        response = self._pool.request(method, url, body=body, headers=headers, redirect=False, retries=False, timeout=wait, preload_content=False)
-        chunks: List[bytes] = []
-        size = 0
+        with until(deadline):
+            response = self._pool.request(method, url, body=body, headers=headers, redirect=False, retries=False, timeout=wait, preload_content=False)
 
         try:
-            for chunk in response.stream(65536):
-                chunks.append(chunk)
-                size += len(chunk)
+            if isinstance(response, urllib3.response.BaseHTTPResponse):
+                _drop_identity(response)
+                begun[:] = [int(response.status), _headers_of(response.headers), []]
 
-                if size > _BODY_LIMIT:
-                    break
+                try:
+                    data = _read_chunks(response, deadline, _BODY_LIMIT, begun[2])
+                except DecodeError:  # an error answer still says its status
+                    if response.status < 300:
+                        raise
 
-                if deadline is not None and time.monotonic() > deadline:
-                    raise urllib3.exceptions.ReadTimeoutError(None, None, "The body of the answer did not arrive in time.")  # type: ignore[arg-type]
+                    data = b""
+            else:  # a test double of the pool answers a whole body already
+                data = b"".join(response.stream(65536))
         finally:
             response.close()
             response.release_conn()
 
-        return int(response.status), _headers_of(response.headers), b"".join(chunks)[: _BODY_LIMIT + 1]
+        return int(response.status), _headers_of(response.headers), data[: _BODY_LIMIT + 1]
 
 
 class AsyncOAuth(_Core):
@@ -1026,20 +1064,21 @@ class AsyncOAuth(_Core):
 
         return ProtectedResourceMetadata.from_dict((await self._call(*self._get(metadata_url)))[1])
 
-    async def register(self, name: Optional[str], redirect_uris: Sequence[str], client_auth: Union[ClientAuthMethod, str] = ClientAuthMethod.NONE) -> RegisteredClient:
+    async def register(self, name: Optional[str], redirect_uris: Union[str, Sequence[str]], client_auth: Union[ClientAuthMethod, str] = ClientAuthMethod.NONE) -> RegisteredClient:
         """Like :meth:`OAuth.register`."""
         status, answer = await self._call(*self._register_request(name, redirect_uris, client_auth))
 
         return self._registered(answer, status)
 
     async def exchange(self, code: str, redirect_uri: str, code_verifier: str, resource: Optional[str] = None) -> TokenSet:
-        """Like :meth:`OAuth.exchange`."""
+        """Like :meth:`OAuth.exchange`. A cancelled call may have spent the code too: treat it as spent."""
         status, answer = await self._call(*self._exchange_request(code, redirect_uri, code_verifier, resource))
 
         return self._tokens(answer, status, "")
 
-    async def refresh(self, refresh_token: str, scopes: Optional[Sequence[Union[Scope, str]]] = None, resource: Optional[str] = None) -> TokenSet:
-        """Like :meth:`OAuth.refresh`."""
+    async def refresh(self, refresh_token: str, scopes: Optional[Union[str, Sequence[Union[Scope, str]]]] = None, resource: Optional[str] = None) -> TokenSet:
+        """Like :meth:`OAuth.refresh`. A cancelled call may have spent the refresh token too: treat it as spent. ``asyncio.run`` cancels what is
+        still running when the program ends, so wait for a running renewal first."""
         status, answer = await self._call(*self._refresh_request(refresh_token, scopes, resource))
 
         return self._tokens(answer, status, refresh_token)
@@ -1053,16 +1092,25 @@ class AsyncOAuth(_Core):
                 chunks: List[bytes] = []
                 size = 0
 
-                async for chunk in answer.aiter_bytes():
-                    chunks.append(chunk)
-                    size += len(chunk)
+                begun[:] = [int(answer.status_code), _headers_of(answer.headers), chunks]
 
-                    if size > _BODY_LIMIT:
-                        break
+                try:
+                    async for chunk in answer.aiter_bytes():
+                        chunks.append(chunk)
+                        size += len(chunk)
+
+                        if size > _BODY_LIMIT:
+                            break
+                except httpx.DecodingError:  # an error answer still says its status
+                    if answer.status_code < 300:
+                        raise
+
+                    chunks.clear()
 
                 return int(answer.status_code), _headers_of(answer.headers), b"".join(chunks)[: _BODY_LIMIT + 1]
 
         failure: Optional[TradersPostError] = None
+        begun: List[Any] = []
 
         try:
             total = _total_seconds(timeout)
@@ -1072,7 +1120,10 @@ class AsyncOAuth(_Core):
             except asyncio.TimeoutError:
                 raise _DeadlineExceeded("The answer (start and body) did not arrive in time.") from None
         except _TRANSPORT_ERRORS as error:
-            failure = _failure(url, method, error)
+            if _whole(begun):
+                status, answered, data = begun[0], begun[1], b"".join(begun[2])[: _BODY_LIMIT + 1]
+            else:
+                failure = _failure(url, method, error)
 
         if failure is not None:
             raise failure  # outside the handler: the error is not chained, and the request (a secret) it may hold stays out of the trace

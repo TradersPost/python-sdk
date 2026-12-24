@@ -27,8 +27,9 @@ from traderspost._generated.models.trading_mode import TradingMode
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class ConnectionAuthorization(BaseModel):
+class ConnectionAuthorization(Model):
     """
     How a person connects a broker that needs its own sign-in, which happens in a browser: nothing is created by asking for it, and the connection appears once the person finishes the flow. Send the person to `authorization_url`, then list `connections_url` to see the connection appear.
     """ # noqa: E501
@@ -52,7 +53,7 @@ class ConnectionAuthorization(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -125,6 +126,11 @@ class ConnectionAuthorization(BaseModel):
             "expires_at": obj.get("expires_at"),
             "connections_url": obj.get("connections_url")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

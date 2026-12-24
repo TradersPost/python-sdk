@@ -26,8 +26,9 @@ from traderspost._generated.models.connection_creation_status import ConnectionC
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class ConnectionCreation(BaseModel):
+class ConnectionCreation(Model):
     """
     What creating a connection came to. A TradersPost paper broker is created at once: `status` is `created` and `connection` is the new connection. Every other broker needs the person to sign in at the broker: `status` is `authorization_required`, nothing is created, and `authorization` says where to go. With `dry_run=true` the status is `would_create` or `authorization_required` and nothing is created either way.
     """ # noqa: E501
@@ -47,7 +48,7 @@ class ConnectionCreation(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -108,6 +109,11 @@ class ConnectionCreation(BaseModel):
             "connection": Connection.from_dict(obj["connection"]) if obj.get("connection") is not None else None,
             "authorization": ConnectionAuthorization.from_dict(obj["authorization"]) if obj.get("authorization") is not None else None
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

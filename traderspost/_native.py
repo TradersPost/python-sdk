@@ -9,6 +9,7 @@ that maps answers and failures to the SDK's errors and sets ``retryable``. No wo
 
 from __future__ import annotations
 
+import asyncio
 from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Optional, TypeVar
@@ -33,7 +34,24 @@ class _Replay:
     key: Optional[str]
 
 
+@dataclass(frozen=True)
+class _Hooked:
+    """What an awaited ``on_response`` came to."""
+
+    error: Optional[Exception]
+
+
+_HOOKED: ContextVar[Optional[_Hooked]] = ContextVar("traderspost_hooked", default=None)
+
 _REPLAY: ContextVar[Optional[_Replay]] = ContextVar("traderspost_replay", default=None)
+
+
+def _interrupted(error: BaseException, idempotency_key: Optional[str]) -> None:
+    """Says on a cancellation or an interrupt of a write what an error of the SDK would say: it may have been applied, and with which key.
+    The exception itself stays what it was, so that the task or program still stops."""
+    if idempotency_key is not None:
+        error.idempotency_key = idempotency_key  # type: ignore[attr-defined]
+        error.outcome_unknown = True  # type: ignore[attr-defined]
 
 
 async def run(call: Callable[..., T], *args: Any, **kwargs: Any) -> T:
@@ -44,9 +62,28 @@ async def run(call: Callable[..., T], *args: Any, **kwargs: Any) -> T:
         outcome = await needs.send()  # cancelling the task here cancels the request in flight
         key = needs.key
 
-    token = _REPLAY.set(_Replay(outcome, key))
+    replay = _Replay(outcome, key)
+    token = _REPLAY.set(replay)
+
+    try:
+        return call(*args, **kwargs)
+    except _Needs as hook:  # an async ``on_response``: awaited here, then the answer is read again with what it came to
+        hooked = _Hooked(None)
+
+        try:
+            await hook.send()
+        except asyncio.CancelledError as cancelled:  # the request was answered: the write says so, as one cancelled in flight does
+            _interrupted(cancelled, key)
+            raise
+        except Exception as error:
+            hooked = _Hooked(error)
+    finally:
+        _REPLAY.reset(token)
+
+    token, seen = _REPLAY.set(replay), _HOOKED.set(hooked)
 
     try:
         return call(*args, **kwargs)
     finally:
+        _HOOKED.reset(seen)
         _REPLAY.reset(token)

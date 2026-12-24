@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from contextvars import ContextVar, Token
 from types import TracebackType
-from typing import Any, Dict, List, Optional, Sequence, Union, overload
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union, overload
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -52,16 +52,15 @@ class arguments:  # noqa: N801 (used as `with arguments(...)`)
         self._options_token: Optional[Token[Optional[CallOptions]]] = None
 
     def __enter__(self) -> None:
-        self._token = AT_BROKER.set(True) if self._at_broker else None
-        self._options_token = CALL_OPTIONS.set(self._options) if self._options is not None else None
+        # Always set, also to nothing: a call made from ``on_response`` starts inside the outer call's context and must not take its options.
+        self._token = AT_BROKER.set(self._at_broker)
+        self._options_token = CALL_OPTIONS.set(self._options)
         return None
 
     def __exit__(self, exc_type: Optional[type[BaseException]], exc: Optional[BaseException], traceback: Optional[TracebackType]) -> None:
-        if self._token is not None:
-            AT_BROKER.reset(self._token)
-
-        if self._options_token is not None:
-            CALL_OPTIONS.reset(self._options_token)
+        assert self._token is not None and self._options_token is not None
+        AT_BROKER.reset(self._token)
+        CALL_OPTIONS.reset(self._options_token)
 
         if not isinstance(exc, ValidationError):
             return None
@@ -72,20 +71,54 @@ class arguments:  # noqa: N801 (used as `with arguments(...)`)
         raise TradersPostError("The API answered with a body this SDK could not read: " + _summary(exc, {})) from None
 
 
-@overload
-def csv(value: Union[str, Sequence[str]]) -> str: ...
+def names(value: Any, field: str) -> Optional[Tuple[Any, ...]]:
+    """The one reading of an argument that takes names: a string is one name (never its letters), anything else a list of them. An empty
+    name is refused, as are bytes and whatever is not a string."""
+    if value is None:
+        return None
+
+    items: Tuple[Any, ...] = (value,) if isinstance(value, str) else ()
+
+    if not items:
+        try:
+            if isinstance(value, (bytes, bytearray, Mapping)):
+                raise TypeError
+            items = tuple(value)
+        except TypeError:
+            raise _not_names(field, "Input should be a string or a list of strings") from None
+
+    if not all(isinstance(item, str) and item.strip() for item in items):
+        raise _not_names(field, "Every name should be a string that is not empty")
+
+    return items
+
+
+def _not_names(field: str, why: str) -> InvalidArgumentError:
+    return InvalidArgumentError(f"{field}: {why}", errors=[FieldIssue(field, why)])
 
 
 @overload
-def csv(value: None) -> None: ...
+def csv(value: Union[str, Sequence[str]], field: str = ...) -> str: ...
 
 
-def csv(value: Union[str, Sequence[str], None]) -> Optional[str]:
-    """A list of symbols as the comma separated string the API reads; a string is passed as it is."""
-    if value is None or isinstance(value, str):
-        return value
+@overload
+def csv(value: None, field: str = ...) -> None: ...
 
-    return ",".join(value)
+
+def csv(value: Union[str, Sequence[str], None], field: str = "filter") -> Optional[str]:
+    """A list filter as the comma separated string the API reads; a string is passed as it is. One that names nothing is refused here:
+    the API answers 422 to an empty filter, never reading it as every order."""
+    items = names(value, field)
+
+    if items is None:
+        return None
+
+    joined = ",".join(items)
+
+    if not any(part.strip() for part in joined.split(",")):
+        raise _not_names(field, "It names nothing: name at least one, or leave an optional filter out to mean all")
+
+    return joined
 
 
 _NOT_A_UUID = "Input should be a valid UUID"

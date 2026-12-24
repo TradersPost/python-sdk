@@ -25,8 +25,9 @@ from traderspost._generated.models.buying_power import BuyingPower
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class BrokerAccount(BaseModel):
+class BrokerAccount(Model):
     """
     The broker's own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now. Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account.
     """ # noqa: E501
@@ -49,7 +50,7 @@ class BrokerAccount(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -116,6 +117,11 @@ class BrokerAccount(BaseModel):
             "buying_power": BuyingPower.from_dict(obj["buying_power"]) if obj.get("buying_power") is not None else None,
             "balances": [BrokerAccountBalance.from_dict(_item) for _item in obj["balances"]] if obj.get("balances") is not None else None
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

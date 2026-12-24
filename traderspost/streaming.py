@@ -16,7 +16,7 @@ A session may hold only the ``market`` endpoint (a token with only a TradersPost
 so ``accounts`` lists it and quotes arrive tagged with its id; ``sources`` still name TradersPost's own feeds): a ``"trading"`` stream then raises
 :class:`StreamFatalError` (``4403``, never retried) because the session has no trading endpoint.
 
-What ends the iteration: ``stream.close()`` (or leaving the ``async with``), ``4410`` (idle: nothing to watch), or an error you catch:
+What ends the iteration: ``stream.close()`` (or leaving the ``async with``), ``4410`` (idle) with nothing subscribed, or an error you catch:
 :class:`StreamSubscriptionRefusedError` (the server refused a subscription and no other one is left),
 :class:`StreamFatalError` (``4400``, ``4403``: never retried) and :class:`StreamReplacedError` (``4409``: a newer connection took
 over; reconnecting would take it back, so it is up to you: ``reconnect_on_replaced=True``).
@@ -52,15 +52,20 @@ import ssl as _ssl
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
+from functools import partial
 from types import TracebackType
+from uuid import UUID
 from urllib.parse import urlsplit, urlunsplit
 from typing import Any, Awaitable, Callable, Deque, Dict, Iterator, List, Literal, Optional, Protocol, Sequence, Set, Tuple, Union
 
+from traderspost._deadline import Abort, abortable
 from traderspost.exceptions import (
     APIConnectionError,
     APITimeoutError,
+    ApiError,
+    AuthenticationError,
     ConfigurationError,
     InvalidArgumentError,
     RateLimitError,
@@ -71,8 +76,12 @@ from traderspost.exceptions import (
     StreamSubscriptionRefusedError,
     TradersPostError,
 )
+from traderspost._guard import names
+from traderspost._options import _parse_retry_after
 from traderspost.models import StreamingSession
 from traderspost.stream_messages import (
+    StreamAccount,
+    AccessChanged,
     ErrorMessage,
     Goodbye,
     Hello,
@@ -108,6 +117,7 @@ Endpoint = Literal["market", "trading"]
 SUBPROTOCOL = "traderspost.v1"
 _CHANNELS = ("quotes", "orders", "positions")
 _FATAL = {4400: "protocol error", 4403: "access removed"}
+_CLOSE_TIMEOUT = 1.0  # the wait for a peer to answer a close: a silent one must not hold up a reconnect or ``close``
 _BACKOFF_BASE = 1.0
 _BACKOFF_CAP = 30.0
 _STABLE_AFTER = 30.0
@@ -272,13 +282,48 @@ def shared_async_opener(share: SessionShare, endpoint: str, clock: Optional["Clo
 
 
 def shared_opener(share: SessionShare, endpoint: str, clock: Optional["Clock"] = None) -> SessionOpener:
-    """A :data:`SessionOpener` for a stream of ``endpoint`` that takes its session from ``share``, on a worker thread."""
+    """A :data:`SessionOpener` for a stream of ``endpoint`` that takes its session from ``share``, on a thread of its own. Cancelling the
+    wait (closing the stream) cuts the request and leaves the thread, which a blocked token provider then does not hold the process with."""
     source: Clock = clock if clock is not None else _SystemClock()
 
     async def open_session() -> StreamingSession:
         monotonic, wall = source.monotonic(), source.time()
 
-        return await asyncio.get_running_loop().run_in_executor(None, share.take, endpoint, monotonic, wall)
+        loop = asyncio.get_running_loop()
+        opened: "asyncio.Future[StreamingSession]" = loop.create_future()
+        abort = Abort()
+
+        def settle(session: Optional[StreamingSession], error: Optional[BaseException]) -> None:
+            if opened.done():
+                return
+
+            if error is None:
+                assert session is not None
+                opened.set_result(session)
+            else:
+                opened.set_exception(error)
+
+        def take() -> None:
+            session, error = None, None
+
+            try:
+                with abortable(abort):
+                    session = share.take(endpoint, monotonic, wall)
+            except BaseException as raised:
+                error = raised
+
+            try:
+                loop.call_soon_threadsafe(settle, session, error)
+            except RuntimeError:
+                pass  # the loop is closed: nothing waits any more
+
+        threading.Thread(target=take, name="traderspost-session", daemon=True).start()
+
+        try:
+            return await opened
+        except asyncio.CancelledError:
+            abort.abort()
+            raise
 
     return open_session
 
@@ -297,7 +342,8 @@ def gateway_base(gateway_url: str) -> str:
         port = -1
 
     if scheme is None or not parts.hostname or port == -1 or parts.query or parts.fragment or parts.username or parts.password:
-        raise ConfigurationError(f'The gateway URL "{text}" is not a ws, wss, http or https address with a host (and optionally a path), without a query or credentials.')
+        # The URL is not repeated: it may hold a password.
+        raise ConfigurationError("The gateway URL is not a ws, wss, http or https address with a host (and optionally a path), without a query or credentials.")
 
     host = f"[{parts.hostname}]" if ":" in parts.hostname else parts.hostname
 
@@ -316,24 +362,82 @@ def move_to_gateway(session_url: str, gateway: Optional[str]) -> str:
     return urlunsplit((target.scheme, target.netloc, target.path + moved.path, moved.query, moved.fragment))
 
 
+class _Access:
+    """Which accounts the gateway has said may be streamed, so that one it took away is not asked for again: it refuses a whole
+    ``subscribe`` that names one, and that would end the stream."""
+
+    def __init__(self) -> None:
+        self._open: Set[Tuple[str, str]] = set()  # (account, mode) that may be streamed now
+        self._listed: Set[str] = set()  # listed by some ``hello`` or ``access.changed``: any other id is the gateway's to refuse
+
+    def greeted(self, accounts: Sequence["StreamAccount"]) -> Set[str]:
+        """Takes the accounts of a ``hello`` and answers those listed before that it leaves out."""
+        self._open = {(account.connection_account_id, str(account.mode)) for account in accounts}
+        here = {account for account, _ in self._open}
+        gone = self._listed - here
+        self._listed |= here
+
+        return gone
+
+    def changed(self, message: "AccessChanged") -> Set[str]:
+        """Takes an ``access.changed`` and answers the accounts of which no mode is left."""
+        for added in message.added:
+            self._open.add((added.connection_account_id, str(added.mode)))
+            self._listed.add(added.connection_account_id)
+
+        self._open -= {(removed.connection_account_id, str(removed.mode)) for removed in message.removed}
+
+        return {removed.connection_account_id for removed in message.removed} - {account for account, _ in self._open}
+
+
+def _record_id(value: str) -> str:
+    """A UUID lower-cased and hyphenated; anything else as it is, for the gateway to refuse."""
+    try:
+        return str(UUID(value))
+    except ValueError:
+        return value
+
+
 @dataclass(frozen=True)
 class Subscription:
-    """What to receive. Build one with :meth:`quotes` or :meth:`trading`."""
+    """What to receive. Build one with :meth:`quotes` or :meth:`trading`. Where a list of names is taken, one string is one name
+    (``"AAPL"`` is AAPL, not four letters). A list that is ``None`` is left out, which narrows nothing; an empty one (a filter that matched
+    nothing) is sent, and the gateway refuses it."""
 
     channels: Tuple[str, ...]
-    symbols: Tuple[str, ...] = ()
+    symbols: Optional[Tuple[str, ...]] = None
     accounts: Union[Literal["all"], Tuple[str, ...]] = "all"
-    sources: Tuple[str, ...] = ()
-    asset_classes: Tuple[str, ...] = ()
-    events: Tuple[str, ...] = ()
+    sources: Optional[Tuple[str, ...]] = None
+    asset_classes: Optional[Tuple[str, ...]] = None
+    events: Optional[Tuple[str, ...]] = None
     min_interval_ms: Optional[int] = None
+
+    def __post_init__(self) -> None:
+        for field in ("channels", "symbols", "accounts", "sources", "asset_classes", "events"):
+            value = getattr(self, field)
+
+            if not (field == "accounts" and value == "all"):
+                items = names(value, field)
+
+                if field == "accounts" and items is not None:  # as the REST calls send an id; the gateway compares it exactly
+                    items = tuple(_record_id(item) for item in items)
+
+                object.__setattr__(self, field, items)
+
+        interval = self.min_interval_ms
+
+        if interval is not None and (not isinstance(interval, int) or isinstance(interval, bool)):  # anything else cannot be written as JSON
+            raise InvalidArgumentError("min_interval_ms is a whole number of milliseconds (an int).")
+
+        if "quotes" in self.channels and not self.symbols:
+            raise InvalidArgumentError("A quotes subscription needs symbols.")
 
     @staticmethod
     def quotes(
-        symbols: Sequence[str],
+        symbols: Union[str, Sequence[str]],
         *,
-        accounts: Union[Literal["all"], Sequence[str]] = "all",
-        sources: Sequence[str] = (),
+        accounts: Union[str, Sequence[str]] = "all",
+        sources: Optional[Union[str, Sequence[str]]] = None,
         min_interval_ms: Optional[int] = None,
     ) -> "Subscription":
         """Quotes of ``symbols`` (``"AAPL"``, ``"BTC-USD"``) from your broker accounts and from TradersPost's ``sources`` (``"massive"``).
@@ -342,9 +446,9 @@ class Subscription:
         """
         return Subscription(
             ("quotes",),
-            symbols=tuple(symbols),
-            accounts=accounts if accounts == "all" else tuple(accounts),
-            sources=tuple(sources),
+            symbols=symbols,  # type: ignore[arg-type]
+            accounts=accounts,  # type: ignore[arg-type]
+            sources=sources,  # type: ignore[arg-type]
             min_interval_ms=min_interval_ms,
         )
 
@@ -353,47 +457,45 @@ class Subscription:
         *,
         orders: bool = True,
         positions: bool = True,
-        accounts: Union[Literal["all"], Sequence[str]] = "all",
-        asset_classes: Sequence[str] = (),
-        events: Sequence[str] = (),
+        accounts: Union[str, Sequence[str]] = "all",
+        asset_classes: Optional[Union[str, Sequence[str]]] = None,
+        events: Optional[Union[str, Sequence[str]]] = None,
     ) -> "Subscription":
         """Orders and/or positions of ``accounts`` (connection account ids), narrowed by ``asset_classes`` and, for orders, ``events``."""
         channels = tuple(name for name, wanted in (("orders", orders), ("positions", positions)) if wanted)
 
-        return Subscription(channels, accounts=accounts if accounts == "all" else tuple(accounts), asset_classes=tuple(asset_classes), events=tuple(events))
+        return Subscription(channels, accounts=accounts, asset_classes=asset_classes, events=events)  # type: ignore[arg-type]
 
     @staticmethod
     def of(
         channel: Optional[str] = None,
         *,
-        channels: Optional[Sequence[str]] = None,
-        symbols: Sequence[str] = (),
-        accounts: Union[Literal["all"], Sequence[str]] = "all",
-        sources: Sequence[str] = (),
-        asset_classes: Sequence[str] = (),
-        events: Sequence[str] = (),
+        channels: Optional[Union[str, Sequence[str]]] = None,
+        symbols: Optional[Union[str, Sequence[str]]] = None,
+        accounts: Union[str, Sequence[str]] = "all",
+        sources: Optional[Union[str, Sequence[str]]] = None,
+        asset_classes: Optional[Union[str, Sequence[str]]] = None,
+        events: Optional[Union[str, Sequence[str]]] = None,
         min_interval_ms: Optional[int] = None,
     ) -> "Subscription":
         """A subscription written as the protocol's ``subscribe`` command: ``Subscription.of("quotes", symbols=["AAPL"])`` or
         ``Subscription.of(channels=["orders", "positions"], accounts=[account_id])``. ``channel`` is one channel, ``channels`` several."""
-        if isinstance(channels, str):
-            channels = (channels,)
-        names = ((channel,) if channel is not None else ()) + (tuple(channels) if channels is not None else ())
+        wanted = ((channel,) if channel is not None else ()) + (names(channels, "channels") or ())
 
-        if not names:
+        if not wanted:
             raise InvalidArgumentError('A subscription needs a channel: "quotes", "orders" or "positions".')
 
-        unknown = [name for name in names if name not in _CHANNELS]
+        unknown = [name for name in wanted if name not in _CHANNELS]
         if unknown:
             raise InvalidArgumentError(f"Unknown channel {unknown[0]!r}: use \"quotes\" (market endpoint), \"orders\" or \"positions\" (trading endpoint).")
 
         return Subscription(
-            names,
-            symbols=tuple(symbols),
-            accounts="all" if accounts == "all" else tuple(accounts),
-            sources=tuple(sources),
-            asset_classes=tuple(asset_classes),
-            events=tuple(events),
+            wanted,
+            symbols=symbols,  # type: ignore[arg-type]
+            accounts=accounts,  # type: ignore[arg-type]
+            sources=sources,  # type: ignore[arg-type]
+            asset_classes=asset_classes,  # type: ignore[arg-type]
+            events=events,  # type: ignore[arg-type]
             min_interval_ms=min_interval_ms,
         )
 
@@ -401,15 +503,15 @@ class Subscription:
         """The ``subscribe`` command of the protocol."""
         command: Dict[str, Any] = {"op": "subscribe", "id": command_id, "channels": list(self.channels)}
 
-        if self.symbols:
+        if self.symbols is not None:
             command["symbols"] = list(self.symbols)
         if self.accounts != "all":
             command["accounts"] = list(self.accounts)
-        if self.sources:
+        if self.sources is not None:
             command["sources"] = list(self.sources)
-        if self.asset_classes:
+        if self.asset_classes is not None:
             command["asset_classes"] = list(self.asset_classes)
-        if self.events:
+        if self.events is not None:
             command["events"] = list(self.events)
         if self.min_interval_ms is not None:
             command["min_interval_ms"] = self.min_interval_ms
@@ -426,10 +528,14 @@ def websockets_connect(*, open_timeout: float = 10.0, max_size: int = 2**20, ssl
 
     async def connect(url: str, subprotocol: str, ticket: str) -> Socket:
         try:
-            from websockets.asyncio.client import connect as websockets_open
+            from websockets.asyncio.client import connect as websockets_open_following_redirects
             from websockets.exceptions import ConnectionClosed, InvalidHandshake, InvalidStatus, InvalidURI, WebSocketException
         except ImportError as error:
             raise ConfigurationError('Streaming needs the websockets library: pip install "traderspost[streaming]"') from error
+
+        class websockets_open(websockets_open_following_redirects):
+            def process_redirect(self, exc: Exception) -> Union[Exception, str]:
+                return exc  # followed, a redirect would hand the ticket to whatever host it names
 
         options: Dict[str, Any] = {}
 
@@ -443,12 +549,12 @@ def websockets_connect(*, open_timeout: float = 10.0, max_size: int = 2**20, ssl
                 additional_headers={"Authorization": f"Bearer {ticket}"},
                 max_size=max_size,
                 open_timeout=open_timeout,
+                close_timeout=_CLOSE_TIMEOUT,
                 ping_interval=None,  # the stream pings and watches the silence itself, as the protocol says
                 **options,
             )
         except InvalidStatus as refused:
-            after = refused.response.headers.get("Retry-After")
-            raise HandshakeError(refused.response.status_code, float(after) if after is not None and after.replace(".", "", 1).isdigit() else None) from None
+            raise HandshakeError(refused.response.status_code, _parse_retry_after(refused.response.headers.get("Retry-After"))) from None
         except InvalidURI as bad:
             raise ConfigurationError(f"The stream address {url!r} is not a WebSocket address: {bad}") from None
         except ConnectionClosed as closed:
@@ -547,6 +653,37 @@ class _Mailbox:
             return message
 
 
+# The gateway takes 20 commands at once and then 10 a second, refuses the rest and closes a socket that keeps asking. Under both, so that
+# a ping or a slow network costs nothing.
+_COMMAND_BURST = 15
+_COMMAND_EVERY = 0.125
+
+# One command still to be written: asked for it when its turn comes, so that it says what is wanted then. ``None``: no longer wanted.
+_Command = Callable[[], Optional[Dict[str, Any]]]
+
+
+class _Commands:
+    """The commands of one connection that wait to be written, and what that connection may still take: 15 at once, then one every 125 ms."""
+
+    def __init__(self, now: float) -> None:
+        self.queue: Deque[_Command] = deque()
+        self.lock = asyncio.Lock()  # one writes at a time, in the order of the queue
+        self.waiting = asyncio.Event()  # something is queued that could not be written yet
+        self.failed: Optional[Exception] = None  # what stopped the writing: it ends the stream
+        self._allowed = float(_COMMAND_BURST)
+        self._at = now
+
+    def delay(self, now: float) -> float:
+        """The seconds until one may be written, 0 when it may now."""
+        self._allowed = min(float(_COMMAND_BURST), self._allowed + (now - self._at) / _COMMAND_EVERY)
+        self._at = now
+
+        return 0.0 if self._allowed >= 1 - 1e-6 else (1 - self._allowed) * _COMMAND_EVERY
+
+    def spend(self) -> None:
+        self._allowed -= 1
+
+
 class _Ended(Exception):
     """The connection ended: what to do next."""
 
@@ -608,12 +745,23 @@ class Stream:
         if endpoint not in ("market", "trading"):
             raise ConfigurationError('The endpoint is "market" or "trading".')
 
+        if not (ping_interval > 0 and silence_timeout > 0):  # zero would ping without a pause, or call every connection silent
+            raise ConfigurationError("ping_interval and silence_timeout are positive numbers of seconds.")
+
         self._endpoint = endpoint
         self._subscriptions: List[Tuple[str, Subscription]] = []
         self._numbers = 0
         self._ids: Dict[str, str] = {}
         self._withdrawn: Set[str] = set()  # unsubscribed before the ``subscribed`` answer brought the id to unsubscribe
         self._refused: Set[str] = set()  # refused by the server on the current connection
+        self._access = _Access()
+        self._narrowed: Dict[str, Subscription] = {}  # what is sent in place of a subscription that lost an account
+        self._given_up: Dict[str, Subscription] = {}  # nothing of it is left: not held, and a refusal of it is still told
+        self._sent: Set[str] = set()  # some connection was sent it
+        self._queued: Set[str] = set()  # waits on this connection to be written
+        self._over: Set[str] = set()  # waits, has lost all it named, and is given up once written
+        self._awaiting: Set[str] = set()  # sent on this connection and not answered
+        self._resend: Set[str] = set()  # not answered when access.changed took one of its accounts
         self._open_session = open_session
         self._connect = connect or websockets_connect()
         self._clock: Clock = clock or _SystemClock()
@@ -630,8 +778,11 @@ class Stream:
         self._task: Optional["asyncio.Task[None]"] = None
         self._stopping: Optional[asyncio.Event] = None
         self._socket: Optional[Socket] = None
+        self._commands: Optional[_Commands] = None  # those of the current connection
+        self._ended = False  # no further connection: a later ``subscribe`` is refused
         self._ever_greeted = False  # some socket of this endpoint has said ``hello``
         self._greeted = False  # the socket has said ``hello``: only then is a new subscription sent at once
+        self._greeted_at: Optional[float] = None  # when the connection of this attempt said it
         self.close_code: Optional[int] = None
 
         for subscription in [subscriptions] if isinstance(subscriptions, Subscription) else subscriptions:
@@ -699,29 +850,33 @@ class Stream:
         /,
         *,
         channel: Optional[str] = None,
-        channels: Optional[Sequence[str]] = None,
-        symbols: Sequence[str] = (),
-        accounts: Union[Literal["all"], Sequence[str]] = "all",
-        sources: Sequence[str] = (),
-        asset_classes: Sequence[str] = (),
-        events: Sequence[str] = (),
+        channels: Optional[Union[str, Sequence[str]]] = None,
+        symbols: Optional[Union[str, Sequence[str]]] = None,
+        accounts: Union[str, Sequence[str]] = "all",
+        sources: Optional[Union[str, Sequence[str]]] = None,
+        asset_classes: Optional[Union[str, Sequence[str]]] = None,
+        events: Optional[Union[str, Sequence[str]]] = None,
         min_interval_ms: Optional[int] = None,
     ) -> Subscription:
-        """Adds a subscription: it is sent now when the socket is up, and again after every reconnect. Pass a :class:`Subscription`, or the
+        """Adds a subscription: it is sent when the socket is up, as soon as the connection may take another command, and again after every reconnect. Pass a :class:`Subscription`, or the
         protocol's own fields as keywords::
 
             await stream.subscribe(Subscription.quotes(["AAPL"]))
             await stream.subscribe(channel="quotes", symbols=["AAPL", "MSFT"], min_interval_ms=250)
             await stream.subscribe(channels=["orders", "positions"], accounts=[account_id])
 
-        Answers the :class:`Subscription`, which is what :meth:`unsubscribe` and :meth:`resync` take.
+        Answers the :class:`Subscription`, which is what :meth:`unsubscribe` and :meth:`resync` take. Once the stream has ended it raises
+        :class:`InvalidArgumentError`: make a new stream.
         """
+        if self._ended:
+            raise InvalidArgumentError("The stream has ended: make a new one with client.stream().")
+
         made = _subscription_of(subscription, channel, channels, symbols, accounts, sources, asset_classes, events, min_interval_ms)
         command_id = self._register(made)
         socket = self._socket
 
         if socket is not None and self._greeted:  # before ``hello`` it goes with the others when ``hello`` arrives
-            await socket.send(json.dumps(made.command(command_id)))
+            await self._send_subscription(socket, command_id)
 
         return made
 
@@ -734,22 +889,140 @@ class Stream:
 
                 if self._socket is not None:
                     if server_id is None:
-                        self._withdrawn.add(command_id)
+                        if command_id in self._awaiting:  # written and not answered; one that still waits is never written
+                            self._withdrawn.add(command_id)
                     else:
                         await self._unsubscribe_on(self._socket, command_id, server_id)
 
                 return
 
     async def _unsubscribe_on(self, socket: Socket, command_id: str, server_id: str) -> None:
-        await socket.send(json.dumps({"op": "unsubscribe", "id": f"u{command_id}", "subscription_id": server_id}))
+        await self._post(socket, lambda: {"op": "unsubscribe", "id": f"u{command_id}", "subscription_id": server_id})
+
+    async def _send(self, socket: Socket, command: Dict[str, Any]) -> None:
+        """Writes a command. A connection that is already gone is not the caller's error: the next ``recv`` says how it ended, and the
+        reconnect sends the subscriptions again."""
+        try:
+            await socket.send(json.dumps(command))
+        except (SocketClosed, OSError):
+            pass
+
+    async def _post(self, socket: Socket, command: _Command, *, first: bool = False) -> None:
+        """Queues a command of the connection and writes what may be written now. It never waits for the allowance: :meth:`_write` does."""
+        commands = self._commands
+
+        if commands is None:
+            return
+
+        if first:
+            commands.queue.appendleft(command)
+        else:
+            commands.queue.append(command)
+
+        await self._flush(socket, commands)
+
+    async def _flush(self, socket: Socket, commands: _Commands) -> None:
+        async with commands.lock:
+            while commands.queue and not commands.delay(self._clock.monotonic()):
+                try:
+                    command = commands.queue.popleft()()
+
+                    if command is not None:
+                        commands.spend()
+                        await self._send(socket, command)
+                except Exception as failed:  # never lose the commands behind it in silence: the stream ends with this error
+                    commands.failed = failed
+                    commands.queue.clear()
+
+                    try:
+                        await socket.close(1000)  # ends the read loop, which may be waiting for a message
+                    except (SocketClosed, OSError):
+                        pass
+
+        if commands.queue:
+            commands.waiting.set()
+
+    async def _write(self, socket: Socket, commands: _Commands) -> None:
+        """Writes the commands that had to wait, each as soon as the connection may take it."""
+        while True:
+            await commands.waiting.wait()
+            delay = commands.delay(self._clock.monotonic())
+
+            if delay:
+                await self._clock.sleep(delay)
+
+            commands.waiting.clear()
+            await self._flush(socket, commands)
+
+    def _subscribing(self, command_id: str) -> _Command:
+        """The ``subscribe`` of a subscription, which counts as sent only when it is written."""
+        self._queued.add(command_id)
+
+        def command() -> Optional[Dict[str, Any]]:
+            self._queued.discard(command_id)
+            subscription = next((held for held_id, held in self._subscriptions if held_id == command_id), None)
+
+            if subscription is None:
+                return None
+
+            self._sent.add(command_id)
+            self._awaiting.add(command_id)
+            written = self._narrowed.get(command_id, subscription).command(command_id)
+
+            if command_id in self._over:  # nothing of it is left: written as it was, for the refusal to say why, and not held
+                self._give_up([command_id])
+
+            return written
+
+        return command
+
+    async def _send_subscription(self, socket: Socket, command_id: str) -> None:
+        await self._post(socket, self._subscribing(command_id))
+
+    def _narrow(self, gone: Set[str]) -> List[str]:
+        """Takes the accounts of ``gone`` out of what is sent for each subscription a connection was sent, and answers the ids of
+        those with neither an account nor a source left: an empty list is refused, and no list means every account."""
+        over = []
+
+        for command_id, subscription in self._subscriptions:
+            current = self._narrowed.get(command_id, subscription)
+
+            if (command_id not in self._sent and command_id not in self._queued) or current.accounts == "all":
+                continue
+
+            kept = tuple(account for account in current.accounts if account not in gone)
+
+            if len(kept) == len(current.accounts):
+                continue
+
+            if kept or current.sources:
+                self._narrowed[command_id] = replace(current, accounts=kept or "all")
+            else:
+                over.append(command_id)
+
+            if command_id in self._awaiting:
+                self._resend.add(command_id)
+
+        return over
+
+    def _give_up(self, command_ids: List[str]) -> None:
+        for command_id, subscription in [entry for entry in self._subscriptions if entry[0] in command_ids]:
+            self._subscriptions.remove((command_id, subscription))
+            self._given_up[command_id] = subscription
 
     async def resync(self, subscription: Subscription) -> None:
         """Asks for new snapshots of an ``orders``/``positions`` subscription, after a gap in ``seq``."""
         for command_id, candidate in self._subscriptions:
-            server_id = self._ids.get(command_id)
+            if candidate is subscription and command_id in self._ids and self._socket is not None:
+                await self._post(self._socket, self._resyncing(command_id))
 
-            if candidate is subscription and server_id is not None and self._socket is not None:
-                await self._socket.send(json.dumps({"op": "resync", "id": f"r{command_id}", "subscription_id": server_id}))
+    def _resyncing(self, command_id: str) -> _Command:
+        def command() -> Optional[Dict[str, Any]]:
+            server_id = self._ids.get(command_id)  # gone once it is unsubscribed
+
+            return None if server_id is None else {"op": "resync", "id": f"r{command_id}", "subscription_id": server_id}
+
+        return command
 
     # -- the connection loop -------------------------------------------------------------------------------------------------
 
@@ -761,7 +1034,7 @@ class Stream:
 
         try:
             while not self._stopping.is_set():
-                started = self._clock.monotonic()
+                self._greeted_at = None
                 ended = await self._once()
                 connects += 1
 
@@ -774,13 +1047,16 @@ class Stream:
                 if fatal is not None:
                     raise StreamFatalError(f"{self._endpoint}: {fatal} ({ended.code})", close_code=ended.code, reason=ended.reason or None)
 
-                if ended.code == 4410:
+                # Idle: connect again while there is something to watch.
+                if ended.code == 4410 and all(command_id in self._refused for command_id, _ in self._subscriptions):
+                    self._ended = True  # before any await, so that no ``subscribe`` is accepted and never sent
                     break
 
                 if ended.code == 4409 and not self._reconnect_on_replaced:
                     raise StreamReplacedError(f"{self._endpoint}: a newer connection replaced this one (4409)", close_code=4409, reason="replaced")
 
-                if self._clock.monotonic() - started > _STABLE_AFTER:
+                # Counted from ``hello``: an attempt that only took long to fail was never up.
+                if self._greeted_at is not None and self._clock.monotonic() - self._greeted_at > _STABLE_AFTER:
                     attempt = 0
                     connects = 0
 
@@ -798,16 +1074,26 @@ class Stream:
         except BaseException as caught:  # the iterator re-raises it to the caller
             error = caught
         finally:
+            self._ended = True
             await self._release()
             await asyncio.shield(self._mailbox.finish(error))
 
-    def _delay(self, attempt: int, asked: float, jittered: bool) -> float:
-        """The wait before the next connection: the back-off, or what the server asked (a goodbye, with a jitter of up to 1.5 times it)."""
-        if asked > 0:
-            # never less than the base wait: a tiny ``reconnect_after_ms`` or ``Retry-After`` must not make a tight loop
-            return max(_BACKOFF_BASE, asked * (1 + self._random.random() * 1.5) if jittered else asked)
+    def _is_final(self, code: Optional[int]) -> bool:
+        """Whether a connection closed with ``code`` is the stream's last."""
+        return code in _FATAL or (code == 4409 and not self._reconnect_on_replaced)
 
-        return min(_BACKOFF_CAP, _BACKOFF_BASE * 2**attempt) + self._random.random() * _BACKOFF_BASE
+    def _delay(self, attempt: int, asked: float, jittered: bool) -> float:
+        """The wait before the next connection: the back-off, or what the server asked (a goodbye, with a jitter of up to 1.5 times it)
+        when that is longer. What the server asks never shortens the back-off, so a tiny ``reconnect_after_ms`` or ``Retry-After``
+        cannot make a tight loop."""
+        backoff = min(_BACKOFF_CAP, _BACKOFF_BASE * 2**attempt) + self._random.random() * _BACKOFF_BASE
+
+        if asked > 0:
+            wait = asked * (1 + self._random.random() * 1.5) if jittered else asked
+
+            return max(backoff, min(wait, _LONGEST_RETRY_AFTER))  # a server that asks for years must not stall the stream
+
+        return backoff
 
     async def _pause(self, seconds: float) -> bool:
         """Sleeps, unless the stream is closed first. Returns whether it slept the whole time."""
@@ -856,13 +1142,20 @@ class Stream:
                 self._unauthorized += 1  # a ticket can expire: one more try with a fresh session, then the stream ends
 
                 if self._unauthorized > 1:
-                    raise StreamFatalError(f"{self._endpoint}: the handshake was refused with HTTP 401 twice", close_code=4403) from None
+                    raise StreamFatalError(f"{self._endpoint}: the handshake was refused with HTTP 401 twice", close_code=4403, status=401) from None
             elif 400 <= refused.status < 500 and refused.status not in (408, 429):
                 raise StreamFatalError(
-                    f"{self._endpoint}: the handshake was refused with HTTP {refused.status}", close_code=4403 if refused.status == 403 else None
+                    f"{self._endpoint}: the handshake was refused with HTTP {refused.status}",
+                    close_code=4403 if refused.status == 403 else None,
+                    status=refused.status,
                 ) from None
 
-            return _Ended(None, cause=f"handshake HTTP {refused.status}", wait=min(refused.retry_after or 0.0, _LONGEST_RETRY_AFTER))
+            unauthorized = None
+
+            if refused.status == 401:  # the notice says it was authentication
+                unauthorized = AuthenticationError(f"{self._endpoint}: the handshake was refused with HTTP 401", status=401, retry_after=refused.retry_after)
+
+            return _Ended(None, cause=f"handshake HTTP {refused.status}", wait=min(refused.retry_after or 0.0, _LONGEST_RETRY_AFTER), error=unauthorized)
         except (RateLimitError, ServerError, APIConnectionError, APITimeoutError) as failed:
             if _untrusted_certificate(failed):  # no retry fixes a certificate the system does not trust
                 raise StreamFatalError(
@@ -879,19 +1172,33 @@ class Stream:
                 raise
 
             return _Ended(None, cause="session: the token provider failed", error=failed)
-        except TradersPostError:
-            raise
+        except ApiError as failed:
+            if not _may_answer_next_time(failed):
+                raise
+
+            return _Ended(None, cause=f"session: HTTP {failed.status} with no usable answer", error=failed)
 
         self._withdrawn.clear()
         self._greeted = False
         self._socket = socket
+        commands = self._commands = _Commands(self._clock.monotonic())  # each connection starts with its whole allowance
         logger.debug("%s stream connected", self._endpoint)
-        helpers: List["asyncio.Task[None]"] = []
+        helpers: List["asyncio.Task[None]"] = [asyncio.create_task(self._write(socket, commands))]
+
+        ended: Optional[_Ended] = None
 
         try:
-            return await self._serve(socket, helpers)
+            ended = await self._serve(socket, helpers)
+
+            return ended
         finally:
+            # An error or a final close code ends the stream, and the awaits below let the caller run: mark it first, so that no
+            # ``subscribe`` is accepted and never sent.
+            if ended is None or commands.failed is not None or self._is_final(ended.code):
+                self._ended = True
+
             self._socket = None
+            self._commands = None
 
             for helper in helpers:
                 helper.cancel()
@@ -901,6 +1208,9 @@ class Stream:
                 await asyncio.shield(socket.close(1000))
             except (Exception, asyncio.CancelledError):
                 pass
+
+            if commands.failed is not None:
+                raise commands.failed
 
     async def _serve(self, socket: Socket, helpers: List["asyncio.Task[None]"]) -> _Ended:
         assert self._mailbox is not None
@@ -924,7 +1234,7 @@ class Stream:
 
                 try:
                     document = json.loads(frame)
-                except ValueError:
+                except (ValueError, RecursionError):
                     document = None
 
                 if not isinstance(document, dict):
@@ -937,29 +1247,48 @@ class Stream:
                     if not isinstance(message, Hello):
                         return _Ended(None, cause="the first message was not hello")
                     greeted = True
+                    self._greeted_at = self._clock.monotonic()
                     self._unauthorized = 0
-                    await self._subscribe_all(socket)
+                    await self._subscribe_all(socket, message)
 
                 if isinstance(message, (Hello, Reauthorized)):
                     if renewal is not None:
                         renewal.cancel()
                         helpers.remove(renewal)
-                    renewal = asyncio.create_task(self._renew(socket, message.expires_at))
-                    helpers.append(renewal)
+                        renewal = None
+                    if message.expires_at is not None and message.expires_at.timestamp() > self._clock.time():  # else the gateway closes the socket
+                        renewal = asyncio.create_task(self._renew(socket, message.expires_at))
+                        helpers.append(renewal)
                 elif isinstance(message, Goodbye) and message.reconnect_after_ms:
                     state.wait = message.reconnect_after_ms / 1000
+                elif isinstance(message, AccessChanged):
+                    # The gateway has narrowed what it holds and does not widen it again: a reconnect sends it narrowed the same way.
+                    over = self._narrow(self._access.changed(message))
+                    self._over.update(command_id for command_id in over if command_id in self._queued)  # written first, as it was
+                    self._give_up([command_id for command_id in over if command_id not in self._queued])
+                elif isinstance(message, ErrorMessage) and message.code == "not_found" and message.id in self._resend:
+                    # The subscribe reached the gateway after the change: it is sent once more, narrowed.
+                    self._resend.discard(message.id)
+
+                    await self._send_subscription(socket, message.id)
+
+                    continue
                 elif isinstance(message, Subscribed) and message.id is not None:
+                    self._awaiting.discard(message.id)
+                    self._resend.discard(message.id)
+
                     if message.id in self._withdrawn:
                         self._withdrawn.discard(message.id)
 
-                        try:
-                            await self._unsubscribe_on(socket, message.id, message.subscription_id)
-                        except (SocketClosed, OSError):
-                            pass  # the next ``recv`` says the socket is gone
+                        await self._unsubscribe_on(socket, message.id, message.subscription_id)
                     else:
                         self._ids[message.id] = message.subscription_id
 
                 refusal = self._refusal(message) if isinstance(message, ErrorMessage) else None
+
+                if refusal is not None:
+                    self._ended = True  # before ``_deliver``, which waits while the queue is full
+
                 await self._deliver(state, message)
 
                 if refusal is not None:
@@ -970,7 +1299,7 @@ class Stream:
 
     def _refusal(self, message: ErrorMessage) -> Optional[StreamSubscriptionRefusedError]:
         """The error that ends the stream when ``message`` refuses a subscribe and no subscription is left, else ``None``."""
-        refused = next((subscription for command_id, subscription in self._subscriptions if command_id == message.id), None)
+        refused = next((subscription for command_id, subscription in self._subscriptions if command_id == message.id), self._given_up.get(str(message.id)))
 
         if refused is None:  # it answers another command, or a subscription that was unsubscribed meanwhile
             return None
@@ -999,22 +1328,34 @@ class Stream:
             state.blocked = False
             state.seen = self._clock.monotonic()
 
-    async def _subscribe_all(self, socket: Socket) -> None:
+    async def _subscribe_all(self, socket: Socket, hello: Hello) -> None:
         self._ids.clear()
         self._refused.clear()
+        self._given_up.clear()
+        self._awaiting.clear()
+        self._resend.clear()
+        self._queued.clear()
+        self._over.clear()
+        self._over.update(self._narrow(self._access.greeted(hello.accounts)))  # what was taken away while disconnected
         subscriptions = list(self._subscriptions)
         self._ever_greeted = True
         self._greeted = True  # from here ``subscribe`` sends its own: it is not in the list taken above
 
-        for command_id, subscription in subscriptions:
-            await socket.send(json.dumps(subscription.command(command_id)))
+        if self._commands is not None:
+            self._commands.queue.extend(self._subscribing(command_id) for command_id, _ in subscriptions)
+            await self._flush(socket, self._commands)
 
     async def _keepalive(self, socket: Socket, state: "_Link") -> None:
         """A JSON ping every ``ping_interval``; a socket that was silent for ``silence_timeout`` is dead and is closed."""
         number = 0
+        ping_at = self._clock.monotonic() + self._ping_interval
 
         while True:
-            await self._clock.sleep(self._ping_interval)
+            # Wake for whichever comes first: the next ping, or the moment the socket has been silent too long.
+            # While the consumer is behind nothing is read, so look again a silence later.
+            heard = self._clock.monotonic() if state.blocked else state.seen
+            wake = min(ping_at, heard + self._silence_timeout)
+            await self._clock.sleep(max(wake - self._clock.monotonic(), 0.01))
 
             if not state.blocked and self._clock.monotonic() - state.seen >= self._silence_timeout:
                 state.silent = True
@@ -1023,6 +1364,10 @@ class Stream:
 
                 return
 
+            if self._clock.monotonic() < ping_at:
+                continue
+
+            ping_at = self._clock.monotonic() + self._ping_interval
             number += 1
 
             try:
@@ -1033,7 +1378,7 @@ class Stream:
     async def _renew(self, socket: Socket, expires_at: datetime) -> None:
         """Opens a new session shortly before this one ends and hands this endpoint's new ticket to the socket."""
         left = expires_at.timestamp() - self._clock.time()
-        # Never sooner than half the life left: a session shorter than ``renew_before``, or a clock ahead, must not renew in a loop.
+        # Never sooner than half the life left: a session shorter than ``renew_before`` must not renew in a loop.
         await self._clock.sleep(max(left - self._renew_before, left / 2, _MIN_RENEW_WAIT))
 
         while True:
@@ -1044,13 +1389,17 @@ class Stream:
                 endpoint = getattr(session.endpoints, self._endpoint, None)
 
                 if endpoint is not None:
-                    await socket.send(json.dumps({"op": "reauthorize", "id": "r1", "ticket": endpoint.ticket}))
+                    renewal = {"op": "reauthorize", "id": "r1", "ticket": endpoint.ticket}
+                    await self._post(socket, partial(dict, renewal), first=True)  # before the subscriptions that wait: the session ends on time
 
                 return
             except (RateLimitError, ServerError, APIConnectionError, APITimeoutError) as failed:
                 pause = max(pause, min(getattr(failed, "retry_after", None) or 0.0, _LONGEST_RETRY_AFTER))  # try again later, as late as the API asked
             except ConfigurationError as failed:
                 if not getattr(failed, "from_token_provider", False):
+                    return
+            except ApiError as failed:
+                if not _may_answer_next_time(failed):
                     return
             except (TradersPostError, SocketClosed, OSError):
                 return  # a refusal a retry cannot fix, or a socket that is gone: the session ends on its own and the loop reconnects
@@ -1073,6 +1422,11 @@ def _missing_endpoint(endpoint: str) -> str:
     return f"The session has no {endpoint} endpoint: the token has no stream:market scope."
 
 
+def _may_answer_next_time(error: ApiError) -> bool:
+    """Whether a session request is worth repeating: the API timed out (408), or said yes with an answer that could not be read."""
+    return error.status == 408 or (error.status is not None and 200 <= error.status < 300)
+
+
 def _untrusted_certificate(error: BaseException) -> bool:
     """Whether a failed request failed because the server's certificate is not trusted: the TLS error is somewhere in the chain of causes."""
     seen: List[int] = []
@@ -1083,7 +1437,7 @@ def _untrusted_certificate(error: BaseException) -> bool:
             return True
 
         seen.append(id(current))
-        current = current.__cause__ or current.__context__
+        current = current.__cause__  # not ``__context__``: that can be an error the caller was handling, which is not this call's
 
     return False
 
@@ -1091,16 +1445,16 @@ def _untrusted_certificate(error: BaseException) -> bool:
 def _subscription_of(
     subscription: Optional[Subscription],
     channel: Optional[str],
-    channels: Optional[Sequence[str]],
-    symbols: Sequence[str],
-    accounts: Union[Literal["all"], Sequence[str]],
-    sources: Sequence[str],
-    asset_classes: Sequence[str],
-    events: Sequence[str],
+    channels: Optional[Union[str, Sequence[str]]],
+    symbols: Optional[Union[str, Sequence[str]]],
+    accounts: Union[str, Sequence[str]],
+    sources: Optional[Union[str, Sequence[str]]],
+    asset_classes: Optional[Union[str, Sequence[str]]],
+    events: Optional[Union[str, Sequence[str]]],
     min_interval_ms: Optional[int],
 ) -> Subscription:
     """The subscription of ``subscribe``: the object, or the one the keywords describe (not both)."""
-    given = bool(channel is not None or channels is not None or symbols or accounts != "all" or sources or asset_classes or events or min_interval_ms is not None)
+    given = accounts != "all" or any(value is not None for value in (channel, channels, symbols, sources, asset_classes, events, min_interval_ms))
 
     if subscription is not None:
         if given:
@@ -1133,7 +1487,7 @@ def _reconnect_after(reason: str) -> float:
         document = json.loads(reason)
 
         return float(document.get("reconnect_after_ms", 0)) / 1000 if isinstance(document, dict) else 0.0
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, RecursionError):
         return 0.0
 
 
@@ -1143,7 +1497,8 @@ class SyncStream:
     It runs the stream on an event loop in a background thread. Close it (or leave the ``with``) to stop the thread.
     """
 
-    def __init__(self, build: Callable[[asyncio.AbstractEventLoop], Stream]) -> None:
+    def __init__(self, build: Callable[[asyncio.AbstractEventLoop], Stream], *, on_close: Optional[Callable[["SyncStream"], None]] = None) -> None:
+        self._on_close = on_close
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(target=self._loop.run_forever, name="traderspost-stream", daemon=True)
         self._thread.start()
@@ -1189,15 +1544,18 @@ class SyncStream:
         /,
         *,
         channel: Optional[str] = None,
-        channels: Optional[Sequence[str]] = None,
-        symbols: Sequence[str] = (),
-        accounts: Union[Literal["all"], Sequence[str]] = "all",
-        sources: Sequence[str] = (),
-        asset_classes: Sequence[str] = (),
-        events: Sequence[str] = (),
+        channels: Optional[Union[str, Sequence[str]]] = None,
+        symbols: Optional[Union[str, Sequence[str]]] = None,
+        accounts: Union[str, Sequence[str]] = "all",
+        sources: Optional[Union[str, Sequence[str]]] = None,
+        asset_classes: Optional[Union[str, Sequence[str]]] = None,
+        events: Optional[Union[str, Sequence[str]]] = None,
         min_interval_ms: Optional[int] = None,
     ) -> Subscription:
         """Like :meth:`Stream.subscribe`: a :class:`Subscription`, or ``channel="quotes", symbols=[...]`` as keywords. Answers the subscription."""
+        if self._closed:
+            raise InvalidArgumentError("The stream has ended: make a new one with client.stream().")
+
         made: Subscription = self._call(
             self._stream.subscribe(
                 subscription,
@@ -1235,6 +1593,9 @@ class SyncStream:
 
             if not self._thread.is_alive():
                 self._loop.close()
+
+            if self._on_close is not None:
+                self._on_close(self)
 
 
 async def _wrap(awaitable: Awaitable[Any]) -> Any:
