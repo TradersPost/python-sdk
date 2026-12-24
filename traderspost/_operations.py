@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, AsyncIterator, Callable, Iterator, Mapping, Optional, Sequence, Union
+from typing import Any, AsyncIterator, Awaitable, Callable, Iterator, Mapping, Optional, Sequence, Union
 from uuid import UUID
 
 from traderspost._generated.api.account_api import AccountApi
@@ -438,7 +438,7 @@ def _unexpected(operation: str) -> TradersPostError:
 
 
 class Account:
-    """The "Account" operations: `client.account.list()`."""
+    """The "Account" operations: `client.account`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = AccountApi(transport)
@@ -453,7 +453,7 @@ class Account:
 
         Args:
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -461,7 +461,7 @@ class Account:
 
 
 class AsyncAccount:
-    """The "Account" operations as coroutines: `await client.account.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Account" operations as coroutines, `client.account` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Account) -> None:
         self._sync = sync
@@ -469,21 +469,21 @@ class AsyncAccount:
     def __repr__(self) -> str:
         return "<AsyncAccount>"
 
-    async def get(self, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AccountDetails:
+    async def get(self, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AccountDetails:
         """Get the account
 
         The account the credential was granted for.  Needs the `read:account` scope.
 
         Args:
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Brokers:
-    """The "Brokers" operations: `client.brokers.list()`."""
+    """The "Brokers" operations: `client.brokers`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = BrokersApi(transport)
@@ -499,7 +499,7 @@ class Brokers:
         Args:
             broker_id: The id of the broker.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "broker_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -514,7 +514,7 @@ class Brokers:
             broker_id: The id of the broker.
             asset_class: Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "broker_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -529,7 +529,7 @@ class Brokers:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -545,7 +545,7 @@ class Brokers:
         Args:
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -559,7 +559,7 @@ class Brokers:
 
 
 class AsyncBrokers:
-    """The "Brokers" operations as coroutines: `await client.brokers.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Brokers" operations as coroutines, `client.brokers` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Brokers) -> None:
         self._sync = sync
@@ -567,7 +567,7 @@ class AsyncBrokers:
     def __repr__(self) -> str:
         return "<AsyncBrokers>"
 
-    async def get(self, broker_id: str, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Broker:
+    async def get(self, broker_id: str, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Broker:
         """Get a broker
 
         One broker or prop firm the account can connect. `{id}` is the `id` of the broker or its `slug` (`alpaca`), whatever the case.  Needs the `read:account` scope.
@@ -575,12 +575,12 @@ class AsyncBrokers:
         Args:
             broker_id: The id of the broker.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, broker_id=broker_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get_capabilities(self, broker_id: str, *, asset_class: Optional[AssetClass] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> BrokerCapabilities:
+    async def get_capabilities(self, broker_id: str, *, asset_class: Optional[AssetClass] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> BrokerCapabilities:
         """Get what a broker supports
 
         The order types, time in force values, order classes, bracket and trailing stop support, extended hours, options, index options and futures support, shorting, fractional quantity and quotes of a broker that can be connected to the account (`{id}` is its `id` or its `slug`), so an order can be built to fit it. Send `asset_class` to narrow them to one asset class. A new order through the API is sent as simple, bracket or oto, whatever else `order_classes` lists.  Needs the `read:account` scope.
@@ -589,12 +589,12 @@ class AsyncBrokers:
             broker_id: The id of the broker.
             asset_class: Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get_capabilities, broker_id=broker_id, asset_class=asset_class, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, *, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> BrokerList:
+    async def list(self, *, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> BrokerList:
         """List brokers
 
         The brokers and prop firms the account can connect, most popular first (by the number of connections to each, then by id), with the modes, platforms and asset classes of each. See `GET /v1/brokers/{id}/capabilities` for what a broker supports when it places orders.  Needs the `read:account` scope.
@@ -603,12 +603,12 @@ class AsyncBrokers:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, *, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Broker]:
+    async def list_all(self, *, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Broker]:
         """List brokers, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -618,7 +618,7 @@ class AsyncBrokers:
         Args:
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -633,7 +633,7 @@ class AsyncBrokers:
 
 
 class ConnectionAccounts:
-    """The "Connection accounts" operations: `client.connection_accounts.list()`."""
+    """The "Connection accounts" operations: `client.connection_accounts`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = ConnectionAccountsApi(transport)
@@ -651,7 +651,7 @@ class ConnectionAccounts:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -672,7 +672,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -691,7 +691,7 @@ class ConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -711,7 +711,7 @@ class ConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -731,7 +731,7 @@ class ConnectionAccounts:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -752,7 +752,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -771,7 +771,7 @@ class ConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -791,7 +791,7 @@ class ConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -811,7 +811,7 @@ class ConnectionAccounts:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -832,7 +832,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -851,7 +851,7 @@ class ConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -871,7 +871,7 @@ class ConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -890,7 +890,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -905,7 +905,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -924,7 +924,7 @@ class ConnectionAccounts:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -944,7 +944,7 @@ class ConnectionAccounts:
             broker: Only the accounts of this broker, by its slug from `GET /v1/brokers`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -966,7 +966,7 @@ class ConnectionAccounts:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -987,7 +987,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1006,7 +1006,7 @@ class ConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1026,7 +1026,7 @@ class ConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1046,7 +1046,7 @@ class ConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1067,7 +1067,7 @@ class ConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1087,7 +1087,7 @@ class ConnectionAccounts:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             probe: True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1095,7 +1095,7 @@ class ConnectionAccounts:
 
 
 class AsyncConnectionAccounts:
-    """The "Connection accounts" operations as coroutines: `await client.connection_accounts.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Connection accounts" operations as coroutines, `client.connection_accounts` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: ConnectionAccounts) -> None:
         self._sync = sync
@@ -1103,7 +1103,7 @@ class AsyncConnectionAccounts:
     def __repr__(self) -> str:
         return "<AsyncConnectionAccounts>"
 
-    async def delete(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> DeleteResult:
+    async def delete(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> DeleteResult:
         """Delete a connection account
 
         Deletes the connection account, and with it the connection record behind it. Send `mode` (paper or live) as a query parameter only for an id of a legacy connection that has both. An account with an entry lock cannot be deleted. This cannot be undone. Deleting one mode of an account whose connection record still holds both modes (a legacy record) deletes the whole record, so the account of the other mode goes too, so it needs the trading write scope of every mode the record holds. It needs `write:config` and the trading write scope (`write:trading:paper`, `write:trading:live`) of each side it would stop, as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1113,12 +1113,12 @@ class AsyncConnectionAccounts:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete, account_id=account_id, mode=mode, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountDeletePreview:
+    async def preview_delete(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountDeletePreview:
         """Preview: Delete a connection account
 
         Nothing is changed: this answers what delete would do.
@@ -1129,12 +1129,12 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete, account_id=account_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def delete_many(self, body: ConnectionAccountsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> DeleteManyResult:
+    async def delete_many(self, body: ConnectionAccountsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> DeleteManyResult:
         """Delete several connection accounts
 
         Deletes up to 100 connection accounts, named by `accounts`, each `{ id, mode? }`: `mode` (paper or live) is needed only for an id of a legacy connection that holds both (422 `mode_required`, listing every account that lacks it), and a mode the connection cannot trade in is 422 `invalid_mode`. The accounts that are not on the account are listed in `not_found`; if any has an entry lock, none is deleted; when none is on the account the call is a 404. The answer lists the ids deleted in `succeeded` and the ids that are not on the account in `not_found`. Deleting one mode of an account whose connection record still holds both modes (a legacy record) deletes the whole record, so the account of the other mode goes too, so it needs the trading write scope of every mode the record holds. It needs `write:config` and the trading write scope (`write:trading:paper`, `write:trading:live`) of each side it would stop, as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1143,12 +1143,12 @@ class AsyncConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete_many(self, body: ConnectionAccountsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountDeletePreview:
+    async def preview_delete_many(self, body: ConnectionAccountsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountDeletePreview:
         """Preview: Delete several connection accounts
 
         Nothing is changed: this answers what delete_many would do.
@@ -1158,12 +1158,12 @@ class AsyncConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def disable(self, account_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[ConnectionAccountModeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountToggleResult:
+    async def disable(self, account_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[ConnectionAccountModeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountToggleResult:
         """Disable a connection account
 
         Turns the account off for its mode. Send `mode` (paper or live) only for an id of a legacy connection that has both. Needs `write:config` and the trading write scope of its mode (`write:trading:paper` or `write:trading:live`), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1173,12 +1173,12 @@ class AsyncConnectionAccounts:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable, account_id=account_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_disable(self, account_id: Union[str, UUID], *, body: Optional[ConnectionAccountModeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountTogglePreview:
+    async def preview_disable(self, account_id: Union[str, UUID], *, body: Optional[ConnectionAccountModeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountTogglePreview:
         """Preview: Disable a connection account
 
         Nothing is changed: this answers what disable would do.
@@ -1189,12 +1189,12 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def disable_many(self, body: ConnectionAccountsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountToggleManyResult:
+    async def disable_many(self, body: ConnectionAccountsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountToggleManyResult:
         """Disable several connection accounts
 
         Turns off up to 100 connection accounts, named by `accounts`, each `{ id, mode? }`: `mode` (paper or live) is needed only for an id of a legacy connection that holds both (422 `mode_required`, listing every account that lacks it), and a mode the connection cannot trade in is 422 `invalid_mode`. The accounts that are not on the account are listed in `not_found` and the others are changed; when none is on the account the call is a 404. Each account is named by its `id` and `mode` in the result. Needs `write:config` and the trading write scope of each mode the accounts are in (`write:trading:paper`, `write:trading:live`), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1203,12 +1203,12 @@ class AsyncConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_disable_many(self, body: ConnectionAccountsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountTogglePreview:
+    async def preview_disable_many(self, body: ConnectionAccountsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountTogglePreview:
         """Preview: Disable several connection accounts
 
         Nothing is changed: this answers what disable_many would do.
@@ -1218,12 +1218,12 @@ class AsyncConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def enable(self, account_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[ConnectionAccountModeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountToggleResult:
+    async def enable(self, account_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[ConnectionAccountModeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountToggleResult:
         """Enable a connection account
 
         Turns the account on for its mode. Send `mode` (paper or live) only for an id of a legacy connection that has both; otherwise it is the one the connection trades in. Needs the write scope of that mode, and the account's plan must allow another enabled broker account.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1233,12 +1233,12 @@ class AsyncConnectionAccounts:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable, account_id=account_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_enable(self, account_id: Union[str, UUID], *, body: Optional[ConnectionAccountModeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountTogglePreview:
+    async def preview_enable(self, account_id: Union[str, UUID], *, body: Optional[ConnectionAccountModeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountTogglePreview:
         """Preview: Enable a connection account
 
         Nothing is changed: this answers what enable would do.
@@ -1249,12 +1249,12 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def enable_many(self, body: ConnectionAccountsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountToggleManyResult:
+    async def enable_many(self, body: ConnectionAccountsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountToggleManyResult:
         """Enable several connection accounts
 
         Turns on up to 100 connection accounts, named by `accounts`, each `{ id, mode? }`: `mode` (paper or live) is needed only for an id of a legacy connection that holds both (422 `mode_required`, listing every account that lacks it), and a mode the connection cannot trade in is 422 `invalid_mode`. Needs the write scope of each mode they switch on. The accounts that are not on the account are listed in `not_found` and the others are changed; when none is on the account the call is a 404. Each account is named by its `id` and `mode` in the result.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1263,12 +1263,12 @@ class AsyncConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_enable_many(self, body: ConnectionAccountsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountTogglePreview:
+    async def preview_enable_many(self, body: ConnectionAccountsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountTogglePreview:
         """Preview: Enable several connection accounts
 
         Nothing is changed: this answers what enable_many would do.
@@ -1278,12 +1278,12 @@ class AsyncConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccount:
+    async def get(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccount:
         """Get a connection account
 
         One broker account of the account, enabled or not. Send `mode` (paper or live) only for an id of a legacy connection that has both.  Needs the `read:trading` scope.
@@ -1292,12 +1292,12 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, account_id=account_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get_broker_account(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> BrokerAccount:
+    async def get_broker_account(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> BrokerAccount:
         """Get the broker account
 
         The broker's own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: `cash` for a broker that does not report cash, `buying_power` for one that does not report buying power. A broker that reports neither is a 422.  Needs the `read:trading` scope.
@@ -1306,12 +1306,12 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get_broker_account, account_id=account_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, *, connection_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, name: Optional[str] = None, broker: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionAccountList:
+    async def list(self, *, connection_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, name: Optional[str] = None, broker: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionAccountList:
         """List connection accounts
 
         The broker accounts of the account you can select for trading, enabled or not. An account is addressed by its `id` and a `mode` (`connection_id` is the connection, the broker login, it belongs to): a legacy connection that trades both a paper and a live account is two accounts with the same `id` and different `mode`. Narrow them with `connection_id`, `mode`, `name` and `broker` (a slug from `GET /v1/brokers`) (the filters are applied before the page is cut, so a page holds exactly `limit` accounts until the last). No credential or token of a connection is ever part of an account.  Needs the `read:trading` scope.
@@ -1324,12 +1324,12 @@ class AsyncConnectionAccounts:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, connection_id=connection_id, mode=mode, name=name, broker=broker, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, *, connection_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, name: Optional[str] = None, broker: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[ConnectionAccount]:
+    async def list_all(self, *, connection_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, name: Optional[str] = None, broker: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[ConnectionAccount]:
         """List connection accounts, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -1343,7 +1343,7 @@ class AsyncConnectionAccounts:
             broker: Only the accounts of this broker, by its slug from `GET /v1/brokers`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -1356,7 +1356,7 @@ class AsyncConnectionAccounts:
                 return
             cursor = next_cursor
 
-    async def lock(self, account_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[LockConnectionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LockResult:
+    async def lock(self, account_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[LockConnectionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LockResult:
         """Lock the entries of a connection account
 
         Sets an entry lock on one connection account until the time the lock ends. The id is the id of the account as `GET /v1/connection-accounts` shows it: the id of a connection record locks the whole connection, the id of one account of a connection that holds several locks only that account and leaves its siblings open (the answer says so). No mode is needed. It needs the `write:config` scope and the trading write scope of every side (`write:trading:paper`, `write:trading:live`) the locked connection accounts trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is `unchanged`, and an id that is not on the account (or belongs to another one) is listed in `not_found` while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with `duration` (15, 30 or 60 minutes from now, or `session`) or with `until` (an RFC 3339 time, at most 30 days ahead), not both. With `preview_lock` it shows what would be locked and locks nothing. To stop trading for the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`, not `DELETE /v1/connection-accounts/{id}/orders`, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: `write:config` and `write:trading:paper`; `write:config` and `write:trading:live`; `write:config` and `write:trading:paper` and `write:trading:live`.
@@ -1366,12 +1366,12 @@ class AsyncConnectionAccounts:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.lock, account_id=account_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_lock(self, account_id: Union[str, UUID], *, body: Optional[LockConnectionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LockPreview:
+    async def preview_lock(self, account_id: Union[str, UUID], *, body: Optional[LockConnectionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LockPreview:
         """Preview: Lock the entries of a connection account
 
         Nothing is changed: this answers what lock would do.
@@ -1382,12 +1382,12 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_lock, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def lock_many(self, body: LockConnectionsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LockResult:
+    async def lock_many(self, body: LockConnectionsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LockResult:
         """Lock the entries of several connection accounts
 
         Sets an entry lock on up to 100 connection accounts until the time the lock ends. An id of a connection record locks the whole connection, the id of one account of a connection that holds several locks only that account. It needs the `write:config` scope and the trading write scope of every side (`write:trading:paper`, `write:trading:live`) the locked connection accounts trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is `unchanged`, and an id that is not on the account (or belongs to another one) is listed in `not_found` while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with `duration` (15, 30 or 60 minutes from now, or `session`) or with `until` (an RFC 3339 time, at most 30 days ahead), not both. With `preview_lock_many` it shows what would be locked and locks nothing. To stop trading for the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`, not `DELETE /v1/connection-accounts/{id}/orders`, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: `write:config` and `write:trading:paper`; `write:config` and `write:trading:live`; `write:config` and `write:trading:paper` and `write:trading:live`.
@@ -1396,12 +1396,12 @@ class AsyncConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.lock_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_lock_many(self, body: LockConnectionsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LockPreview:
+    async def preview_lock_many(self, body: LockConnectionsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LockPreview:
         """Preview: Lock the entries of several connection accounts
 
         Nothing is changed: this answers what lock_many would do.
@@ -1411,12 +1411,12 @@ class AsyncConnectionAccounts:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_lock_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def reset(self, account_id: Union[str, UUID], body: ResetConnectionAccountInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionReset:
+    async def reset(self, account_id: Union[str, UUID], body: ResetConnectionAccountInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionReset:
         """Reset a TradersPost paper account
 
         Resets the balance of a TradersPost paper account to `reset_amount`, and with `reset_positions` and `reset_orders` also deletes its open positions and its order history. **It cannot be undone.** Only a TradersPost paper account can be reset: the account of any other broker is a 422 `not_traderspost_paper`. With `preview_reset` it shows what would be reset, with the amount the account is worth now as `suggested_reset_amount`, and changes nothing. It needs the `write:config` scope, because it changes a paper account and never reaches a broker.  Needs the `write:config` scope.
@@ -1426,12 +1426,12 @@ class AsyncConnectionAccounts:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.reset, account_id=account_id, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_reset(self, account_id: Union[str, UUID], body: ResetConnectionAccountInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionResetPreview:
+    async def preview_reset(self, account_id: Union[str, UUID], body: ResetConnectionAccountInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionResetPreview:
         """Preview: Reset a TradersPost paper account
 
         Nothing is changed: this answers what reset would do.
@@ -1442,12 +1442,12 @@ class AsyncConnectionAccounts:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_reset, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def verify(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, probe: Optional[bool] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionVerification:
+    async def verify(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, probe: Optional[bool] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionVerification:
         """Verify a connection account
 
         Checks the account: the saved health of its connection, and, unless `probe=false`, what opening a session at the broker and reading the account finds (which counts against the broker read rate limit). A broker that cannot be reached is a finding, not an error: `probe.reachable` is false and `probe.error` says why, with secrets filtered out. `permissions.account` is what the broker said about the account (the account number is masked) and is null when the broker was not probed or could not be reached; `permissions.connection_asset_classes` is what the connection saved for the mode. `next_steps` are codes: `reconnect`, `resolve_trading_block` and `check_buying_power`.  Needs the `read:trading` scope.
@@ -1457,14 +1457,14 @@ class AsyncConnectionAccounts:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             probe: True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.verify, account_id=account_id, mode=mode, probe=probe, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Connections:
-    """The "Connections" operations: `client.connections.list()`."""
+    """The "Connections" operations: `client.connections`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = ConnectionsApi(transport)
@@ -1481,7 +1481,7 @@ class Connections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1501,7 +1501,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1520,7 +1520,7 @@ class Connections:
             connection_id: The id of the connection.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1540,7 +1540,7 @@ class Connections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1559,7 +1559,7 @@ class Connections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1579,7 +1579,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1598,7 +1598,7 @@ class Connections:
             connection_id: The id of the connection.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1618,7 +1618,7 @@ class Connections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1637,7 +1637,7 @@ class Connections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1657,7 +1657,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1676,7 +1676,7 @@ class Connections:
             connection_id: The id of the connection.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1696,7 +1696,7 @@ class Connections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1715,7 +1715,7 @@ class Connections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1735,7 +1735,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1753,7 +1753,7 @@ class Connections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1771,7 +1771,7 @@ class Connections:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1790,7 +1790,7 @@ class Connections:
             enabled: True for the connections that are enabled, false for the ones that are not.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -1812,7 +1812,7 @@ class Connections:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1833,7 +1833,7 @@ class Connections:
             connection_id: The id of the connection.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "connection_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -1852,7 +1852,7 @@ class Connections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1872,7 +1872,7 @@ class Connections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -1884,7 +1884,7 @@ class Connections:
 
 
 class AsyncConnections:
-    """The "Connections" operations as coroutines: `await client.connections.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Connections" operations as coroutines, `client.connections` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Connections) -> None:
         self._sync = sync
@@ -1892,7 +1892,7 @@ class AsyncConnections:
     def __repr__(self) -> str:
         return "<AsyncConnections>"
 
-    async def create(self, body: CreateConnectionInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionCreation:
+    async def create(self, body: CreateConnectionInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionCreation:
         """Create a connection
 
         Connects a broker. The TradersPost paper broker is created at once (201, `status` `created`, the new connection), as long as the plan allows another paper broker (402 `plan_upgrade_required`). Every other broker needs the person to sign in at the broker, so nothing is created: the answer is 202 with `status` `authorization_required` and, in `authorization`, where to send the person: `authorization_url` (the one URL to open on the TradersPost app), the ordered `steps` (`code`, `title`, `url`), the `flow` (`oauth`, `credentials` or `choose_in_browser`), the `broker`, the `mode`, and `connections_url`, the path to list to see the connection appear once the person finishes. The plan limit of those is enforced when a connection is enabled. With `preview_create` it shows which of the two would happen and creates nothing. A paper broker created twice is two connections: send an Idempotency-Key when you may retry. A retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the connections first, and only if it was not created send it again with a new key.  Needs the `write:config` scope.
@@ -1901,12 +1901,12 @@ class AsyncConnections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.create, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_create(self, body: CreateConnectionInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionCreation:
+    async def preview_create(self, body: CreateConnectionInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionCreation:
         """Preview: Create a connection
 
         Nothing is changed: this answers what create would do.
@@ -1916,12 +1916,12 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_create, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def delete(self, connection_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> DeleteResult:
+    async def delete(self, connection_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> DeleteResult:
         """Delete a broker connection
 
         Deletes the connection and the broker accounts nested in it. A connection with an entry lock cannot be deleted. This cannot be undone. It needs `write:config` and the trading write scope of each side the connection trades in (`write:trading:paper`, `write:trading:live`), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1930,12 +1930,12 @@ class AsyncConnections:
             connection_id: The id of the connection.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete, connection_id=connection_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete(self, connection_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionDeletePreview:
+    async def preview_delete(self, connection_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionDeletePreview:
         """Preview: Delete a broker connection
 
         Nothing is changed: this answers what delete would do.
@@ -1945,12 +1945,12 @@ class AsyncConnections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete, connection_id=connection_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def delete_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> DeleteManyResult:
+    async def delete_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> DeleteManyResult:
         """Delete several broker connections
 
         Deletes up to 100 connections and the broker accounts nested in them. If any has an entry lock, none is deleted. Ids that are not on the account are reported in `not_found` and the others are deleted; when none is on the account the call is a 404. Needs `write:config` and the trading write scope of each side the connections trade in (`write:trading:paper`, `write:trading:live`), as the MCP server does, and a dry run needs the same. The scopes are those of the ids that exist. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1959,12 +1959,12 @@ class AsyncConnections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionsDeletePreview:
+    async def preview_delete_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionsDeletePreview:
         """Preview: Delete several broker connections
 
         Nothing is changed: this answers what delete_many would do.
@@ -1974,12 +1974,12 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def disable(self, connection_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleResult:
+    async def disable(self, connection_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleResult:
         """Disable a broker connection
 
         Turns the connection off. Needs `write:config` and the trading write scope of each side the connection trades in (`write:trading:paper`, `write:trading:live`), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -1988,12 +1988,12 @@ class AsyncConnections:
             connection_id: The id of the connection.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable, connection_id=connection_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_disable(self, connection_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionTogglePreview:
+    async def preview_disable(self, connection_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionTogglePreview:
         """Preview: Disable a broker connection
 
         Nothing is changed: this answers what disable would do.
@@ -2003,12 +2003,12 @@ class AsyncConnections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable, connection_id=connection_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def disable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleManyResult:
+    async def disable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleManyResult:
         """Disable several broker connections
 
         Turns off up to 100 connections. Ids that are already off are reported in `unchanged`, and ids that are not on the account in `not_found`; when none is on the account the call is a 404. Needs `write:config` and the trading write scope of each side the connections trade in (`write:trading:paper`, `write:trading:live`), as the MCP server does, and a dry run needs the same. The scopes are those of the ids that exist. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -2017,12 +2017,12 @@ class AsyncConnections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_disable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionTogglePreview:
+    async def preview_disable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionTogglePreview:
         """Preview: Disable several broker connections
 
         Nothing is changed: this answers what disable_many would do.
@@ -2032,12 +2032,12 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def enable(self, connection_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleResult:
+    async def enable(self, connection_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleResult:
         """Enable a broker connection
 
         Turns the connection on. Needs the write scope of each trading mode it switches on, and the account's plan must allow another enabled broker.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -2046,12 +2046,12 @@ class AsyncConnections:
             connection_id: The id of the connection.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable, connection_id=connection_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_enable(self, connection_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionTogglePreview:
+    async def preview_enable(self, connection_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionTogglePreview:
         """Preview: Enable a broker connection
 
         Nothing is changed: this answers what enable would do.
@@ -2061,12 +2061,12 @@ class AsyncConnections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable, connection_id=connection_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def enable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleManyResult:
+    async def enable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleManyResult:
         """Enable several broker connections
 
         Turns on up to 100 connections. Needs the write scope of each trading mode they switch on. Ids that are already on are reported in `unchanged`, and ids that are not on the account in `not_found`; when none is on the account the call is a 404.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -2075,12 +2075,12 @@ class AsyncConnections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_enable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionTogglePreview:
+    async def preview_enable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionTogglePreview:
         """Preview: Enable several broker connections
 
         Nothing is changed: this answers what enable_many would do.
@@ -2090,12 +2090,12 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get(self, connection_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Connection:
+    async def get(self, connection_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Connection:
         """Get a connection
 
         One broker connection of the account, with the broker accounts under it. A broker account is not a connection of its own: see `GET /v1/connection-accounts/{id}`.  Needs the `read:trading` scope.
@@ -2103,12 +2103,12 @@ class AsyncConnections:
         Args:
             connection_id: The id of the connection.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, connection_id=connection_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, *, name: Optional[str] = None, broker: Optional[str] = None, enabled: Optional[bool] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ConnectionList:
+    async def list(self, *, name: Optional[str] = None, broker: Optional[str] = None, enabled: Optional[bool] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ConnectionList:
         """List connections
 
         The broker connections of the account and their health as last saved, each with the broker accounts under it. No credential or token of a connection is ever part of it. Narrow them with `name`, `broker` (a slug from `GET /v1/brokers`) and `enabled`.  Needs the `read:trading` scope.
@@ -2120,12 +2120,12 @@ class AsyncConnections:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, name=name, broker=broker, enabled=enabled, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, *, name: Optional[str] = None, broker: Optional[str] = None, enabled: Optional[bool] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Connection]:
+    async def list_all(self, *, name: Optional[str] = None, broker: Optional[str] = None, enabled: Optional[bool] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Connection]:
         """List connections, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -2138,7 +2138,7 @@ class AsyncConnections:
             enabled: True for the connections that are enabled, false for the ones that are not.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -2151,7 +2151,7 @@ class AsyncConnections:
                 return
             cursor = next_cursor
 
-    async def lock(self, connection_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[LockConnectionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LockResult:
+    async def lock(self, connection_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[LockConnectionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LockResult:
         """Lock the entries of a connection
 
         Sets an entry lock on one connection, which locks every broker account it holds until the time the lock ends: no new entry order is placed through it, and exits still go out. It needs the `write:config` scope and the trading write scope of every side (`write:trading:paper`, `write:trading:live`) the locked connection trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is `unchanged`, and an id that is not on the account (or belongs to another one) is listed in `not_found` while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with `duration` (15, 30 or 60 minutes from now, or `session`) or with `until` (an RFC 3339 time, at most 30 days ahead), not both. With `preview_lock` it shows what would be locked and locks nothing. To stop trading for the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`, not `DELETE /v1/connection-accounts/{id}/orders`, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: `write:config` and `write:trading:paper`; `write:config` and `write:trading:live`; `write:config` and `write:trading:paper` and `write:trading:live`.
@@ -2161,12 +2161,12 @@ class AsyncConnections:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.lock, connection_id=connection_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_lock(self, connection_id: Union[str, UUID], *, body: Optional[LockConnectionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LockPreview:
+    async def preview_lock(self, connection_id: Union[str, UUID], *, body: Optional[LockConnectionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LockPreview:
         """Preview: Lock the entries of a connection
 
         Nothing is changed: this answers what lock would do.
@@ -2177,12 +2177,12 @@ class AsyncConnections:
             connection_id: The id of the connection.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_lock, connection_id=connection_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def lock_many(self, body: LockConnectionsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LockResult:
+    async def lock_many(self, body: LockConnectionsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LockResult:
         """Lock the entries of several connections
 
         Sets an entry lock on up to 100 connections, each of which locks every broker account it holds until the time the lock ends. It needs the `write:config` scope and the trading write scope of every side (`write:trading:paper`, `write:trading:live`) the locked connections trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is `unchanged`, and an id that is not on the account (or belongs to another one) is listed in `not_found` while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with `duration` (15, 30 or 60 minutes from now, or `session`) or with `until` (an RFC 3339 time, at most 30 days ahead), not both. With `preview_lock_many` it shows what would be locked and locks nothing. To stop trading for the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`, not `DELETE /v1/connection-accounts/{id}/orders`, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: `write:config` and `write:trading:paper`; `write:config` and `write:trading:live`; `write:config` and `write:trading:paper` and `write:trading:live`.
@@ -2191,12 +2191,12 @@ class AsyncConnections:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.lock_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_lock_many(self, body: LockConnectionsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LockPreview:
+    async def preview_lock_many(self, body: LockConnectionsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LockPreview:
         """Preview: Lock the entries of several connections
 
         Nothing is changed: this answers what lock_many would do.
@@ -2206,14 +2206,14 @@ class AsyncConnections:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_lock_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Options:
-    """The "Options" operations: `client.options.list()`."""
+    """The "Options" operations: `client.options`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = OptionsApi(transport)
@@ -2232,7 +2232,7 @@ class Options:
             expiration_type: Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2252,7 +2252,7 @@ class Options:
             expiration_type: Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2260,7 +2260,7 @@ class Options:
 
 
 class AsyncOptions:
-    """The "Options" operations as coroutines: `await client.options.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Options" operations as coroutines, `client.options` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Options) -> None:
         self._sync = sync
@@ -2268,7 +2268,7 @@ class AsyncOptions:
     def __repr__(self) -> str:
         return "<AsyncOptions>"
 
-    async def list_expirations(self, account_id: Union[str, UUID], symbol: str, *, expiration_type: Optional[ExpirationType] = None, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OptionExpirations:
+    async def list_expirations(self, account_id: Union[str, UUID], symbol: str, *, expiration_type: Optional[ExpirationType] = None, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OptionExpirations:
         """List the option expirations of an underlying
 
         The expiration dates the broker of the connection account lists for a stock, an ETF or an index, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account), by ascending date. `type` is the calendar kind of the date and `roots` the option roots listed on it. The answer is one bounded list, not a page: at most 500 dates, with `total` the number the broker listed and `truncated` true when some are left out, in which case narrow with `expiration_type`. A broker without options support, or a symbol with no option chain, is a 422.  Needs the `read:trading` scope.
@@ -2279,12 +2279,12 @@ class AsyncOptions:
             expiration_type: Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list_expirations, account_id=account_id, symbol=symbol, expiration_type=expiration_type, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_strikes(self, account_id: Union[str, UUID], symbol: str, expiration_date: str, *, option_type: Optional[OptionType] = None, strike_count: Optional[int] = None, expiration_type: Optional[ExpirationType] = None, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OptionStrikes:
+    async def list_strikes(self, account_id: Union[str, UUID], symbol: str, expiration_date: str, *, option_type: Optional[OptionType] = None, strike_count: Optional[int] = None, expiration_type: Optional[ExpirationType] = None, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OptionStrikes:
         """List the option strikes of an expiration
 
         The strikes the broker of the connection account lists for one expiration, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). At most `strike_count` rows come back, the ones nearest the current price of the underlying (the middle of the list when there is no quote), by ascending price; an index can list one price under two roots (SPX and SPXW), each is a row. With `option_type`, each row also carries the TradersPost option symbol of that contract, the form a signal accepts as its ticker. The answer is one bounded list, not a page: `total` is how many rows the broker listed and `truncated` is true when `strike_count` left some out. `price` is a decimal string.  Needs the `read:trading` scope.
@@ -2298,14 +2298,14 @@ class AsyncOptions:
             expiration_type: Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list_strikes, account_id=account_id, symbol=symbol, expiration_date=expiration_date, option_type=option_type, strike_count=strike_count, expiration_type=expiration_type, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Orders:
-    """The "Orders" operations: `client.orders.list()`."""
+    """The "Orders" operations: `client.orders`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = OrdersApi(transport)
@@ -2324,7 +2324,7 @@ class Orders:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2346,7 +2346,7 @@ class Orders:
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2368,7 +2368,7 @@ class Orders:
             asset_classes: Only the open orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2391,7 +2391,7 @@ class Orders:
             symbols: Only the open orders in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2411,7 +2411,7 @@ class Orders:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2432,7 +2432,7 @@ class Orders:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2452,7 +2452,7 @@ class Orders:
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2472,7 +2472,7 @@ class Orders:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2493,7 +2493,7 @@ class Orders:
             asset_classes: Only the orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -2516,7 +2516,7 @@ class Orders:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2538,7 +2538,7 @@ class Orders:
             order_id: The id of the order.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2550,7 +2550,7 @@ class Orders:
 
 
 class AsyncOrders:
-    """The "Orders" operations as coroutines: `await client.orders.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Orders" operations as coroutines, `client.orders` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Orders) -> None:
         self._sync = sync
@@ -2558,7 +2558,7 @@ class AsyncOrders:
     def __repr__(self) -> str:
         return "<AsyncOrders>"
 
-    async def cancel(self, account_id: Union[str, UUID], order_id: str, *, mode: Optional[TradingMode] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrderCancel:
+    async def cancel(self, account_id: Union[str, UUID], order_id: str, *, mode: Optional[TradingMode] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrderCancel:
         """Cancel an order of a connection account
 
         Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status `submitted`: read the order to see it. An order that is already filled or unknown is refused by the broker, a 422 `order_cancel_failed`, which does not use the key up. An order already canceled is refused the same way by some brokers and accepted again by others (Alpaca), with the same `submitted` answer: read the order to know which call canceled it. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With `preview_cancel` it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -2569,12 +2569,12 @@ class AsyncOrders:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.cancel, account_id=account_id, order_id=order_id, mode=mode, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_cancel(self, account_id: Union[str, UUID], order_id: str, *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrderCancelPreview:
+    async def preview_cancel(self, account_id: Union[str, UUID], order_id: str, *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrderCancelPreview:
         """Preview: Cancel an order of a connection account
 
         Nothing is changed: this answers what cancel would do.
@@ -2586,12 +2586,12 @@ class AsyncOrders:
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_cancel, account_id=account_id, order_id=order_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def cancel_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrdersCancel:
+    async def cancel_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrdersCancel:
         """Cancel the open orders of a connection account
 
         Asks the broker to cancel every open order of the account (a broker with one cancel-everything call gets that one call when no filter is sent, whatever the number of orders; any other broker is sent one request per order, all started together before any answer is read, and more than 5 matching orders is a 422 `too_many_orders` with nothing sent: send `symbols` to cancel fewer at a time, and a dry run is refused the same way), or only the open orders in the `symbols` and `asset_classes` you name (both given: an order must match both, so `symbols=AAPL&asset_classes=crypto` matches nothing, as AAPL is a stock). A list that is sent but empty (`symbols=`) is a 422, never read as every order. A filter that matches no open order cancels nothing and answers `applied`. It needs the write scope of the side the account trades in (`write:trading:paper` or `write:trading:live`). The Idempotency-Key is optional: send one when you may retry. A cancel the broker accepted is not the same as an order that is gone: read the open orders to confirm, and an order in `failed` may still be working at the broker. A cancel is harmless to repeat, so a call that fails does not use its key up (the same key runs again, and cancels only what is still open) except after a lost connection to our database, whose answer says the key is kept. If an error stops the cancel half way the answer is still 200 with `stopped` true: the orders in `canceled_order_ids` were accepted, those in `unknown_order_ids` may have been canceled, those in `not_attempted_order_ids` were not sent, and, as for any 200, the same key replays that answer. Read the open orders, then cancel what remains with a new key. With `preview_cancel_all` it lists the open orders a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -2603,12 +2603,12 @@ class AsyncOrders:
             asset_classes: Only the open orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.cancel_all, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_cancel_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrdersCancelPreview:
+    async def preview_cancel_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrdersCancelPreview:
         """Preview: Cancel the open orders of a connection account
 
         Nothing is changed: this answers what cancel_all would do.
@@ -2621,12 +2621,12 @@ class AsyncOrders:
             symbols: Only the open orders in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_cancel_all, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def create(self, account_id: Union[str, UUID], body: CreateOrderInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrderCreated:
+    async def create(self, account_id: Union[str, UUID], body: CreateOrderInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrderCreated:
         """Create an order
 
         Sends one new order to the broker of the connection account, paper or live, and only to it: the order is never copied onto another account. It takes the same checks as the manual order ticket (an active TradersPost account, no new entry while the account is entry-locked, the ticker quantity limits, and only what the broker supports; see `GET /v1/brokers/{id}/capabilities`) and plans again from the broker's current state, so preview it first with `preview_create`. It needs the write scope of the side the order goes to: `write:trading:paper` for a paper account and `write:trading:live` for a live one. The `result` of the answer is `{ order, warnings }`: `order` is the order as the broker returned it, the same object as `GET .../orders/{order_id}`, and `warnings` the warnings the planner produced (a reduced quantity, a side swap, a delayed quote), the same words as in the dry run plan, empty when there are none. A broker that rejects the order is a 422 `order_rejected` with its reasons, never a 2xx. An order the broker accepted is always a 201, never an error. The order is not read back: `order` is the order as it was sent, with the id the broker gave it, `status` is `submitted` and its fill fields are empty until you read it; do not send it again. With `preview_create` it sends nothing and reserves no key: it answers 200 with the plan as the `preview`, what the order would do with every check of the real one (the order as the broker would receive it with its exit legs, the estimated price, quantity and amount, the `warnings` and `blocked_by`, the reasons it cannot be sent; a blocked order is still a 200). The preview reads the broker (positions and the quote), so it counts against the broker read rate limit, and it needs the same write scope as the real call. **It is never retried.** The Idempotency-Key is optional, and a call with a key that fails after it may have reached the broker keeps its key: the same key is then refused with 409 and the answer says so. A refusal that sent nothing (`order_refused` before the order was sent, a missing scope, an account that is not there) releases the key, and the same key runs again. Read the orders and positions first, and only if the order was not placed send it again with a new key. TradersPost names the order itself: with a key the `client_order_id` is derived from it, so a broker that refuses a repeated client order id is a second wall behind the key (Tradier, Schwab and Moomoo refuse none).  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -2636,12 +2636,12 @@ class AsyncOrders:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.create, account_id=account_id, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_create(self, account_id: Union[str, UUID], body: CreateOrderInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrderPlan:
+    async def preview_create(self, account_id: Union[str, UUID], body: CreateOrderInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrderPlan:
         """Preview: Create an order
 
         Nothing is changed: this answers what create would do.
@@ -2652,12 +2652,12 @@ class AsyncOrders:
             account_id: The id of the connection account.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_create, account_id=account_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get(self, account_id: Union[str, UUID], order_id: str, *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Order:
+    async def get(self, account_id: Union[str, UUID], order_id: str, *, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Order:
         """Get an order of a connection account
 
         One order of the account, open or not, by the id the broker gave it, read from the broker now (so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). An order the broker does not know is a 404 `order_not_found`.  Needs the `read:trading` scope.
@@ -2667,12 +2667,12 @@ class AsyncOrders:
             order_id: The id of the order.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, account_id=account_id, order_id=order_id, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, status: Optional[OrderStatusFilter] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrderList:
+    async def list(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, status: Optional[OrderStatusFilter] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrderList:
         """List the orders of a connection account
 
         The orders the broker reports for the account, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Choose with `status`: `open` (the default) the orders the broker still works, `closed` the orders that are filled, canceled, rejected or expired, or `all` both. `symbols` and `asset_classes` narrow the list (both given: an order must match both) before it is cut into pages, so the pages are those of the narrowed list. The broker answers with one list, which is cut into pages: `next_cursor` goes to the next cut of that list, so a page read later is cut from a fresh list and orders that changed in between can move between pages. Quantities and prices are decimal strings.  Needs the `read:trading` scope.
@@ -2686,12 +2686,12 @@ class AsyncOrders:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, account_id=account_id, mode=mode, status=status, symbols=symbols, asset_classes=asset_classes, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, status: Optional[OrderStatusFilter] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Order]:
+    async def list_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, status: Optional[OrderStatusFilter] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Order]:
         """List the orders of a connection account, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -2706,7 +2706,7 @@ class AsyncOrders:
             asset_classes: Only the orders of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -2719,7 +2719,7 @@ class AsyncOrders:
                 return
             cursor = next_cursor
 
-    async def modify(self, account_id: Union[str, UUID], order_id: str, *, idempotency_key: Optional[str] = None, body: Optional[ModifyOrderInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrderModified:
+    async def modify(self, account_id: Union[str, UUID], order_id: str, *, idempotency_key: Optional[str] = None, body: Optional[ModifyOrderInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrderModified:
         """Modify an open order
 
         Changes one open order of the connection account at its broker, by the id the broker gave it. Send only the fields to change (`quantity`, `limit_price`, `stop_price`, `trail_amount`, `trail_percent` and `time_in_force`); an omitted field stays as it is. A field the broker does not support is a 422 `unsupported_modify_field` (see `supported_modify_fields` of `GET /v1/brokers/{id}/capabilities`), and so is a field that does not belong on the order type: a limit price only on a limit order, a stop price only on a stop order, a trail only on a trailing stop. An order that is closed, a draft or not modifiable, or at a broker or account that cannot modify any order (an empty `supported_modify_fields`, as TradersPost Paper), is a 409 `order_not_modifiable` (its `detail` says which), a field the broker cannot change is a 422 `unsupported_modify_field`, and an id that is not an open order is a 404 `order_not_found`. It needs the write scope of the side the account trades in: `write:trading:paper` or `write:trading:live`. The `result` is `{ previous_order_id, order_id, has_new_order_id, order, warnings }`: a broker that answers a modify with a new order id (`modify_returns_new_order_id` of its capabilities) makes `order_id` differ from `previous_order_id`, and later reads and cancels use the new one; a broker that keeps the id answers the order as it was sent, not the values from before the change. With `preview_modify` it sends nothing: it answers 200 with the order as it would be sent as the `preview`, and reads the broker, so it counts against the broker read rate limit. **It is never retried.** The Idempotency-Key is optional, and a call with a key that fails after it may have reached the broker keeps its key: the same key is then refused with 409 and the answer says so. A refusal that sent nothing (`order_not_modifiable`, `unsupported_modify_field`, `order_refused`, `order_not_found`), and an `order_modify_failed` the broker refused for certain (the order is not open), releases the key, and the same key runs again. Read the order first, and only if it was not changed send the change again with a new key.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -2730,12 +2730,12 @@ class AsyncOrders:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.modify, account_id=account_id, order_id=order_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_modify(self, account_id: Union[str, UUID], order_id: str, *, body: Optional[ModifyOrderInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> OrderModifyPreview:
+    async def preview_modify(self, account_id: Union[str, UUID], order_id: str, *, body: Optional[ModifyOrderInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> OrderModifyPreview:
         """Preview: Modify an open order
 
         Nothing is changed: this answers what modify would do.
@@ -2747,14 +2747,14 @@ class AsyncOrders:
             order_id: The id of the order.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_modify, account_id=account_id, order_id=order_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Positions:
-    """The "Positions" operations: `client.positions.list()`."""
+    """The "Positions" operations: `client.positions`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = PositionsApi(transport)
@@ -2774,7 +2774,7 @@ class Positions:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2797,7 +2797,7 @@ class Positions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2819,7 +2819,7 @@ class Positions:
             asset_classes: Only the open positions of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2842,7 +2842,7 @@ class Positions:
             symbols: Only the open positions in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open positions of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, at_broker=True, timeout=timeout, headers=headers, on_response=on_response):
@@ -2863,7 +2863,7 @@ class Positions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2883,7 +2883,7 @@ class Positions:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -2904,7 +2904,7 @@ class Positions:
             quote_currency: Quote currency for position values: DAI, EUR, GBP, USD, USDC, USDT, BTC, ETH, XBT, CAD, JPY, AUD, SGD, CHF, BRZ, DOT, XRP, AED, PYUSD, USD4, BUSD, UST, BNB, TUSD, TRX, TRY, ZAR, IDRT, UAH, BRL, DOGE, PLN, RON, ARS, FDUSD, AEUR, MXN, CZK, COP, USC, CRO, SOL. Left out, the broker default.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -2918,7 +2918,7 @@ class Positions:
 
 
 class AsyncPositions:
-    """The "Positions" operations as coroutines: `await client.positions.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Positions" operations as coroutines, `client.positions` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Positions) -> None:
         self._sync = sync
@@ -2926,7 +2926,7 @@ class AsyncPositions:
     def __repr__(self) -> str:
         return "<AsyncPositions>"
 
-    async def close(self, account_id: Union[str, UUID], symbol: str, *, mode: Optional[TradingMode] = None, asset_class: Optional[AssetClass] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> PositionClose:
+    async def close(self, account_id: Union[str, UUID], symbol: str, *, mode: Optional[TradingMode] = None, asset_class: Optional[AssetClass] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> PositionClose:
         """Close a position of a connection account
 
         Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the `result`. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its `status` is `submitted` and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (`write:trading:paper` or `write:trading:live`). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 `position_close_in_progress`; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With `preview_close` it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (`BTCUSD`, `BTC-USD` and `BTC%2FUSD` are the same crypto pair); a path that is no symbol is a 422 `invalid_symbol`. Send `asset_class` when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -2938,12 +2938,12 @@ class AsyncPositions:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.close, account_id=account_id, symbol=symbol, mode=mode, asset_class=asset_class, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_close(self, account_id: Union[str, UUID], symbol: str, *, mode: Optional[TradingMode] = None, asset_class: Optional[AssetClass] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> PositionClosePreview:
+    async def preview_close(self, account_id: Union[str, UUID], symbol: str, *, mode: Optional[TradingMode] = None, asset_class: Optional[AssetClass] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> PositionClosePreview:
         """Preview: Close a position of a connection account
 
         Nothing is changed: this answers what close would do.
@@ -2956,12 +2956,12 @@ class AsyncPositions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_close, account_id=account_id, symbol=symbol, mode=mode, asset_class=asset_class, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def close_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> PositionsClose:
+    async def close_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> PositionsClose:
         """Close every position of a connection account
 
         Closes every open position of the account, or only the positions in the `symbols` and `asset_classes` you name (both given: a position must match both; a list that is sent but empty is a 422, never read as every position; a filter that matches no open position closes nothing and answers `applied`), by sending a market exit order to the broker for each, as the close-all of the positions page does. A broker with one call that closes everything gets that one call when no filter is sent, whatever the number of positions. Any other broker is sent one request per position, all started together before any answer is read, and more than 5 matching positions is a 422 `too_many_positions` with nothing sent: send `symbols` to close fewer at a time (a dry run is refused the same way). A close-everything call at a broker with the one call is a 409 `position_close_in_progress`, with nothing sent, when another request is closing one of the positions at the moment. It answers with the exit orders sent in `closed` and the positions that got none in `failed`; a position the broker refuses, or a request that fails, does not stop the rest. It needs the write scope of the side the account trades in (`write:trading:paper` or `write:trading:live`). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the requests started, the key stays used, and the same key is then refused with 409: read the orders and positions first. A position in `failed` with `may_have_been_sent` false got no exit order and is still open; with `may_have_been_sent` true the request failed and its exit order may still have been placed, so read the orders before closing it again with `DELETE /v1/connection-accounts/{id}/positions/{symbol}`. A position that another request is closing at the same moment gets no exit order from this one and is listed in `failed` with `may_have_been_sent` true, as the other close may place one. If an error stops the close half way the answer is still 200 with `stopped` true: `closed` holds the exit orders sent, `unknown_symbols` the symbols whose exit order may have been placed and `not_attempted_symbols` those never tried; the key stays used. An exit order the broker accepted is not a fill: read the orders and positions to confirm. With `preview_close_all` it lists the positions a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -2973,12 +2973,12 @@ class AsyncPositions:
             asset_classes: Only the open positions of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A failure that may have reached the broker keeps the key, and the same key is then refused with 409: read the state, and only then send the change again with a new key. A refusal that sent nothing (a check of TradersPost, a missing order or position) releases the key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.close_all, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_close_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> PositionsClosePreview:
+    async def preview_close_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> PositionsClosePreview:
         """Preview: Close every position of a connection account
 
         Nothing is changed: this answers what close_all would do.
@@ -2991,12 +2991,12 @@ class AsyncPositions:
             symbols: Only the open positions in these symbols: a comma separated list of at most 50 (one string, `symbols=AAPL,MSFT`: a repeated or array parameter is not read), each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \\"SPY 261120C185\\" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 50, is a 422 on `symbols`. Left out, all of them.
             asset_classes: Only the open positions of these asset classes: a comma separated list of us_equity, option, index_options, futures, crypto, crypto_futures, forex, matched exactly. Given with `symbols`, both apply: `AAPL` with `crypto` matches nothing, as AAPL is a stock. An unknown class is a 422 on `asset_classes`. Left out, all of them.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_close_all, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get(self, account_id: Union[str, UUID], symbol: str, *, mode: Optional[TradingMode] = None, asset_class: Optional[AssetClass] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Position:
+    async def get(self, account_id: Union[str, UUID], symbol: str, *, mode: Optional[TradingMode] = None, asset_class: Optional[AssetClass] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Position:
         """Get the position of a connection account in a symbol
 
         The open position of the account in one symbol, read from the broker now (so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). The symbol is the one of the position as `GET /v1/connection-accounts/{id}/positions` shows it, written in any form a signal ticker takes (`BTCUSD`, `BTC-USD` and `BTC%2FUSD` are the same crypto pair, an option with its space URL encoded); the answer always has the canonical symbol. A path that is no symbol is a 422 `invalid_symbol`. Send `asset_class` when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only, and a position of another class is a 404 `position_not_found`. An account with no open position in the symbol is a 404 `position_not_found`.  Needs the `read:trading` scope.
@@ -3007,12 +3007,12 @@ class AsyncPositions:
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, account_id=account_id, symbol=symbol, mode=mode, asset_class=asset_class, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, quote_currency: Optional[QuoteCurrency] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> PositionList:
+    async def list(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, quote_currency: Optional[QuoteCurrency] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> PositionList:
         """List the positions of a connection account
 
         The open positions the broker reports for the account, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). The broker answers with one list, which is cut into pages: a page read later is cut from a fresh list, so positions that changed in between can move between pages. Quantities and amounts are decimal strings.  Needs the `read:trading` scope.
@@ -3026,12 +3026,12 @@ class AsyncPositions:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, account_id=account_id, mode=mode, symbols=symbols, asset_classes=asset_classes, quote_currency=quote_currency, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, quote_currency: Optional[QuoteCurrency] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Position]:
+    async def list_all(self, account_id: Union[str, UUID], *, mode: Optional[TradingMode] = None, symbols: Optional[Union[str, Sequence[str]]] = None, asset_classes: Optional[Union[str, Sequence[str]]] = None, quote_currency: Optional[QuoteCurrency] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Position]:
         """List the positions of a connection account, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -3046,7 +3046,7 @@ class AsyncPositions:
             quote_currency: Quote currency for position values: DAI, EUR, GBP, USD, USDC, USDT, BTC, ETH, XBT, CAD, JPY, AUD, SGD, CHF, BRZ, DOT, XRP, AED, PYUSD, USD4, BUSD, UST, BNB, TUSD, TRX, TRY, ZAR, IDRT, UAH, BRL, DOGE, PLN, RON, ARS, FDUSD, AEUR, MXN, CZK, COP, USC, CRO, SOL. Left out, the broker default.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3061,7 +3061,7 @@ class AsyncPositions:
 
 
 class Quotes:
-    """The "Quotes" operations: `client.quotes.list()`."""
+    """The "Quotes" operations: `client.quotes`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = QuotesApi(transport)
@@ -3080,7 +3080,7 @@ class Quotes:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3097,7 +3097,7 @@ class Quotes:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "account_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3105,7 +3105,7 @@ class Quotes:
 
 
 class AsyncQuotes:
-    """The "Quotes" operations as coroutines: `await client.quotes.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Quotes" operations as coroutines, `client.quotes` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Quotes) -> None:
         self._sync = sync
@@ -3113,7 +3113,7 @@ class AsyncQuotes:
     def __repr__(self) -> str:
         return "<AsyncQuotes>"
 
-    async def get(self, account_id: Union[str, UUID], symbol: str, *, asset_class: Optional[TickerAssetClass] = None, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Quote:
+    async def get(self, account_id: Union[str, UUID], symbol: str, *, asset_class: Optional[TickerAssetClass] = None, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Quote:
         """Get a quote
 
         The broker's own current quote of one symbol, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). `symbol` is a query parameter, so a space, a slash or a `!` in it is allowed once the URL is encoded. It works for stocks, OCC options, index options, futures and crypto. `bid`, `ask`, `last` and `mark` are decimal strings, null when the broker sent none; a broker that reports only a last price repeats it as bid and ask. `time` is when the broker says the quote was made and `status` says whether it is `realtime` or `delayed` (`unknown` when the broker does not say): compare `time` with the clock to judge how fresh it is. A broker without a quote API is a 422 and a symbol it has no quote for a 404, never a guessed price.  Needs the `read:trading` scope.
@@ -3124,12 +3124,12 @@ class AsyncQuotes:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, account_id=account_id, symbol=symbol, asset_class=asset_class, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, account_id: Union[str, UUID], symbols: Union[str, Sequence[str]], *, asset_class: Optional[TickerAssetClass] = None, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> QuoteList:
+    async def list(self, account_id: Union[str, UUID], symbols: Union[str, Sequence[str]], *, asset_class: Optional[TickerAssetClass] = None, mode: Optional[TradingMode] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> QuoteList:
         """Get quotes
 
         The broker's own current quotes of up to 25 symbols in one read, read from the broker now (never cached, so it counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Each quote is the same object as `GET .../quote`. A symbol the broker has no quote for is not an error: it is listed in `missing`, and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once. A broker without a quote API is a 422, and a symbol that cannot be read, or more than 25, a 422 on `symbols`.  Needs the `read:trading` scope.
@@ -3140,14 +3140,14 @@ class AsyncQuotes:
             asset_class: Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
             mode: Which side of the connection account to use: `paper` or `live`. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, account_id=account_id, symbols=symbols, asset_class=asset_class, mode=mode, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Signals:
-    """The "Signals" operations: `client.signals.list()`."""
+    """The "Signals" operations: `client.signals`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = SignalsApi(transport)
@@ -3163,7 +3163,7 @@ class Signals:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3177,7 +3177,7 @@ class Signals:
         Args:
             signal_id: The id of the signal.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "signal_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3200,7 +3200,7 @@ class Signals:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3224,7 +3224,7 @@ class Signals:
             end: The end of a `custom` `date_range`, in the same form as `start`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3245,7 +3245,7 @@ class Signals:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3265,7 +3265,7 @@ class Signals:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3277,7 +3277,7 @@ class Signals:
 
 
 class AsyncSignals:
-    """The "Signals" operations as coroutines: `await client.signals.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Signals" operations as coroutines, `client.signals` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Signals) -> None:
         self._sync = sync
@@ -3285,7 +3285,7 @@ class AsyncSignals:
     def __repr__(self) -> str:
         return "<AsyncSignals>"
 
-    async def build(self, body: BuildSignalInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SignalBuild:
+    async def build(self, body: BuildSignalInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SignalBuild:
         """Build a signal alert
 
         Builds the text to paste into an alert from a signal `payload` (answered as the payload TradersPost reads): with `source` `tradingview` (the default) the dynamic fields are TradingView placeholders, with `generic` it is the literal JSON. It sends nothing and takes no Idempotency-Key. A payload that is not complete or not valid is not refused: the alert is built and the answer says `valid` and lists the mistakes in `errors`, exactly as the dry run of `POST /v1/signals` does. With `dry_run=true` there it also shows what sending would do.  Needs the `read:trading` scope.
@@ -3293,12 +3293,12 @@ class AsyncSignals:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.build, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get(self, signal_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Signal:
+    async def get(self, signal_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Signal:
         """Get a signal
 
         One signal a webhook of the account received, with how it was answered. Read the trades it made with `GET /v1/trades` and match `signal_id`.  Needs the `read:trading` scope.
@@ -3306,12 +3306,12 @@ class AsyncSignals:
         Args:
             signal_id: The id of the signal.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, signal_id=signal_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, *, strategy_id: Optional[Union[str, UUID]] = None, webhook_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, status: Optional[SignalStatusFilter] = None, asset_class: Optional[AssetClass] = None, date_range: Optional[DateRange] = None, start: Optional[str] = None, end: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SignalList:
+    async def list(self, *, strategy_id: Optional[Union[str, UUID]] = None, webhook_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, status: Optional[SignalStatusFilter] = None, asset_class: Optional[AssetClass] = None, date_range: Optional[DateRange] = None, start: Optional[str] = None, end: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SignalList:
         """List signals
 
         The signals the webhooks of the account received, newest first, with how each was answered. A signal that was sent to the webhook of a strategy and one that was sent with `POST /v1/signals` are the same thing. Narrow them with `strategy_id`, `webhook_id`, `symbol`, `status` (`success` or `failed`), `asset_class` and a window of time (`date_range`, with `start` and `end` for `custom`). The payload is what the alert sent, with any member that looks like a secret hidden; the raw request is never part of it. Each signal also carries who sent it: `ip`, `user_agent` and, when known, `sent_by`.  Needs the `read:trading` scope.
@@ -3328,12 +3328,12 @@ class AsyncSignals:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, strategy_id=strategy_id, webhook_id=webhook_id, symbol=symbol, status=status, asset_class=asset_class, date_range=date_range, start=start, end=end, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, *, strategy_id: Optional[Union[str, UUID]] = None, webhook_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, status: Optional[SignalStatusFilter] = None, asset_class: Optional[AssetClass] = None, date_range: Optional[DateRange] = None, start: Optional[str] = None, end: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Signal]:
+    async def list_all(self, *, strategy_id: Optional[Union[str, UUID]] = None, webhook_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, status: Optional[SignalStatusFilter] = None, asset_class: Optional[AssetClass] = None, date_range: Optional[DateRange] = None, start: Optional[str] = None, end: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Signal]:
         """List signals, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -3351,7 +3351,7 @@ class AsyncSignals:
             end: The end of a `custom` `date_range`, in the same form as `start`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3364,7 +3364,7 @@ class AsyncSignals:
                 return
             cursor = next_cursor
 
-    async def submit(self, body: SubmitSignalInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SignalSubmission:
+    async def submit(self, body: SubmitSignalInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SignalSubmission:
         """Submit a signal
 
         Sends a signal to a strategy of the account, the same as an alert to its webhook. It goes to every enabled subscription of the strategy, paper and live, so the token needs the trading write scope of every side the strategy reaches: `write:trading:live` for a strategy with live subscriptions and `write:trading:paper` for one with paper subscriptions, and `write:trading:paper` at least when it has none. It needs no `write:config`. The signal is logged with the address of the client that sent it (`ip`). The trades it makes come later: read them with `GET /v1/trades` and match `signal_id`. A payload with mistakes is refused with 422 `invalid_payload`, whose `errors` are exactly the `errors` of the dry run (a `code`, a `title` and a `description` for each). A valid payload is always accepted and recorded with 201, even when it makes no trade (no subscription takes the ticker, or the subscriptions are disabled or paused): the `result` has the `signal` and no trades, and the dry run says why in `no_trade_reason`. `verification` is never confirmed here, only a broker confirms. With `preview_submit` it sends nothing, reserves no key and answers 200 with, as the `preview`, whether TradersPost would accept the payload: `valid`, the `errors` (a code, a title and a description for each mistake), the `payload` as TradersPost reads it and, for a valid payload sent to a strategy, the `plan`: what would be sent, to which sides, and what the signal would do on each subscription of the strategy (the first 50): whether it would be sent by itself, what it does differently than asked (`messages`) or why it gets no trade. No order is planned, and positions and orders at the broker are not read, so a trade the real call rejects because of what the account holds (`position_already_open`) shows no reason in the preview. All of it is the `preview` of the answer. A payload with mistakes is still a 200 with `plan` null. `strategy_id` may be left out of a dry run only, to validate a payload alone (no `plan`); a field that does not fit the schema is a 422 as for the real call. It needs the same scopes as the real call. A broker without quotes needs a price in the signal to be planned (`price_required`).  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -3373,12 +3373,12 @@ class AsyncSignals:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.submit, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_submit(self, body: SubmitSignalInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SignalDryRun:
+    async def preview_submit(self, body: SubmitSignalInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SignalDryRun:
         """Preview: Submit a signal
 
         Nothing is changed: this answers what submit would do.
@@ -3388,14 +3388,14 @@ class AsyncSignals:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_submit, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Strategies:
-    """The "Strategies" operations: `client.strategies.list()`."""
+    """The "Strategies" operations: `client.strategies`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = StrategiesApi(transport)
@@ -3412,7 +3412,7 @@ class Strategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3432,7 +3432,7 @@ class Strategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3451,7 +3451,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3471,7 +3471,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3491,7 +3491,7 @@ class Strategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3512,7 +3512,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3531,7 +3531,7 @@ class Strategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3551,7 +3551,7 @@ class Strategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3570,7 +3570,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3590,7 +3590,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3609,7 +3609,7 @@ class Strategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3629,7 +3629,7 @@ class Strategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3648,7 +3648,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3668,7 +3668,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3687,7 +3687,7 @@ class Strategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3707,7 +3707,7 @@ class Strategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3725,7 +3725,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3739,7 +3739,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3755,7 +3755,7 @@ class Strategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3776,7 +3776,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3805,7 +3805,7 @@ class Strategies:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -3831,7 +3831,7 @@ class Strategies:
             fields: Only these members of each of the strategies: a comma separated list of top-level member names (id, owned, name, description, style, asset_class, enabled, published, defaults, allow_auto_submit, allow_live_trading, allow_any_ticker, tickers, allow_batch_signals, trade_locking_enabled, webhook, trade_configuration, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3853,7 +3853,7 @@ class Strategies:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3870,7 +3870,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -3891,7 +3891,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3911,7 +3911,7 @@ class Strategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3931,7 +3931,7 @@ class Strategies:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3952,7 +3952,7 @@ class Strategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "strategy_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -3964,7 +3964,7 @@ class Strategies:
 
 
 class AsyncStrategies:
-    """The "Strategies" operations as coroutines: `await client.strategies.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Strategies" operations as coroutines, `client.strategies` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Strategies) -> None:
         self._sync = sync
@@ -3972,7 +3972,7 @@ class AsyncStrategies:
     def __repr__(self) -> str:
         return "<AsyncStrategies>"
 
-    async def create(self, body: CreateStrategyInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Strategy:
+    async def create(self, body: CreateStrategyInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Strategy:
         """Create a strategy
 
         Creates a strategy with its webhook. With `preview_create` it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: `allow_live_trading` is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs `write:trading:live`. Sending any of `allowed_sender`, `limit_to_ip_addresses`, `allow_any_ticker` or `tickers`, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: nothing more; `write:trading:paper`.
@@ -3981,12 +3981,12 @@ class AsyncStrategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.create, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_create(self, body: CreateStrategyInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyCreatePreview:
+    async def preview_create(self, body: CreateStrategyInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyCreatePreview:
         """Preview: Create a strategy
 
         Nothing is changed: this answers what create would do.
@@ -3996,12 +3996,12 @@ class AsyncStrategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_create, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def delete(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> DeleteResult:
+    async def delete(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> DeleteResult:
         """Delete a strategy
 
         Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs `write:config` and the trading write scope of each side its subscriptions trade in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4010,12 +4010,12 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete, strategy_id=strategy_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyDeletePreview:
+    async def preview_delete(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyDeletePreview:
         """Preview: Delete a strategy
 
         Nothing is changed: this answers what delete would do.
@@ -4025,12 +4025,12 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def delete_access_many(self, strategy_id: Union[str, UUID], body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyAccessRevoked:
+    async def delete_access_many(self, strategy_id: Union[str, UUID], body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyAccessRevoked:
         """Remove access to a strategy
 
         Removes up to 100 grants of access to the strategy, named by the ids `GET /v1/strategies/{id}/access` returns. The subscriptions those accounts have turned on to the strategy are turned off and each account is told; a dry run counts them. Removing access is always allowed. Ids that are not a grant of this strategy are reported in `not_found` and the others are removed; when none is, the call is a 404.  Needs the `write:config` scope.
@@ -4040,12 +4040,12 @@ class AsyncStrategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_access_many, strategy_id=strategy_id, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete_access_many(self, strategy_id: Union[str, UUID], body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyAccessRevokePreview:
+    async def preview_delete_access_many(self, strategy_id: Union[str, UUID], body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyAccessRevokePreview:
         """Preview: Remove access to a strategy
 
         Nothing is changed: this answers what delete_access_many would do.
@@ -4056,12 +4056,12 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_access_many, strategy_id=strategy_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def delete_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> DeleteManyResult:
+    async def delete_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> DeleteManyResult:
         """Delete several strategies
 
         Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in `not_found` and the others are deleted; when none is on the account the call is a 404. Needs `write:config` and the trading write scope of each side its subscriptions trade in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4070,12 +4070,12 @@ class AsyncStrategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategiesDeletePreview:
+    async def preview_delete_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategiesDeletePreview:
         """Preview: Delete several strategies
 
         Nothing is changed: this answers what delete_many would do.
@@ -4085,12 +4085,12 @@ class AsyncStrategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def disable(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleResult:
+    async def disable(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleResult:
         """Disable a strategy
 
         Turns the strategy off. Needs `write:config` and the trading write scope of each side its subscriptions trade in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4099,12 +4099,12 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable, strategy_id=strategy_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_disable(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyTogglePreview:
+    async def preview_disable(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyTogglePreview:
         """Preview: Disable a strategy
 
         Nothing is changed: this answers what disable would do.
@@ -4114,12 +4114,12 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def disable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleManyResult:
+    async def disable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleManyResult:
         """Disable several strategies
 
         Turns up to 100 strategies off. Ids that are already in that state are reported in `unchanged`, and ids that are not on the account in `not_found`; when none is on the account the call is a 404. Needs `write:config` and the trading write scope of each side the subscriptions of the strategies trade in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4128,12 +4128,12 @@ class AsyncStrategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_disable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyTogglePreview:
+    async def preview_disable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyTogglePreview:
         """Preview: Disable several strategies
 
         Nothing is changed: this answers what disable_many would do.
@@ -4143,12 +4143,12 @@ class AsyncStrategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def enable(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleResult:
+    async def enable(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleResult:
         """Enable a strategy
 
         Turns the strategy on. Needs `write:config` and the trading write scope of each side its subscriptions trade in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4157,12 +4157,12 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable, strategy_id=strategy_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_enable(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyTogglePreview:
+    async def preview_enable(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyTogglePreview:
         """Preview: Enable a strategy
 
         Nothing is changed: this answers what enable would do.
@@ -4172,12 +4172,12 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def enable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleManyResult:
+    async def enable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleManyResult:
         """Enable several strategies
 
         Turns up to 100 strategies on. Ids that are already in that state are reported in `unchanged`, and ids that are not on the account in `not_found`; when none is on the account the call is a 404. Needs `write:config` and the trading write scope of each side the subscriptions of the strategies trade in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4186,12 +4186,12 @@ class AsyncStrategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_enable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyTogglePreview:
+    async def preview_enable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyTogglePreview:
         """Preview: Enable several strategies
 
         Nothing is changed: this answers what enable_many would do.
@@ -4201,12 +4201,12 @@ class AsyncStrategies:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Strategy:
+    async def get(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Strategy:
         """Get a strategy
 
         One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see `owned=false` on the list) is returned too, with `owned` false and its owner's setup null; any other strategy is a 404.  Needs the `read:trading` scope.
@@ -4214,12 +4214,12 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get_webhook(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> WebhookUrl:
+    async def get_webhook(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> WebhookUrl:
         """Get a strategy webhook address
 
         The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the `write:config` scope and the trading write scope of every side the strategy trades on, as `POST /v1/signals` does: `write:trading:live` for a strategy with live subscriptions, `write:trading:paper` for one with paper subscriptions that submit by themselves, and `write:trading:paper` at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; `POST /v1/strategies/{id}/rotate-webhook` replaces it with a new one and stops the old one working.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4227,12 +4227,12 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get_webhook, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def grant_access(self, strategy_id: Union[str, UUID], body: GrantStrategyAccessInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyAccessGranted:
+    async def grant_access(self, strategy_id: Union[str, UUID], body: GrantStrategyAccessInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyAccessGranted:
         """Give accounts access to a strategy
 
         Gives the accounts with these email addresses access to the strategy, as the app does: at most 25 addresses, each that has an account is given access and emailed, and the answer never says which do or already had access (a very long list of lookups is refused for a while with a 429). It needs Strategy Templates or Strategy Subscribing on the plan and a completed account setup to share with more people; a refusal says what is missing. Other accounts always run a shared strategy independently in their own accounts.  Needs the `write:config` scope.
@@ -4242,12 +4242,12 @@ class AsyncStrategies:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.grant_access, strategy_id=strategy_id, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_grant_access(self, strategy_id: Union[str, UUID], body: GrantStrategyAccessInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyAccessGrantPreview:
+    async def preview_grant_access(self, strategy_id: Union[str, UUID], body: GrantStrategyAccessInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyAccessGrantPreview:
         """Preview: Give accounts access to a strategy
 
         Nothing is changed: this answers what grant_access would do.
@@ -4258,12 +4258,12 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_grant_access, strategy_id=strategy_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, *, owned: Optional[bool] = None, name: Optional[str] = None, symbol: Optional[str] = None, webhook_id: Optional[Union[str, UUID]] = None, allow_any_ticker: Optional[bool] = None, asset_class: Optional[AssetClass] = None, enabled: Optional[bool] = None, visibility: Optional[StrategyVisibility] = None, order_by: Optional[ListOrderBy] = None, fields: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyList:
+    async def list(self, *, owned: Optional[bool] = None, name: Optional[str] = None, symbol: Optional[str] = None, webhook_id: Optional[Union[str, UUID]] = None, allow_any_ticker: Optional[bool] = None, asset_class: Optional[AssetClass] = None, enabled: Optional[bool] = None, visibility: Optional[StrategyVisibility] = None, order_by: Optional[ListOrderBy] = None, fields: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyList:
         """List strategies
 
         The strategies of the account, each with its webhook (the address signals are sent to is a secret and has its own endpoint, `GET /v1/strategies/{id}/webhook`) and the trade configuration its subscriptions start from. Narrow them with `name`, `symbol`, `webhook_id`, `allow_any_ticker`, `asset_class`, `enabled` and `visibility`, order them with `order_by` (default `newest_first`, whatever sort the web app shows), and send `fields` to get only some of the members of each strategy (`id` and the ones named; `trade_configuration` is the heavy one, and is not worked out when it is left out); a `webhook_id` that is not on the account is a 404. Pass `owned=false` to list instead the strategies of other accounts that you may subscribe to (the public ones and the ones whose owner gave you access): the same shape with `owned` false and everything that is its owner's setup (`published`, `defaults`, `allow_batch_signals`, `trade_locking_enabled`, `webhook`, `trade_configuration`) null, narrowed by `name`, `asset_class` and `enabled` only. Subscribe to one with `POST /v1/subscriptions`; it can not be changed here.  Needs the `read:trading` scope.
@@ -4282,12 +4282,12 @@ class AsyncStrategies:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, owned=owned, name=name, symbol=symbol, webhook_id=webhook_id, allow_any_ticker=allow_any_ticker, asset_class=asset_class, enabled=enabled, visibility=visibility, order_by=order_by, fields=fields, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, *, owned: Optional[bool] = None, name: Optional[str] = None, symbol: Optional[str] = None, webhook_id: Optional[Union[str, UUID]] = None, allow_any_ticker: Optional[bool] = None, asset_class: Optional[AssetClass] = None, enabled: Optional[bool] = None, visibility: Optional[StrategyVisibility] = None, order_by: Optional[ListOrderBy] = None, fields: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Strategy]:
+    async def list_all(self, *, owned: Optional[bool] = None, name: Optional[str] = None, symbol: Optional[str] = None, webhook_id: Optional[Union[str, UUID]] = None, allow_any_ticker: Optional[bool] = None, asset_class: Optional[AssetClass] = None, enabled: Optional[bool] = None, visibility: Optional[StrategyVisibility] = None, order_by: Optional[ListOrderBy] = None, fields: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Strategy]:
         """List strategies, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -4307,7 +4307,7 @@ class AsyncStrategies:
             fields: Only these members of each of the strategies: a comma separated list of top-level member names (id, owned, name, description, style, asset_class, enabled, published, defaults, allow_auto_submit, allow_live_trading, allow_any_ticker, tickers, allow_batch_signals, trade_locking_enabled, webhook, trade_configuration, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -4320,7 +4320,7 @@ class AsyncStrategies:
                 return
             cursor = next_cursor
 
-    async def list_access(self, strategy_id: Union[str, UUID], *, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyAccessList:
+    async def list_access(self, strategy_id: Union[str, UUID], *, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyAccessList:
         """List the accounts that have access to a strategy
 
         The accounts given access to the strategy, newest first, each with the id of its grant to pass to `POST /v1/strategies/{id}/access/delete`. An account with access runs the strategy independently in its own accounts.  Needs the `read:trading` scope.
@@ -4330,12 +4330,12 @@ class AsyncStrategies:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list_access, strategy_id=strategy_id, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_access_all(self, strategy_id: Union[str, UUID], *, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[StrategyAccess]:
+    async def list_access_all(self, strategy_id: Union[str, UUID], *, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[StrategyAccess]:
         """List the accounts that have access to a strategy, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -4346,7 +4346,7 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -4359,7 +4359,7 @@ class AsyncStrategies:
                 return
             cursor = next_cursor
 
-    async def rotate_webhook(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> WebhookUrl:
+    async def rotate_webhook(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> WebhookUrl:
         """Rotate a strategy webhook address
 
         Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what `GET /v1/strategies/{id}/webhook` returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the `write:config` scope and the trading write scope of every side the strategy trades on, as `POST /v1/signals` does (`write:trading:paper` at least). With `preview_rotate_webhook` it rotates nothing and needs the same scopes.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4368,12 +4368,12 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.rotate_webhook, strategy_id=strategy_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_rotate_webhook(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> WebhookRotationPreview:
+    async def preview_rotate_webhook(self, strategy_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> WebhookRotationPreview:
         """Preview: Rotate a strategy webhook address
 
         Nothing is changed: this answers what rotate_webhook would do.
@@ -4383,12 +4383,12 @@ class AsyncStrategies:
         Args:
             strategy_id: The id of the strategy.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_rotate_webhook, strategy_id=strategy_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def update(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[UpdateStrategyInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyUpdate:
+    async def update(self, strategy_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[UpdateStrategyInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyUpdate:
         """Update a strategy
 
         Only the members sent change. To switch `quantity_calculation_method`, send the new method with its value and the previous method's member as `null` in the same call (`quantity: null` when leaving `fixed_quantity`). A strategy that has live subscriptions, or paper ones that submit by themselves, hands every change of its trade settings, tickers and flags down to them, so changing any member but `name`, `description`, `style`, `notifications_choice` and `emails_to_notify` also needs the write:trading:live scope for the live ones and write:trading:paper for those paper ones (as MCP does, and also with `preview_update`); a strategy without such subscriptions needs only write:config. Sending any of `allowed_sender`, `limit_to_ip_addresses`, `allow_any_ticker` or `tickers`, which decide which signals the webhook accepts, also needs what sending the strategy a signal needs (as `POST /v1/signals` and reading the webhook address do): `write:trading:live` for a strategy with live subscriptions, `write:trading:paper` for one with paper subscriptions that submit by themselves, and `write:trading:paper` at least when it has none. A strategy hands its settings down only while `defaults` is true, and only to your own subscriptions that follow it (`synced_with_strategy`, the default of a subscription made while `defaults` was true until its own settings are edited); each takes every setting the strategy has except what its broker cannot use. `synced_subscriptions` lists the ids of those whose settings the change alters, in the answer and in `preview`. With `preview_update` it changes nothing and answers the strategy as it would be after the change (the same object the write answers), `changed`, the members whose value would change, including ones that were not sent, and `synced_subscriptions`.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: nothing more; `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4398,12 +4398,12 @@ class AsyncStrategies:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.update, strategy_id=strategy_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_update(self, strategy_id: Union[str, UUID], *, body: Optional[UpdateStrategyInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StrategyUpdatePreview:
+    async def preview_update(self, strategy_id: Union[str, UUID], *, body: Optional[UpdateStrategyInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StrategyUpdatePreview:
         """Preview: Update a strategy
 
         Nothing is changed: this answers what update would do.
@@ -4414,14 +4414,14 @@ class AsyncStrategies:
             strategy_id: The id of the strategy.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_update, strategy_id=strategy_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Streaming:
-    """The "Streaming" operations: `client.streaming.list()`."""
+    """The "Streaming" operations: `client.streaming`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = StreamingApi(transport)
@@ -4437,7 +4437,7 @@ class Streaming:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4445,7 +4445,7 @@ class Streaming:
 
 
 class AsyncStreaming:
-    """The "Streaming" operations as coroutines: `await client.streaming.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Streaming" operations as coroutines, `client.streaming` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Streaming) -> None:
         self._sync = sync
@@ -4453,7 +4453,7 @@ class AsyncStreaming:
     def __repr__(self) -> str:
         return "<AsyncStreaming>"
 
-    async def open(self, *, body: Optional[CreateStreamingSessionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> StreamingSession:
+    async def open(self, *, body: Optional[CreateStreamingSessionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> StreamingSession:
         """Open a streaming session
 
         Opens the real-time connections of an API client. It answers with one endpoint for each kind of data the credential's scopes allow, each with its own `url` (use it exactly as given, it can change) and `ticket`: `endpoints.market` (`stream:market`) carries quotes, for broker accounts, TradersPost Paper accounts and market data sources, and `endpoints.trading` (`stream:trading`) carries the orders and positions of broker accounts. A credential with only one of the scopes gets only that endpoint. Open one WebSocket on each endpoint you use, with the ticket of that endpoint within 60 seconds: as `Authorization: Bearer <ticket>` on the upgrade, or, from a browser, which cannot set headers, as the subprotocol `ticket.<ticket>` next to `traderspost.v1`. A ticket is single use, is accepted only on its own endpoint and is never placed in the URL. The API credential itself is never sent to the stream. Both endpoints speak the same protocol; a channel sent to the endpoint that does not carry it is refused with `wrong_endpoint`. Leave `accounts` out to list every broker account of the account that the credential may read (accounts connected later are added), or name the ones you want listed: the selection shapes the `accounts` and `limits` of this answer only, and does not restrict what a socket can stream, which its own `accounts` subscription decides. It needs the `stream:market` scope for quotes, the `stream:trading` scope for orders and positions, or both; a credential with neither is refused. A TradersPost Paper account is a streamable account like any other, but it carries the `quotes` channel only (TradersPost has no orders or positions stream for it): it is listed in `accounts` with `channels: [\\"quotes\\"]`, you subscribe to its quotes by its id, and its quotes come from the market data source saved on it, else from TradersPost's own market data. Orders and positions need a broker account that streams, such as that broker's own paper account; `endpoints.trading` is opened only when an account carries them. With the `stream:market` scope a session is opened even for an account with no connection at all, with `accounts` empty, for TradersPost's own market data (`sources`). The answer is `422` `no_streamable_accounts` only for a credential with `stream:trading` alone when no broker account can stream orders and positions. A session lasts about 15 minutes (`hello.expires_at` says exactly when): before it ends, call this again for new tickets and send each as `reauthorize` on its endpoint. A connection that never subscribed is closed after 120 seconds, one that pings with an `id` is closed after 60 seconds with nothing subscribed or about 75 of silence (`4410`): connect again when you have something to watch. The limits in the answer (`max_message_bytes` included) come from the plan: `max_connections` applies to each endpoint on its own and `max_symbols` to the market endpoint. Read them rather than building them in. The stream protocol is documented in the Streaming guide and its AsyncAPI document.  Needs, by what the call acts on, one of: `stream:market`; `stream:trading`.
@@ -4461,14 +4461,14 @@ class AsyncStreaming:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.open, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Subscriptions:
-    """The "Subscriptions" operations: `client.subscriptions.list()`."""
+    """The "Subscriptions" operations: `client.subscriptions`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = SubscriptionsApi(transport)
@@ -4485,7 +4485,7 @@ class Subscriptions:
             subscription_id: The id of the subscription.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4499,7 +4499,7 @@ class Subscriptions:
         Args:
             subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4514,7 +4514,7 @@ class Subscriptions:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4534,7 +4534,7 @@ class Subscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4553,7 +4553,7 @@ class Subscriptions:
             subscription_id: The id of the subscription.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4573,7 +4573,7 @@ class Subscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4592,7 +4592,7 @@ class Subscriptions:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4612,7 +4612,7 @@ class Subscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4631,7 +4631,7 @@ class Subscriptions:
             subscription_id: The id of the subscription.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4651,7 +4651,7 @@ class Subscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4670,7 +4670,7 @@ class Subscriptions:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4690,7 +4690,7 @@ class Subscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4709,7 +4709,7 @@ class Subscriptions:
             subscription_id: The id of the subscription.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4729,7 +4729,7 @@ class Subscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4748,7 +4748,7 @@ class Subscriptions:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4768,7 +4768,7 @@ class Subscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4786,7 +4786,7 @@ class Subscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4812,7 +4812,7 @@ class Subscriptions:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -4839,7 +4839,7 @@ class Subscriptions:
             fields: Only these members of each of the subscriptions: a comma separated list of top-level member names (id, name, strategy_id, connection_account_id, enabled, paused, auto_submit, entry_locked, entry_lock_until, mode, allow_any_ticker, tickers, asset_class, trade_configuration, dropped_exit_legs, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -4861,7 +4861,7 @@ class Subscriptions:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4882,7 +4882,7 @@ class Subscriptions:
             subscription_id: The id of the subscription.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "subscription_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -4894,7 +4894,7 @@ class Subscriptions:
 
 
 class AsyncSubscriptions:
-    """The "Subscriptions" operations as coroutines: `await client.subscriptions.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Subscriptions" operations as coroutines, `client.subscriptions` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Subscriptions) -> None:
         self._sync = sync
@@ -4902,7 +4902,7 @@ class AsyncSubscriptions:
     def __repr__(self) -> str:
         return "<AsyncSubscriptions>"
 
-    async def check_live_readiness(self, subscription_id: Union[str, UUID], *, body: Optional[CheckLiveReadinessInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> LiveReadiness:
+    async def check_live_readiness(self, subscription_id: Union[str, UUID], *, body: Optional[CheckLiveReadinessInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> LiveReadiness:
         """Check a subscription before it goes live
 
         The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. `ready` is false when anything is in `blockers`, a disabled subscription included, and `next` lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (`live_account`); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. `connection_id` defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the `read:trading` scope.
@@ -4911,12 +4911,12 @@ class AsyncSubscriptions:
             subscription_id: The id of the subscription.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.check_live_readiness, subscription_id=subscription_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def check_ticker_rollover(self, *, subscription_id: Optional[Union[str, UUID]] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TickerRolloverCheck:
+    async def check_ticker_rollover(self, *, subscription_id: Optional[Union[str, UUID]] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TickerRolloverCheck:
         """Check the futures contracts of the subscriptions
 
         Compares the futures contracts the subscriptions trade to the platform's front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send `subscription_id` to check one subscription, left out it checks every subscription of the account.  Needs the `read:trading` scope.
@@ -4924,12 +4924,12 @@ class AsyncSubscriptions:
         Args:
             subscription_id: Only the tickers of this subscription. Left out, the tickers of every subscription of the account.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.check_ticker_rollover, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def create(self, body: CreateSubscriptionInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Subscription:
+    async def create(self, body: CreateSubscriptionInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Subscription:
         """Create a subscription
 
         Connects a strategy to a broker account: one of your own, or one of another account that you may subscribe to (list those with `GET /v1/strategies?owned=false`: the owner made it subscribable, and it is public, unlisted (reached by its id) or shared with you). Any other strategy is `strategy_unavailable`. Another account's strategy needs a broker that allows subscribing to other accounts' strategies, and the subscription is still yours: its settings, the broker account it trades through and whether it is on are yours to change, and it is turned off if the owner removes your access or stops sharing the strategy. A live subscription also needs the write:trading:live scope, and a paper subscription that submits its own orders the write:trading:paper scope. Send `enabled` as false to create it disabled. With `preview_create` nothing is saved and the answer is not the subscription: it is `would_create`, with the strategy_id, connection_account_id, mode and enabled as read, the settings as sent in `fields`, and `dropped_exit_legs`; there is no id and no trade_configuration. When the broker cannot attach the strategy's exit orders to entry orders the subscription is created without them and `dropped_exit_legs` says which. There is no check against a duplicate: a create that runs twice makes two subscriptions, and each signal then trades twice. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the subscriptions first, and only if it was not created send it again with a new key.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: nothing more; `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4938,12 +4938,12 @@ class AsyncSubscriptions:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.create, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_create(self, body: CreateSubscriptionInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionCreatePreview:
+    async def preview_create(self, body: CreateSubscriptionInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionCreatePreview:
         """Preview: Create a subscription
 
         Nothing is changed: this answers what create would do.
@@ -4953,12 +4953,12 @@ class AsyncSubscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_create, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def delete(self, subscription_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> DeleteResult:
+    async def delete(self, subscription_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> DeleteResult:
         """Delete a subscription
 
         Deletes the subscription. This cannot be undone. Needs `write:config` and the trading write scope of each side its subscription trades in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4967,12 +4967,12 @@ class AsyncSubscriptions:
             subscription_id: The id of the subscription.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete, subscription_id=subscription_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete(self, subscription_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionDeletePreview:
+    async def preview_delete(self, subscription_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionDeletePreview:
         """Preview: Delete a subscription
 
         Nothing is changed: this answers what delete would do.
@@ -4982,12 +4982,12 @@ class AsyncSubscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def delete_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> DeleteManyResult:
+    async def delete_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> DeleteManyResult:
         """Delete several subscriptions
 
         Deletes up to 100 subscriptions. This cannot be undone. Ids that are not on the account are reported in `not_found` and the others are deleted; when none is on the account the call is a 404. Needs `write:config` and the trading write scope of each side its subscription trades in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -4996,12 +4996,12 @@ class AsyncSubscriptions:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.delete_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_delete_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionsDeletePreview:
+    async def preview_delete_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionsDeletePreview:
         """Preview: Delete several subscriptions
 
         Nothing is changed: this answers what delete_many would do.
@@ -5011,12 +5011,12 @@ class AsyncSubscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_delete_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def disable(self, subscription_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleResult:
+    async def disable(self, subscription_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleResult:
         """Disable a subscription
 
         Turns the subscription off. Needs `write:config` and the trading write scope of the side the subscription trades in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -5025,12 +5025,12 @@ class AsyncSubscriptions:
             subscription_id: The id of the subscription.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable, subscription_id=subscription_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_disable(self, subscription_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionTogglePreview:
+    async def preview_disable(self, subscription_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionTogglePreview:
         """Preview: Disable a subscription
 
         Nothing is changed: this answers what disable would do.
@@ -5040,12 +5040,12 @@ class AsyncSubscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def disable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleManyResult:
+    async def disable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleManyResult:
         """Disable several subscriptions
 
         Turns up to 100 subscriptions off. Ids that are already in that state are reported in `unchanged`, and ids that are not on the account in `not_found`; when none is on the account the call is a 404. Needs `write:config` and the trading write scope of each side the subscriptions trade in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (`POST /v1/connections/lock` or `POST /v1/connection-accounts/lock`): a lock blocks new entries until a time and lets exits through. For the rest of the day send `duration` `session` (until 5pm Eastern), because a lock with no `duration` or `until` lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with `GET /v1/connection-accounts/{id}/orders` and cancel each open entry order with `DELETE /v1/connection-accounts/{id}/orders/{order_id}`. Do not use `DELETE /v1/connection-accounts/{id}/orders` for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -5054,12 +5054,12 @@ class AsyncSubscriptions:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.disable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_disable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionTogglePreview:
+    async def preview_disable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionTogglePreview:
         """Preview: Disable several subscriptions
 
         Nothing is changed: this answers what disable_many would do.
@@ -5069,12 +5069,12 @@ class AsyncSubscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_disable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def enable(self, subscription_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleResult:
+    async def enable(self, subscription_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleResult:
         """Enable a subscription
 
         Turns the subscription on. Needs `write:config` and the trading write scope of the side the subscription trades in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -5083,12 +5083,12 @@ class AsyncSubscriptions:
             subscription_id: The id of the subscription.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable, subscription_id=subscription_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_enable(self, subscription_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionTogglePreview:
+    async def preview_enable(self, subscription_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionTogglePreview:
         """Preview: Enable a subscription
 
         Nothing is changed: this answers what enable would do.
@@ -5098,12 +5098,12 @@ class AsyncSubscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def enable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> ToggleManyResult:
+    async def enable_many(self, body: IdsInput, *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> ToggleManyResult:
         """Enable several subscriptions
 
         Turns up to 100 subscriptions on. Ids that are already in that state are reported in `unchanged`, and ids that are not on the account in `not_found`; when none is on the account the call is a 404. Needs `write:config` and the trading write scope of each side the subscriptions trade in (`write:trading:live` for live ones, `write:trading:paper` for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -5112,12 +5112,12 @@ class AsyncSubscriptions:
             body: The request body.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.enable_many, body=body, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_enable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionTogglePreview:
+    async def preview_enable_many(self, body: IdsInput, *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionTogglePreview:
         """Preview: Enable several subscriptions
 
         Nothing is changed: this answers what enable_many would do.
@@ -5127,12 +5127,12 @@ class AsyncSubscriptions:
         Args:
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_enable_many, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get(self, subscription_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Subscription:
+    async def get(self, subscription_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Subscription:
         """Get a subscription
 
         One subscription of the account. It is not found when it, its strategy or its connection is deleted.  Needs the `read:trading` scope.
@@ -5140,12 +5140,12 @@ class AsyncSubscriptions:
         Args:
             subscription_id: The id of the subscription.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, subscription_id=subscription_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, *, name: Optional[str] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, strategy_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, owned: Optional[bool] = None, asset_class: Optional[AssetClass] = None, allow_any_ticker: Optional[bool] = None, enabled: Optional[bool] = None, order_by: Optional[ListOrderBy] = None, fields: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionList:
+    async def list(self, *, name: Optional[str] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, strategy_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, owned: Optional[bool] = None, asset_class: Optional[AssetClass] = None, allow_any_ticker: Optional[bool] = None, enabled: Optional[bool] = None, order_by: Optional[ListOrderBy] = None, fields: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionList:
         """List subscriptions
 
         The subscriptions of the account: a strategy connected to a broker account, with the settings its orders are placed by. Narrow them with `name`, `connection_account_id`, `mode` (`paper` or `live`, with or without an account), `strategy_id`, `symbol`, `owned` (default true: the subscriptions to your own strategies; false lists the ones to strategies of other accounts), `asset_class`, `allow_any_ticker` and `enabled`, order them with `order_by` (default `newest_first`, whatever sort the web app shows), and send `fields` to get only some of the members of each subscription (`id` and the ones named; `trade_configuration` is the heavy one, and is not worked out when it is left out); an id that is not on the account is a 404.  Needs the `read:trading` scope.
@@ -5165,12 +5165,12 @@ class AsyncSubscriptions:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, name=name, connection_account_id=connection_account_id, mode=mode, strategy_id=strategy_id, symbol=symbol, owned=owned, asset_class=asset_class, allow_any_ticker=allow_any_ticker, enabled=enabled, order_by=order_by, fields=fields, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, *, name: Optional[str] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, strategy_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, owned: Optional[bool] = None, asset_class: Optional[AssetClass] = None, allow_any_ticker: Optional[bool] = None, enabled: Optional[bool] = None, order_by: Optional[ListOrderBy] = None, fields: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Subscription]:
+    async def list_all(self, *, name: Optional[str] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, strategy_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, owned: Optional[bool] = None, asset_class: Optional[AssetClass] = None, allow_any_ticker: Optional[bool] = None, enabled: Optional[bool] = None, order_by: Optional[ListOrderBy] = None, fields: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Subscription]:
         """List subscriptions, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -5191,7 +5191,7 @@ class AsyncSubscriptions:
             fields: Only these members of each of the subscriptions: a comma separated list of top-level member names (id, name, strategy_id, connection_account_id, enabled, paused, auto_submit, entry_locked, entry_lock_until, mode, allow_any_ticker, tickers, asset_class, trade_configuration, dropped_exit_legs, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5204,7 +5204,7 @@ class AsyncSubscriptions:
                 return
             cursor = next_cursor
 
-    async def update(self, subscription_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[UpdateSubscriptionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Subscription:
+    async def update(self, subscription_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[UpdateSubscriptionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Subscription:
         """Update a subscription
 
         Only the members sent change. To switch `quantity_calculation_method`, send the new method with its value and the previous method's member as `null` in the same call (`quantity: null` when leaving `fixed_quantity`). Changing how orders are placed on a subscription that submits its own orders, switching `auto_submit` on, and moving it to another connection or mode need the write scope of the mode involved: write:trading:live for live, write:trading:paper for paper. With `preview_update` it changes nothing and answers the subscription as it would be after the change (the same object the write answers) and `changed`, the members whose value would change, including ones that were not sent.  Needs the `write:config` scope.  Needs, by what the call acts on, one of: nothing more; `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -5214,12 +5214,12 @@ class AsyncSubscriptions:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.update, subscription_id=subscription_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_update(self, subscription_id: Union[str, UUID], *, body: Optional[UpdateSubscriptionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> SubscriptionUpdatePreview:
+    async def preview_update(self, subscription_id: Union[str, UUID], *, body: Optional[UpdateSubscriptionInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> SubscriptionUpdatePreview:
         """Preview: Update a subscription
 
         Nothing is changed: this answers what update would do.
@@ -5230,14 +5230,14 @@ class AsyncSubscriptions:
             subscription_id: The id of the subscription.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_update, subscription_id=subscription_id, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
 
 class Tickers:
-    """The "Tickers" operations: `client.tickers.list()`."""
+    """The "Tickers" operations: `client.tickers`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = TickersApi(transport)
@@ -5253,7 +5253,7 @@ class Tickers:
         Args:
             ticker_id: The id of the ticker.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "ticker_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5274,7 +5274,7 @@ class Tickers:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -5296,7 +5296,7 @@ class Tickers:
             include_contracts: False (the default) lists a futures ticker as its root (ES), which carries `current_contract` and `next_contract`. True lists the dated contracts too, each with its own `expiration_date`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5310,7 +5310,7 @@ class Tickers:
 
 
 class AsyncTickers:
-    """The "Tickers" operations as coroutines: `await client.tickers.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Tickers" operations as coroutines, `client.tickers` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Tickers) -> None:
         self._sync = sync
@@ -5318,7 +5318,7 @@ class AsyncTickers:
     def __repr__(self) -> str:
         return "<AsyncTickers>"
 
-    async def get(self, ticker_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Ticker:
+    async def get(self, ticker_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Ticker:
         """Get a ticker
 
         One ticker, a futures root or a dated futures contract. A futures root carries `current_contract` and `next_contract`; a contract carries its `expiration_date`.  Needs the `read:trading` scope.
@@ -5326,12 +5326,12 @@ class AsyncTickers:
         Args:
             ticker_id: The id of the ticker.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, ticker_id=ticker_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, *, query: Optional[str] = None, exchange: Optional[Exchange] = None, asset_class: Optional[TickerAssetClass] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, include_contracts: Optional[bool] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TickerList:
+    async def list(self, *, query: Optional[str] = None, exchange: Optional[Exchange] = None, asset_class: Optional[TickerAssetClass] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, include_contracts: Optional[bool] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TickerList:
         """List tickers
 
         The symbols TradersPost knows, the ones a signal can name, by name. Narrow them with `query`, `exchange` and `asset_class`, or with `connection_account_id` to keep only what the broker of that connection account can trade (add `mode` only for a legacy connection that holds both a paper and a live account). A futures ticker is its root (ES) with its current and next contract; send `include_contracts=true` to list the dated contracts too. Option contracts are not tickers: a stock option is its underlying ticker plus an option symbol, listed per connection account by `GET /v1/connection-accounts/{id}/options/strikes`.  Needs the `read:trading` scope.
@@ -5346,12 +5346,12 @@ class AsyncTickers:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, query=query, exchange=exchange, asset_class=asset_class, connection_account_id=connection_account_id, mode=mode, include_contracts=include_contracts, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, *, query: Optional[str] = None, exchange: Optional[Exchange] = None, asset_class: Optional[TickerAssetClass] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, include_contracts: Optional[bool] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Ticker]:
+    async def list_all(self, *, query: Optional[str] = None, exchange: Optional[Exchange] = None, asset_class: Optional[TickerAssetClass] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, include_contracts: Optional[bool] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Ticker]:
         """List tickers, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -5367,7 +5367,7 @@ class AsyncTickers:
             include_contracts: False (the default) lists a futures ticker as its root (ES), which carries `current_contract` and `next_contract`. True lists the dated contracts too, each with its own `expiration_date`.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5382,7 +5382,7 @@ class AsyncTickers:
 
 
 class Trades:
-    """The "Trades" operations: `client.trades.list()`."""
+    """The "Trades" operations: `client.trades`."""
 
     def __init__(self, transport: Transport) -> None:
         self._api = TradesApi(transport)
@@ -5399,7 +5399,7 @@ class Trades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5419,7 +5419,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5437,7 +5437,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5465,7 +5465,7 @@ class Trades:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments(timeout=timeout, headers=headers, on_response=on_response):
@@ -5494,7 +5494,7 @@ class Trades:
             fields: Only these members of each of the trades: a comma separated list of top-level member names (id, subscription_id, signal_id, connection_account_id, broker_entry_order_id, broker_exit_order_id, symbol, asset_class, status, action, mode, auto_submit, reviewed, failure_code, failure_explanation, rejected_message, ignored_code, ignored_message, plan_message_codes, plan_messages, entry_order, exit_order, trade_configuration, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5515,7 +5515,7 @@ class Trades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5535,7 +5535,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5554,7 +5554,7 @@ class Trades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5574,7 +5574,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5593,7 +5593,7 @@ class Trades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5613,7 +5613,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5632,7 +5632,7 @@ class Trades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5652,7 +5652,7 @@ class Trades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5672,7 +5672,7 @@ class Trades:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5693,7 +5693,7 @@ class Trades:
             trade_id: The id of the trade.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         with arguments({"id": "trade_id"}, timeout=timeout, headers=headers, on_response=on_response):
@@ -5705,7 +5705,7 @@ class Trades:
 
 
 class AsyncTrades:
-    """The "Trades" operations as coroutines: `await client.trades.list()`. Each awaits its request on the event loop, so cancelling it aborts the request."""
+    """The "Trades" operations as coroutines, `client.trades` of an `AsyncClient`. Each awaits its request on the event loop, so cancelling it aborts the request."""
 
     def __init__(self, sync: Trades) -> None:
         self._sync = sync
@@ -5713,7 +5713,7 @@ class AsyncTrades:
     def __repr__(self) -> str:
         return "<AsyncTrades>"
 
-    async def approve(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Trade:
+    async def approve(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Trade:
         """Approve a trade
 
         Approves one manual trade, which sends its orders to the broker. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. This cannot be undone. A trade is approved once: of two approvals, or an approval and a rejection, sent at the same moment (by the API, the web app or an agent), only the first is applied and the other answers 409 `trade_action_not_allowed`, and so does a retry without a key (or with a new one) of an approval that was applied; a retry with the same key gets the first answer back. With `preview_approve` it checks the trade can be approved and changes nothing.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -5722,12 +5722,12 @@ class AsyncTrades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.approve, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_approve(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TradeActionPreview:
+    async def preview_approve(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TradeActionPreview:
         """Preview: Approve a trade
 
         Nothing is changed: this answers what approve would do.
@@ -5737,12 +5737,12 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_approve, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def get(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Trade:
+    async def get(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Trade:
         """Get a trade
 
         One trade of the account.  Needs the `read:trading` scope.
@@ -5750,12 +5750,12 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.get, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list(self, *, id: Optional[Union[str, UUID]] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, strategy_id: Optional[Union[str, UUID]] = None, subscription_id: Optional[Union[str, UUID]] = None, signal_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, status: Optional[TradeStatus] = None, asset_class: Optional[AssetClass] = None, date_range: Optional[DateRange] = None, start: Optional[str] = None, end: Optional[str] = None, fields: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TradeList:
+    async def list(self, *, id: Optional[Union[str, UUID]] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, strategy_id: Optional[Union[str, UUID]] = None, subscription_id: Optional[Union[str, UUID]] = None, signal_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, status: Optional[TradeStatus] = None, asset_class: Optional[AssetClass] = None, date_range: Optional[DateRange] = None, start: Optional[str] = None, end: Optional[str] = None, fields: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TradeList:
         """List trades
 
         The trades of the account, newest first: what each signal made a subscription do, its plan, its status and what the broker did with its orders. Narrow them with `id`, `connection_account_id` (and `mode`), `strategy_id`, `subscription_id`, `signal_id` (the trades one signal made), `symbol`, `status`, `asset_class` and a window of time (`date_range`, with `start` and `end` for `custom`); an id that is not on the account is a 404. Send `fields` to get only some of the members of each trade (`id` and the ones named; `trade_configuration` is the heavy one, and is not worked out when it is left out).  Needs the `read:trading` scope.
@@ -5777,12 +5777,12 @@ class AsyncTrades:
             limit: How many items one page holds.
             cursor: The cursor a previous page returned as `next_cursor`.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.list, id=id, connection_account_id=connection_account_id, mode=mode, strategy_id=strategy_id, subscription_id=subscription_id, signal_id=signal_id, symbol=symbol, status=status, asset_class=asset_class, date_range=date_range, start=start, end=end, fields=fields, limit=limit, cursor=cursor, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def list_all(self, *, id: Optional[Union[str, UUID]] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, strategy_id: Optional[Union[str, UUID]] = None, subscription_id: Optional[Union[str, UUID]] = None, signal_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, status: Optional[TradeStatus] = None, asset_class: Optional[AssetClass] = None, date_range: Optional[DateRange] = None, start: Optional[str] = None, end: Optional[str] = None, fields: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> AsyncIterator[Trade]:
+    async def list_all(self, *, id: Optional[Union[str, UUID]] = None, connection_account_id: Optional[Union[str, UUID]] = None, mode: Optional[TradingMode] = None, strategy_id: Optional[Union[str, UUID]] = None, subscription_id: Optional[Union[str, UUID]] = None, signal_id: Optional[Union[str, UUID]] = None, symbol: Optional[str] = None, status: Optional[TradeStatus] = None, asset_class: Optional[AssetClass] = None, date_range: Optional[DateRange] = None, start: Optional[str] = None, end: Optional[str] = None, fields: Optional[str] = None, limit: Optional[int] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> AsyncIterator[Trade]:
         """List trades, every page
 
         Follows `next_cursor` until `has_more` is false, so the iteration yields every item.
@@ -5805,7 +5805,7 @@ class AsyncTrades:
             fields: Only these members of each of the trades: a comma separated list of top-level member names (id, subscription_id, signal_id, connection_account_id, broker_entry_order_id, broker_exit_order_id, symbol, asset_class, status, action, mode, auto_submit, reviewed, failure_code, failure_explanation, rejected_message, ignored_code, ignored_message, plan_message_codes, plan_messages, entry_order, exit_order, trade_configuration, created_at, updated_at, app_url). `id` is always included. A name that is not a member is a 422 that lists them. Left out, every member. Send it with every page: the cursor does not carry it. A member left out is not worked out, so a list of `id` and `name` is lighter than the full one.
             limit: How many items one page holds.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         cursor: Optional[str] = None
@@ -5818,7 +5818,7 @@ class AsyncTrades:
                 return
             cursor = next_cursor
 
-    async def mark_read(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Trade:
+    async def mark_read(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Trade:
         """Mark a trade as read
 
         Marks one trade as read. This changes how the trade is shown and sends nothing to a broker, so it needs only the write:config scope. With `preview_mark_read` it checks the trade can be marked and changes nothing.  Needs the `write:config` scope.
@@ -5827,12 +5827,12 @@ class AsyncTrades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.mark_read, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_mark_read(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TradeActionPreview:
+    async def preview_mark_read(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TradeActionPreview:
         """Preview: Mark a trade as read
 
         Nothing is changed: this answers what mark_read would do.
@@ -5842,12 +5842,12 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_mark_read, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def reject(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Trade:
+    async def reject(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Trade:
         """Reject a trade
 
         Rejects one manual trade, so its orders are never sent. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. A rejection never overrides an approval, or the other way round: of the two sent at the same moment only the first is applied, and the other answers 409 `trade_action_not_allowed`. With `preview_reject` it checks the trade can be rejected and changes nothing.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -5856,12 +5856,12 @@ class AsyncTrades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.reject, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_reject(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TradeActionPreview:
+    async def preview_reject(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TradeActionPreview:
         """Preview: Reject a trade
 
         Nothing is changed: this answers what reject would do.
@@ -5871,12 +5871,12 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_reject, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def retry(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Trade:
+    async def retry(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Trade:
         """Retry a trade
 
         Retries one ignored, rejected or failed trade as a new manual trade and returns the new trade. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. Each call that is applied makes a new trade, so send an Idempotency-Key: a retry with the same key gets the first new trade back, while one without a key, or with a new key, makes another (each new trade still waits for its own approval). Of two retries of the same trade sent at the same moment, one makes the new trade and the other is `409` `trade_action_not_allowed`. With `preview_retry` it checks the trade can be retried and changes nothing.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -5885,12 +5885,12 @@ class AsyncTrades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.retry, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_retry(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TradeActionPreview:
+    async def preview_retry(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TradeActionPreview:
         """Preview: Retry a trade
 
         Nothing is changed: this answers what retry would do.
@@ -5900,12 +5900,12 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_retry, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def unqueue(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Trade:
+    async def unqueue(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Trade:
         """Take a trade out of the queue
 
         Takes a queued trade out of the queue and back to new, to be approved by hand. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. A trade the queue sent for execution after this call read it is not taken back: the call answers 409 `trade_action_not_allowed`. With `preview_unqueue` it checks the trade can be unqueued and changes nothing.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`.
@@ -5914,12 +5914,12 @@ class AsyncTrades:
             trade_id: The id of the trade.
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.unqueue, trade_id=trade_id, idempotency_key=idempotency_key, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_unqueue(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TradeActionPreview:
+    async def preview_unqueue(self, trade_id: Union[str, UUID], *, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TradeActionPreview:
         """Preview: Take a trade out of the queue
 
         Nothing is changed: this answers what unqueue would do.
@@ -5929,12 +5929,12 @@ class AsyncTrades:
         Args:
             trade_id: The id of the trade.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_unqueue, trade_id=trade_id, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def update(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[UpdateTradeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> Trade:
+    async def update(self, trade_id: Union[str, UUID], *, idempotency_key: Optional[str] = None, body: Optional[UpdateTradeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> Trade:
         """Update a trade
 
         Changes how one new manual trade places its orders, before it is approved. Only the members sent change. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one, and the scope of the side it reaches when `connection_account_id` or `mode` moves it. A trade that is no longer new (approved, rejected or already sent), or whose orders were placed while the change was made, cannot be changed: 409 `trade_action_not_allowed`. A trade that is still being planned (it holds no plan yet, as right after a change of its settings) is a 422 `validation_failed` that says to read it again later. With `preview_update` it changes nothing and answers the trade as it would be after the change (the same object the write answers) and `changed`, the members whose value would change, including ones that were not sent.  Needs, by what the call acts on, one of: `write:trading:paper`; `write:trading:live`; `write:trading:paper` and `write:trading:live`.
@@ -5944,12 +5944,12 @@ class AsyncTrades:
             idempotency_key: Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A preview (`dry_run=true`) changes nothing and reserves no key, so send none with it. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (`Idempotency-Key-Kept: true`), and the same key is refused with 409.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.update, trade_id=trade_id, idempotency_key=idempotency_key, body=body, timeout=timeout, headers=headers, on_response=on_response)
 
-    async def preview_update(self, trade_id: Union[str, UUID], *, body: Optional[UpdateTradeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], None]] = None) -> TradeUpdatePreview:
+    async def preview_update(self, trade_id: Union[str, UUID], *, body: Optional[UpdateTradeInput] = None, timeout: Optional[Timeout] = None, headers: Optional[Mapping[str, str]] = None, on_response: Optional[Callable[[ResponseInfo], Optional[Awaitable[None]]]] = None) -> TradeUpdatePreview:
         """Preview: Update a trade
 
         Nothing is changed: this answers what update would do.
@@ -5960,7 +5960,7 @@ class AsyncTrades:
             trade_id: The id of the trade.
             body: The request body.
             timeout: Seconds this call may take, headers and body together (or a `(connect, read)` pair), instead of the client's. `None` keeps the client's.
-            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` cannot be replaced.
+            headers: Extra request headers for this call only (a trace id, for example). `Authorization`, `Content-Type`, `Accept`, `User-Agent`, `Idempotency-Key` and `Host` cannot be replaced.
             on_response: Called with the status and headers (`ResponseInfo`) of the final answer, an error status included.
         """
         return await run(self._sync.preview_update, trade_id=trade_id, body=body, timeout=timeout, headers=headers, on_response=on_response)

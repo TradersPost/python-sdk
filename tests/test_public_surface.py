@@ -2,9 +2,11 @@
 
 import inspect
 import pickle
+import re
 import typing
 import unittest
 from enum import Enum
+from pathlib import Path
 
 from pydantic import BaseModel
 
@@ -16,6 +18,14 @@ from traderspost.resources import Orders, Strategies
 
 
 class PublicSurfaceTest(unittest.TestCase):
+    def test_the_oldest_urllib3_allowed_obeys_a_disabled_redirect_and_has_read1(self) -> None:
+        # Before 2.5.0 a PoolManager(retries=False) still follows redirects (CVE-2025-50181), and 2.1 has no read1.
+        pyproject = (Path(__file__).parent.parent / "pyproject.toml").read_text()
+        floor = re.search(r'"urllib3>=([0-9.]+)', pyproject)
+        assert floor is not None
+
+        self.assertGreaterEqual(tuple(int(part) for part in floor.group(1).split(".")), (2, 5))
+
     def test_every_public_model_and_enum_belongs_to_the_public_module(self) -> None:
         classes = [getattr(models, name) for name in models.__all__ if inspect.isclass(getattr(models, name))]
 

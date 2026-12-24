@@ -6,7 +6,7 @@ import json
 import threading
 import unittest
 from datetime import datetime, timedelta, timezone
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, parse_qsl, urlsplit
@@ -32,6 +32,7 @@ from traderspost import (
     parse_callback,
     resource_metadata_url,
 )
+from local_server import LocalServer
 from traderspost.client import VERSION
 from traderspost.oauth import _join_scopes
 
@@ -71,13 +72,11 @@ class FakeServer:
             def log_message(self, *args: Any) -> None:
                 pass
 
-        self.http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.http = LocalServer(Handler)
         self.url = f"http://127.0.0.1:{self.http.server_address[1]}"
-        threading.Thread(target=self.http.serve_forever, daemon=True).start()
 
     def close(self) -> None:
-        self.http.shutdown()
-        self.http.server_close()
+        self.http.close()
 
     @property
     def last(self) -> Dict[str, Any]:
@@ -242,6 +241,9 @@ class PureHelpersTest(unittest.TestCase):
             OAuthConfig(token_endpoint="http://api.example/oauth/token"),
             OAuthConfig(registration_endpoint="http://api.example/oauth/register"),
             OAuthConfig(authorization_endpoint="http://api.example/oauth/authorize"),
+            OAuthConfig(token_endpoint="https://api.example/oauth/token#f"),
+            OAuthConfig(registration_endpoint="https://api.example/oauth/register#"),
+            OAuthConfig(authorization_endpoint="https://api.example/oauth/authorize#f"),
             OAuthConfig(client_id="a", client_auth="client_secret_basic"),
             OAuthConfig(client_id="a", client_auth="private_key_jwt"),
             OAuthConfig(client_id="a", client_secret="s", client_auth="client_secret_post", ca_bundle="x.pem", http_client=object()),
@@ -516,14 +518,50 @@ class SyncOAuthTest(OAuthTestCase):
             def log_message(self, *args: Any) -> None:
                 pass
 
-        slow = ThreadingHTTPServer(("127.0.0.1", 0), Slow)
-        slow.daemon_threads = True
-        threading.Thread(target=slow.serve_forever, daemon=True).start()
-        self.addCleanup(slow.server_close)
-        self.addCleanup(slow.shutdown)
+        slow = LocalServer(Slow)
+        self.addCleanup(slow.close)
 
         with self.assertRaises(APITimeoutError):
             OAuth(OAuthConfig(base_url=f"http://127.0.0.1:{slow.server_address[1]}", timeout=0.3)).discover()
+
+    def test_an_answer_that_trickles_is_cut_at_the_timeout(self) -> None:
+        stop = threading.Event()
+        self.addCleanup(stop.set)
+
+        class Trickle(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                self.send_response(200)
+                self.send_header("Content-Length", "1000")
+                self.end_headers()
+
+                try:
+                    while not stop.wait(0.1):  # each read succeeds well inside the timeout
+                        self.wfile.write(b" ")
+                except OSError:
+                    pass
+
+            def log_message(self, *args: Any) -> None:
+                pass
+
+        trickle = LocalServer(Trickle)
+        self.addCleanup(trickle.close)
+        raised: List[BaseException] = []
+
+        def discover() -> None:
+            try:
+                OAuth(OAuthConfig(base_url=f"http://127.0.0.1:{trickle.server_address[1]}", timeout=0.3)).discover()
+            except BaseException as error:
+                raised.append(error)
+
+        call = threading.Thread(target=discover, daemon=True)
+        call.start()
+        call.join(5)
+
+        self.assertFalse(call.is_alive(), "the timeout did not end the request")
+        self.assertIsInstance(raised[0], APITimeoutError)
+
+    def test_a_timeout_too_large_for_a_float_is_capped(self) -> None:
+        self.assertEqual(3600.0, OAuth(OAuthConfig(timeout=10**400)).config.timeout)
 
     def test_the_arguments_are_checked_before_anything_is_sent(self) -> None:
         server = self.serve()
@@ -950,7 +988,8 @@ class AsyncOAuthTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_a_timeout_is_the_clients_timeout_error(self) -> None:
         async def never(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
-            await asyncio.sleep(5)
+            await reader.read()  # until the client gives up and leaves
+            writer.close()
 
         slow = await asyncio.start_server(never, "127.0.0.1", 0)
         self.addAsyncCleanup(self._close, slow)
@@ -963,6 +1002,37 @@ class AsyncOAuthTest(unittest.IsolatedAsyncioTestCase):
     @staticmethod
     async def _close(server: asyncio.AbstractServer) -> None:
         server.close()
+
+
+class OAuthSecretAnswerTest(OAuthTestCase):
+    """A token or registration answer holds a secret: no error, and nothing chained to one, carries it."""
+
+    def test_an_answer_that_is_not_json_is_on_no_chain(self) -> None:
+        for reply in ('{"access_token":"s3cret-marker", oops', "[\"s3cret-marker\"]"):
+            server = self.serve(reply=reply)
+
+            for call in (lambda at=server: self.oauth(at).refresh("r1"), lambda at=server: self.oauth(at).register("x", [REDIRECT])):
+                with self.assertRaises(OAuthError) as raised:
+                    call()
+
+                self.assertIsNone(raised.exception.__cause__)
+                self.assertIsNone(raised.exception.__context__)
+                self.assertNotIn("s3cret-marker", str(raised.exception))
+
+    def test_the_issuer_of_a_metadata_document_is_not_repeated(self) -> None:
+        server = self.serve(reply='{"issuer":"https://s3cret-marker.example"}')
+
+        with self.assertRaises(OAuthError) as raised:
+            self.oauth(server).discover()
+
+        self.assertNotIn("s3cret-marker", str(raised.exception))
+
+
+class OAuthBaseUrlTest(unittest.TestCase):
+    def test_a_base_url_with_a_query_or_a_fragment_is_refused(self) -> None:
+        for bad in ("https://host.test?x=1", "https://host.test/p?", "https://host.test#f"):
+            with self.assertRaises(ConfigurationError, msg=bad):
+                OAuth(OAuthConfig(base_url=bad, client_id="c"))
 
 
 if __name__ == "__main__":

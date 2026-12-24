@@ -27,8 +27,9 @@ from traderspost._generated.models.ticker_status import TickerStatus
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class Ticker(BaseModel):
+class Ticker(Model):
     """
     A symbol TradersPost knows and a signal can name. A futures root (ES) carries its current and next contract, a dated contract carries its own expiration date.
     """ # noqa: E501
@@ -54,7 +55,7 @@ class Ticker(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -136,6 +137,11 @@ class Ticker(BaseModel):
             "current_contract": TickerContract.from_dict(obj["current_contract"]) if obj.get("current_contract") is not None else None,
             "next_contract": TickerContract.from_dict(obj["next_contract"]) if obj.get("next_contract") is not None else None
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

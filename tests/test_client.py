@@ -1,18 +1,24 @@
 import asyncio
 import email.utils
+import gzip
+import importlib.util
 import json
 import os
 import socket
 import threading
 import time
+import traceback
+import typing
 from types import SimpleNamespace
 import unittest
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from unittest import mock
 from typing import Any, Callable, Dict, List, Tuple
 
 import urllib3
+from urllib3.exceptions import ConnectTimeoutError, MaxRetryError, NewConnectionError
 
+from local_server import LocalServer
 from traderspost import (
     ApiError,
     AsyncClient,
@@ -22,10 +28,12 @@ from traderspost import (
     PaymentRequiredError,
     PermissionDeniedError,
 )
-from traderspost import InvalidArgumentError, NotFoundError, APIConnectionError, APITimeoutError, Client, ConfigurationError, RateLimitError, ServerError, ValidationFailedError
+from traderspost import OAuth, OAuthConfig, InvalidArgumentError, NotFoundError, APIConnectionError, APITimeoutError, Client, ConfigurationError, RateLimitError, ServerError, ValidationFailedError
 from traderspost.client import _parse_retry_after
 from traderspost.exceptions import TradersPostError
-from traderspost.models import CreateOrderInput, CreateStrategyInput
+from traderspost.models import (
+    CreateOrderInput, CreateStrategyInput, ModifyOrderInput, StreamingEndpoint, StreamingEndpoints, UpdateStrategyInput, UpdateSubscriptionInput, UpdateTradeInput, WebhookUrl,
+)
 
 STRATEGY = {
     "owned": True, "name": "s", "style": "systematic", "asset_class": "us_equity", "enabled": True,
@@ -36,11 +44,16 @@ ORDER_ID = "00000000-0000-4000-8000-000000000000"
 Answer = Callable[[str, int], Tuple[int, Dict[str, str], Any]]
 
 
+HELD: List[socket.socket] = []  # bound and not listening: a connection is refused, and nobody else is given the port
+
+
 def closed_port() -> str:
     """A local address nothing listens on."""
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return f"http://127.0.0.1:{probe.getsockname()[1]}"
+    probe = socket.socket()
+    probe.bind(("127.0.0.1", 0))
+    HELD.append(probe)
+
+    return f"http://127.0.0.1:{probe.getsockname()[1]}"
 
 
 def page(ids: List[str], next_cursor: Any) -> Dict[str, Any]:
@@ -127,15 +140,12 @@ class Server:
             def log_message(self, *args: Any) -> None:
                 pass
 
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.httpd.daemon_threads = True
+        self.httpd = LocalServer(Handler)
         self.url = f"http://127.0.0.1:{self.httpd.server_port}"
-        threading.Thread(target=lambda: self.httpd.serve_forever(poll_interval=0.01), daemon=True).start()
 
     def close(self) -> None:
         self.gate.set()
-        self.httpd.shutdown()
-        self.httpd.server_close()
+        self.httpd.close()
 
 
 class ClientTest(unittest.TestCase):
@@ -404,21 +414,45 @@ class ClientTest(unittest.TestCase):
                 elif status == 503 and headers:
                     self.assertEqual((True, False), (error.retryable, error.outcome_unknown))
 
+    def timed_out(self, answer: Answer, call: Callable[[Client], Any]) -> APITimeoutError:
+        """The timeout of a call whose request the server has. On a loaded machine a short deadline can pass before the request is out,
+        which is another case (nothing sent), so it is made again with a longer one until the server has it."""
+        for timeout in (0.3, 2.0, 10.0, 60.0):
+            server = self.serve(answer)
+
+            with self.assertRaises(APITimeoutError) as raised:
+                call(self.client(server, timeout=timeout))
+
+            if server.seen:
+                break
+
+        self.assertEqual(1, len(server.seen))
+
+        return raised.exception
+
     def test_a_timeout_a_lost_connection_and_a_stalled_body_of_a_write_say_outcome_unknown_and_a_read_never(self) -> None:
-        stalled = self.serve(lambda path, attempt: (200, {}, Stalled()))
-        reset = self.serve(lambda path, attempt: (200, {}, Reset()))
+        def stalled(path: str, attempt: int) -> Tuple[int, Dict[str, str], Any]:
+            return 200, {}, Stalled()
 
-        for server, error_class in ((stalled, APITimeoutError), (reset, APIConnectionError)):
-            client = self.client(server, timeout=0.3)
+        with self.subTest(server="stalled", call="write"):
+            error = self.timed_out(stalled, lambda client: client.strategies.enable(ORDER_ID))
+            self.assertEqual((False, True), (error.retryable, error.outcome_unknown))
+            self.assertTrue(error.idempotency_key)
 
-            with self.subTest(server=error_class.__name__, call="write"), self.assertRaises(error_class) as raised:
-                client.strategies.enable(ORDER_ID)
-            self.assertEqual((False, True), (raised.exception.retryable, raised.exception.outcome_unknown))
-            self.assertTrue(raised.exception.idempotency_key)
+        with self.subTest(server="stalled", call="read"):
+            error = self.timed_out(stalled, lambda client: client.strategies.get(ORDER_ID))
+            self.assertEqual((True, False), (error.retryable, error.outcome_unknown))
 
-            with self.subTest(server=error_class.__name__, call="read"), self.assertRaises(error_class) as raised:
-                client.strategies.get(ORDER_ID)
-            self.assertEqual((True, False), (raised.exception.retryable, raised.exception.outcome_unknown))
+        client = self.client(self.serve(lambda path, attempt: (200, {}, Reset())), timeout=60)
+
+        with self.subTest(server="reset", call="write"), self.assertRaises(APIConnectionError) as raised:
+            client.strategies.enable(ORDER_ID)
+        self.assertEqual((False, True), (raised.exception.retryable, raised.exception.outcome_unknown))
+        self.assertTrue(raised.exception.idempotency_key)
+
+        with self.subTest(server="reset", call="read"), self.assertRaises(APIConnectionError) as raised:
+            client.strategies.get(ORDER_ID)
+        self.assertEqual((True, False), (raised.exception.retryable, raised.exception.outcome_unknown))
 
     def test_a_connection_that_never_opens_is_not_an_unknown_outcome_even_for_a_write(self) -> None:
         with self.assertRaises(APIConnectionError) as raised:
@@ -442,43 +476,37 @@ class ClientTest(unittest.TestCase):
         holder: List[Server] = []
 
         def slow(path: str, attempt: int) -> Tuple[int, Dict[str, str], Any]:
-            holder[0].gate.wait(2)
+            holder[-1].gate.wait(120)
             return 200, {}, page([], None)
 
-        server = self.serve(slow)
-        holder.append(server)
-        client = self.client(server, timeout=0.2)
-
-        with self.assertRaises(APITimeoutError) as raised:
-            client.strategies.list()
-
-        self.assertIsNotNone(raised.exception.__cause__)
-        self.assertEqual(1, len(server.seen))
-
-    def test_a_stalled_body_after_the_headers_is_a_timeout_and_a_retryable_read(self) -> None:
-        server = self.serve(lambda path, attempt: (200, {}, Stalled()))
-        client = self.client(server, timeout=0.2)
-
-        with self.assertRaises(APITimeoutError) as raised:
-            client.strategies.list()
-
-        self.assertTrue(raised.exception.retryable)
-        self.assertEqual(1, len(server.seen))
-
-    def test_a_stalled_body_of_a_write_is_a_timeout_that_is_not_retryable(self) -> None:
-        for call in (
-            lambda client: client.strategies.create(CreateStrategyInput(name="s")),
-            lambda client: client.orders.create(ORDER_ID, CreateOrderInput(symbol="AAPL", side="buy", order_type="market", quantity="1")),
-        ):
-            server = self.serve(lambda path, attempt: (200, {}, Stalled()))
-            client = self.client(server, timeout=0.2)
+        for timeout in (0.3, 2.0, 10.0, 60.0):  # until the request is out before the deadline passes
+            holder.append(self.serve(slow))
 
             with self.assertRaises(APITimeoutError) as raised:
-                call(client)
+                self.client(holder[-1], timeout=timeout).strategies.list()
 
-            self.assertFalse(raised.exception.retryable)
-            self.assertIsNotNone(raised.exception.idempotency_key)
-            self.assertEqual(1, len(server.seen))
+            if holder[-1].seen:
+                break
+
+        self.assertIsNotNone(raised.exception.__cause__)
+        self.assertEqual(1, len(holder[-1].seen))
+
+    def test_a_stalled_body_after_the_headers_is_a_timeout_and_a_retryable_read(self) -> None:
+        error = self.timed_out(lambda path, attempt: (200, {}, Stalled()), lambda client: client.strategies.list())
+
+        self.assertTrue(error.retryable)
+
+    def test_a_stalled_body_of_a_write_is_a_timeout_that_is_not_retryable(self) -> None:
+        calls: List[Callable[[Client], Any]] = [
+            lambda client: client.strategies.create(CreateStrategyInput(name="s")),
+            lambda client: client.orders.create(ORDER_ID, CreateOrderInput(symbol="AAPL", side="buy", order_type="market", quantity="1")),
+        ]
+
+        for call in calls:
+            error = self.timed_out(lambda path, attempt: (200, {}, Stalled()), call)
+
+            self.assertFalse(error.retryable)
+            self.assertIsNotNone(error.idempotency_key)
 
     def test_a_trickling_body_is_cut_at_the_deadline_of_the_attempt(self) -> None:
         server = self.serve(lambda path, attempt: (200, {}, Stalled(trickle=0.05)))
@@ -489,6 +517,44 @@ class ClientTest(unittest.TestCase):
             client.strategies.list()
 
         self.assertLess(time.monotonic() - started, 1.0)
+
+    def test_a_repeated_key_of_a_rotation_says_the_secret_is_not_replayed_and_it_was_applied(self) -> None:
+        replay = {"dry_run": False, "result": {"applied": True, "replayed": True, "message": "This change was already applied."}, "preview": None}
+        first = {"dry_run": False, "result": {"webhook_id": ORDER_ID, "url": "https://webhooks.example/trading/webhook/a/b"}, "preview": None}
+        server = self.serve(lambda path, attempt: (200, {}, first) if attempt == 1 else (200, {"X-Request-Id": "req_2", "Idempotent-Replayed": "true"}, replay))
+        client = self.client(server)
+
+        self.assertIn("/trading/webhook/", client.strategies.rotate_webhook(ORDER_ID, idempotency_key="k-1").url)
+
+        with self.assertRaises(ApiError) as raised:
+            client.strategies.rotate_webhook(ORDER_ID, idempotency_key="k-1")
+
+        error = raised.exception
+        self.assertEqual(("secret_not_replayed", 200, "req_2", "k-1", False, False),
+                         (error.code, error.status, error.request_id, error.idempotency_key, error.retryable, error.outcome_unknown))
+        self.assertEqual("true", error.headers["idempotent-replayed"])
+        self.assertIn("get_webhook", error.message)
+
+    def test_an_answer_that_cannot_be_read_keeps_its_request_id_and_asked_wait(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {"X-Request-Id": "req_9", "Retry-After": "4"}, {"nothing": "of the model"}))
+
+        with self.assertRaises(ApiError) as raised:
+            self.client(server).strategies.get(ORDER_ID)
+
+        self.assertEqual(("unexpected_response", "req_9", 4.0), (raised.exception.code, raised.exception.request_id, raised.exception.retry_after))
+
+    def test_an_answer_that_was_cut_off_is_not_called_unreachable_and_host_is_not_a_header_of_yours(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {}, Reset()))
+        client = self.client(server)
+
+        with self.assertRaises(APIConnectionError) as cut:
+            client.strategies.get(ORDER_ID)
+
+        self.assertIn("No whole answer from", str(cut.exception))
+        self.assertNotIn("Could not reach", str(cut.exception))
+
+        with self.assertRaisesRegex(InvalidArgumentError, "Host"):
+            client.strategies.get(ORDER_ID, headers={"Host": "elsewhere.example"})
 
     def test_a_body_cut_short_is_a_connection_error_retryable_for_a_read_and_not_for_a_write(self) -> None:
         server = self.serve(lambda path, attempt: (200, {}, Reset()))
@@ -619,7 +685,7 @@ class ClientTest(unittest.TestCase):
         return server
 
     def test_a_per_call_timeout_overrides_the_client_default_for_that_call_only(self) -> None:
-        server = self.slow_server(0.6)
+        server = self.slow_server(0.4)  # longer than the per-call timeout, so a call that kept it would fail
         client = self.client(server)  # the client's own timeout is 30 s
 
         with self.assertRaises(APITimeoutError):
@@ -629,7 +695,7 @@ class ClientTest(unittest.TestCase):
             client.strategies.get(ORDER_ID, timeout=(0.1, 0.2))
 
         self.assertEqual(ORDER_ID, client.strategies.get(ORDER_ID).id)  # the default is back
-        self.assertEqual(ORDER_ID, client.strategies.get(ORDER_ID, timeout=5).id)
+        self.assertEqual(ORDER_ID, client.strategies.get(ORDER_ID, timeout=60).id)
 
     def test_a_bad_per_call_option_is_refused_before_anything_is_sent(self) -> None:
         server = self.serve(lambda path, attempt: (200, {}, {**STRATEGY, "id": ORDER_ID}))
@@ -741,7 +807,7 @@ class ClientTest(unittest.TestCase):
     def test_the_async_client_takes_the_same_options(self) -> None:
         import asyncio
 
-        server = self.slow_server(0.6)
+        server = self.slow_server(0.4)  # longer than the per-call timeout, so a call that kept it would fail
 
         async def run() -> Tuple[int, List[int], str]:
             statuses: List[int] = []
@@ -905,20 +971,12 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(1, len(server.seen), repr(raised.exception))
 
     def test_a_call_that_acts_at_a_broker_is_not_retried_after_a_timeout(self) -> None:
-        holder: List[Server] = []
+        order = CreateOrderInput(symbol="AAPL", side="buy", order_type="market", quantity="1")
 
-        def slow(path: str, attempt: int) -> Tuple[int, Dict[str, str], Any]:
-            holder[0].gate.wait(2)
-            return 200, {}, {}
+        def stalled(path: str, attempt: int) -> Tuple[int, Dict[str, str], Any]:
+            return 200, {}, Stalled()
 
-        server = self.serve(slow)
-        holder.append(server)
-        client = self.client(server, timeout=0.2)
-
-        with self.assertRaises(APITimeoutError):
-            client.orders.create(ORDER_ID, CreateOrderInput(symbol="AAPL", side="buy", order_type="market", quantity="1"))
-
-        self.assertEqual(1, len(server.seen))
+        self.assertFalse(self.timed_out(stalled, lambda client: client.orders.create(ORDER_ID, order)).retryable)
 
     def test_streaming_open_with_no_body_sends_an_empty_object_and_decodes_the_session(self) -> None:
         session = {
@@ -1125,6 +1183,17 @@ class SentOnceTest(unittest.TestCase):
         self.assertEqual(1, len(seen))
         self.assertTrue(caught.exception.outcome_unknown)
 
+    def test_a_pool_of_yours_set_to_retry_every_method_still_sends_an_order_once(self) -> None:
+        url, seen = self.drop()
+        pool = urllib3.PoolManager(retries=urllib3.Retry(total=5, allowed_methods=None, status_forcelist=(502, 503)))
+        self.addCleanup(pool.clear)
+
+        with self.assertRaises(APIConnectionError) as caught:
+            Client("t0ken", base_url=url, http_client=pool).orders.create(ORDER_ID, CreateOrderInput(symbol="AAPL", side="buy", order_type="market", quantity="1"))
+
+        self.assertEqual(1, len(seen))
+        self.assertTrue(caught.exception.outcome_unknown)
+
     def test_an_empty_id_is_refused_before_anything_is_sent(self) -> None:
         url, seen = self.drop()
 
@@ -1132,6 +1201,115 @@ class SentOnceTest(unittest.TestCase):
             Client("t0ken", base_url=url).orders.cancel(ORDER_ID, "")
 
         self.assertEqual([], seen)
+
+    def test_a_missing_empty_or_dot_path_id_is_refused_before_anything_is_sent(self) -> None:
+        url, seen = self.drop()
+        client = Client("t0ken", base_url=url)
+
+        for broker_id in (None, "", ".", ".."):
+            with self.subTest(broker_id=broker_id), self.assertRaises(InvalidArgumentError):
+                client.brokers.get(broker_id)  # type: ignore[arg-type]
+
+        self.assertEqual([], seen)
+
+    def test_a_write_answered_with_a_kept_key_is_unknown_and_not_retryable_on_any_status(self) -> None:
+        for status in (400, 409, 422, 429, 500, 503):
+            with self.subTest(status=status):
+                server = Server(lambda path, attempt, status=status: (status, {"Idempotency-Key-Kept": "true", "Retry-After": "1"}, {"code": "x"}))
+                self.addCleanup(server.close)
+
+                with self.assertRaises(ApiError) as caught:
+                    Client("t0ken", base_url=server.url).strategies.create(CreateStrategyInput(name="s"))
+
+                self.assertTrue(caught.exception.outcome_unknown)
+                self.assertFalse(caught.exception.retryable)
+
+    def test_a_plus_in_a_query_value_is_sent_as_it_is(self) -> None:
+        # Left as "+" it would be read as a space.
+        server = Server(lambda path, attempt: (200, {}, page([], None)))
+        self.addCleanup(server.close)
+        Client("t0ken", base_url=server.url).strategies.list(name="a+b c")
+
+        self.assertIn("name=a%2Bb%20c", server.seen[0]["path"])
+
+        if importlib.util.find_spec("httpx"):
+            async def call() -> None:
+                async with AsyncClient("t0ken", base_url=server.url) as client:
+                    await client.strategies.list(name="a+b c")
+
+            asyncio.run(call())
+            self.assertIn("name=a%2Bb%20c", server.seen[1]["path"])
+
+    def test_a_409_to_a_write_with_no_readable_code_is_of_unknown_outcome(self) -> None:
+        # Every documented 409 has a code, so one without may be ``idempotency_in_progress`` cut off on the way.
+        unreadable = (Raw(b""), Raw(b"<html>"), Raw(b'{"co'), None, {}, {"code": None}, [1])
+
+        for body, unknown in [(body, True) for body in unreadable] + [({"code": "strategy_has_open_orders"}, False)]:
+            with self.subTest(body=body):
+                server = Server(lambda path, attempt, body=body: (409, {}, body))
+                self.addCleanup(server.close)
+
+                with self.assertRaises(ApiError) as caught:
+                    Client("t0ken", base_url=server.url).strategies.create(CreateStrategyInput(name="s"), idempotency_key="k1")
+
+                self.assertEqual((unknown, False, "k1"), (caught.exception.outcome_unknown, caught.exception.retryable, caught.exception.idempotency_key))
+
+                with self.assertRaises(ApiError) as read:
+                    Client("t0ken", base_url=server.url).strategies.list()
+
+                self.assertFalse(read.exception.outcome_unknown)
+
+    def test_no_redirect_is_followed(self) -> None:
+        other = Server(lambda path, attempt: (200, {}, page([], None)))
+        self.addCleanup(other.close)
+        server = Server(lambda path, attempt: (307, {"Location": other.url + path}, {}))
+        self.addCleanup(server.close)
+        pool = urllib3.PoolManager()
+        self.addCleanup(pool.clear)
+
+        for options in ({}, {"http_client": pool}):
+            with self.subTest(options=options):
+                client = Client("t0ken", base_url=server.url, **options)  # type: ignore[arg-type]
+
+                for call in (client.strategies.list, lambda client=client: client.orders.cancel_all(ORDER_ID)):
+                    with self.assertRaises(ApiError) as caught:
+                        call()
+
+                    self.assertEqual(307, caught.exception.status)
+
+        self.assertEqual([], other.seen)
+
+    def test_a_2xx_to_a_read_that_is_not_json_is_an_error_of_the_sdk(self) -> None:
+        for body in (b"<html>Bad gateway</html>", b'{"data":', b"null", b"\xff\xfe"):
+            with self.subTest(body=body):
+                server = Server(lambda path, attempt, body=body: (200, {}, Raw(body)))
+                self.addCleanup(server.close)
+
+                with self.assertRaises(ApiError) as caught:
+                    Client("t0ken", base_url=server.url).strategies.list()
+
+                self.assertEqual("unexpected_response", caught.exception.code)
+                self.assertFalse(caught.exception.outcome_unknown)
+
+    def test_an_empty_idempotency_key_is_replaced_by_a_new_one(self) -> None:
+        server = Server(lambda path, attempt: (422, {}, {"code": "x"}))
+        self.addCleanup(server.close)
+
+        for key in ("", "  "):
+            with self.assertRaises(ValidationFailedError) as caught:
+                Client("t0ken", base_url=server.url).orders.cancel_all(ORDER_ID, idempotency_key=key)
+
+            self.assertEqual(36, len(server.seen[-1]["key"]))
+            self.assertEqual(server.seen[-1]["key"], caught.exception.idempotency_key)
+
+    def test_a_huge_timeout_waits_and_does_not_fail_at_once(self) -> None:
+        server = Server(lambda path, attempt: (200, {}, page([], None)))
+        self.addCleanup(server.close)
+
+        for timeout in (1e300, 10**400, (1e308, 1e308)):
+            with self.subTest(timeout=str(timeout)[:20]):
+                Client("t0ken", base_url=server.url, timeout=timeout).strategies.list()
+                Client("t0ken", base_url=server.url).strategies.list(timeout=timeout)
 
     def test_a_2xx_to_a_write_without_its_result_has_the_key_and_an_unknown_outcome(self) -> None:
         server = Server(lambda path, attempt: (200, {}, {"dry_run": False, "result": None, "preview": None}))
@@ -1144,6 +1322,76 @@ class SentOnceTest(unittest.TestCase):
         self.assertEqual("k", caught.exception.idempotency_key)
 
 
+class UndocumentedAndSlowTest(unittest.TestCase):
+    def test_a_2xx_the_api_does_not_document_for_the_call_raises_and_a_write_is_unknown(self) -> None:
+        for body in (b"{}", b"", b"null", b"<html></html>"):
+            server = Server(lambda path, attempt, body=body: (200, {}, Raw(body)))
+            self.addCleanup(server.close)
+
+            async def open_async(url: str = server.url) -> None:
+                async with AsyncClient("t0ken", base_url=url) as client:
+                    await client.streaming.open()
+
+            calls = [lambda url=server.url: Client("t0ken", base_url=url).streaming.open()]
+
+            if importlib.util.find_spec("httpx"):
+                calls.append(lambda: asyncio.run(open_async()))
+
+            for call in calls:
+                with self.subTest(body=body), self.assertRaises(ApiError) as caught:
+                    call()  # 201 is documented, not 200
+
+                self.assertEqual("unexpected_response", caught.exception.code)
+                self.assertTrue(caught.exception.outcome_unknown)
+
+    def test_headers_that_trickle_are_cut_at_the_timeout(self) -> None:
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(8)
+        stop = threading.Event()
+        self.addCleanup(listener.close)
+        self.addCleanup(stop.set)
+
+        def trickle(connection: socket.socket) -> None:
+            with connection:
+                try:
+                    connection.recv(65536)
+
+                    for byte in b"HTTP/1.1 200 OK\r\nX-Slow: " + b"a" * 200:
+                        if stop.wait(0.05):
+                            return
+
+                        connection.sendall(bytes([byte]))
+                except OSError:
+                    pass
+
+        def serve() -> None:
+            while True:
+                try:
+                    connection, _ = listener.accept()
+                except OSError:
+                    return
+
+                threading.Thread(target=trickle, args=(connection,), daemon=True).start()
+
+        threading.Thread(target=serve, daemon=True).start()
+        url = f"http://127.0.0.1:{listener.getsockname()[1]}"
+        calls = (
+            ("read", lambda: Client("t0ken", base_url=url, timeout=0.3).strategies.list()),
+            ("write", lambda: Client("t0ken", base_url=url, timeout=0.3).orders.cancel_all(ORDER_ID)),
+            ("oauth", lambda: OAuth(OAuthConfig(base_url=url, timeout=0.3)).discover()),
+        )
+
+        for name, call in calls:
+            started = time.monotonic()
+
+            with self.subTest(name), self.assertRaises(APITimeoutError) as caught:
+                call()
+
+            self.assertLess(time.monotonic() - started, 9.0, name)  # the headers would go on for ten seconds
+            self.assertEqual(name == "write", caught.exception.outcome_unknown)
+
+
 class SpawnedFromOnResponseTest(unittest.IsolatedAsyncioTestCase):
     async def test_a_call_started_by_on_response_is_sent_and_not_answered_with_this_calls_answer(self) -> None:
         server = Server(lambda path, attempt: (200, {}, page([], None)))
@@ -1154,11 +1402,450 @@ class SpawnedFromOnResponseTest(unittest.IsolatedAsyncioTestCase):
             def follow_up(_: Any) -> None:
                 started.append(asyncio.get_running_loop().create_task(client.strategies.list()))
 
-            await client.strategies.list(on_response=follow_up)
+            await client.strategies.list(on_response=follow_up, headers={"X-Trace-Id": "outer"})
             await started[0]
 
         self.assertEqual(2, len(server.seen))
+        self.assertEqual(1, len(started))  # the second call did not inherit the first one's on_response
+        self.assertNotIn("x-trace-id", server.seen[1]["headers"])
+
+    def test_a_call_made_inside_on_response_has_its_own_options_only(self) -> None:
+        server = Server(lambda path, attempt: (200, {}, page([], None)))
+        self.addCleanup(server.close)
+        client = Client("t0ken", base_url=server.url)
+        answered: List[int] = []
+
+        def follow_up(_: Any) -> None:
+            answered.append(len(answered))
+
+            if len(answered) == 1:
+                client.strategies.list()
+
+        client.strategies.list(on_response=follow_up, headers={"X-Trace-Id": "outer"}, timeout=5)
+
+        self.assertEqual([0], answered)
+        self.assertNotIn("x-trace-id", server.seen[1]["headers"])
+
+
+class UnsendableInputTest(unittest.TestCase):
+    """What cannot go on the wire is refused by the SDK's own errors, before anything is sent."""
+
+    def test_a_base_url_with_credentials_is_refused_without_repeating_them(self) -> None:
+        for make in (Client, AsyncClient):
+            for address in ("https://user:s3cret@relay.example.test", "https://s3cret@relay.example.test"):
+                with self.subTest(client=make.__name__, address=address):
+                    with self.assertRaises(ConfigurationError) as refused:
+                        make("t0ken", base_url=address)
+
+                    self.assertNotIn("s3cret", str(refused.exception))
+
+    def test_a_base_url_with_a_query_or_a_fragment_is_refused(self) -> None:
+        # Paths are added to it: with "#f" a cancel of every order would be sent to "/".
+        makes = [Client] + ([AsyncClient] if importlib.util.find_spec("httpx") else [])
+
+        for make in makes:
+            for address in ("https://api.example.test?x=1", "https://api.example.test#f", "https://api.example.test/v?", "https://api.example.test#", "https://api.example.test/#/"):
+                with self.subTest(client=make.__name__, address=address), self.assertRaises(ConfigurationError):
+                    make("t0ken", base_url=address)
+
+    def test_a_base_url_that_is_not_an_http_address_is_a_configuration_error(self) -> None:
+        for address in ("localhost:8080", "127.0.0.1:8080", "api.dev.example", "https://", "ftp://api.example.com", "http://[bad"):
+            with self.subTest(address=address), self.assertRaises(ConfigurationError):
+                Client("t0ken", base_url=address)
+
+                if importlib.util.find_spec("httpx"):
+                    AsyncClient("t0ken", base_url=address)
+
+    def test_an_idempotency_key_that_cannot_be_a_header_is_refused(self) -> None:
+        server = Server(lambda path, attempt: (500, {}, {}))
+        self.addCleanup(server.close)
+
+        def send_sync(key: Any) -> None:
+            Client("t0ken", base_url=server.url).strategies.enable("00000000-0000-0000-0000-000000000001", idempotency_key=key)
+
+        async def send_async(key: Any) -> None:
+            async with AsyncClient("t0ken", base_url=server.url) as client:
+                await client.strategies.enable("00000000-0000-0000-0000-000000000001", idempotency_key=key)
+
+        calls = [send_sync] + ([lambda key: asyncio.run(send_async(key))] if importlib.util.find_spec("httpx") else [])
+
+        for call in calls:
+            for key in ("a\r\nb: c", "line\n", "cl\u00e9", "\u2603", "tab\there", 5):
+                with self.subTest(key=key), self.assertRaises(InvalidArgumentError):
+                    call(key)
+
+        self.assertEqual([], server.seen)
+
+    def test_a_token_or_user_agent_that_is_not_printable_ascii_is_refused_without_repeating_it(self) -> None:
+        server = Server(lambda path, attempt: (200, {}, page([], None)))
+        self.addCleanup(server.close)
+
+        for bad in ("s3cret\u2019", "s3cret\u00e9", "s3cret\r\nx: y", "s3cret\tx"):
+            with self.subTest(token=bad):
+                with self.assertRaises(ConfigurationError) as refused:
+                    Client(bad, base_url=server.url)
+                self.assertNotIn("s3cret", repr(refused.exception))
+
+                with self.assertRaises(TradersPostError) as refused_provided:
+                    Client(token_provider=lambda text=bad: text, base_url=server.url).strategies.list()
+                self.assertNotIn("s3cret", repr(refused_provided.exception))
+
+            with self.subTest(user_agent=bad), self.assertRaises(ConfigurationError):
+                Client("t0ken", base_url=server.url, user_agent=bad)
+
+        self.assertEqual([], server.seen)
+
+
+class UnopenedConnectionTest(unittest.TestCase):
+    """A connection that does not open in time sent nothing: the write is safe to repeat."""
+
+    def test_a_write_whose_tls_handshake_never_ends_is_not_an_unknown_outcome(self) -> None:
+        listener = socket.socket()  # accepts the TCP connection from its backlog and never answers the handshake
+        self.addCleanup(listener.close)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(8)
+        url = f"https://127.0.0.1:{listener.getsockname()[1]}"
+        order = "00000000-0000-0000-0000-000000000001"
+
+        def send_sync() -> None:
+            Client("t0ken", base_url=url, timeout=0.3).strategies.enable(order)
+
+        async def send_async() -> None:
+            async with AsyncClient("t0ken", base_url=url, timeout=0.3) as client:
+                await client.strategies.enable(order)
+
+        calls = {"sync": send_sync}
+
+        if importlib.util.find_spec("httpx"):
+            calls["async"] = lambda: asyncio.run(send_async())
+
+        for name, call in calls.items():
+            with self.subTest(client=name), self.assertRaises(APITimeoutError) as caught:
+                call()
+
+            self.assertEqual((False, True), (caught.exception.outcome_unknown, caught.exception.retryable), name)
+
+
+class SecretsTest(unittest.TestCase):
+    def test_the_secrets_of_a_model_are_masked_where_it_is_printed(self) -> None:
+        webhook = WebhookUrl(webhook_id="00000000-0000-0000-0000-000000000001", url="https://webhooks.test/s3cret")
+        endpoint = StreamingEndpoint(url="wss://gateway.test/stream/market", ticket="s3cret", expires_at="2026-01-02T15:04:06Z")
+        session = StreamingEndpoints(market=endpoint, trading=None)
+
+        for model in (webhook, endpoint, session):
+            for printed in (repr(model), str(model), model.to_str(), f"{[model]}"):
+                self.assertNotIn("s3cret", printed)
+                self.assertIn("**********", printed)
+
+        self.assertIn("s3cret", webhook.to_json())
+        self.assertEqual("s3cret", endpoint.to_dict()["ticket"])
+
+
+class AuditTest(ClientTest.__bases__[0]):
+    """What a callback, a header, a printed client and a body of two encodings do."""
+
+    serve = ClientTest.serve
+    client = ClientTest.client
+
+    def test_an_on_response_that_raises_after_a_write_is_an_error_with_the_key_and_an_unknown_outcome(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {}, {}))
+        client = self.client(server)
+
+        def fail(info: Any) -> None:
+            raise RuntimeError("boom")
+
+        with self.assertRaises(TradersPostError) as raised:
+            client.strategies.delete(ORDER_ID, on_response=fail)
+
+        error: Any = raised.exception
+        self.assertTrue(error.outcome_unknown)
+        self.assertFalse(error.retryable)
+        self.assertEqual(server.seen[0]["key"], error.idempotency_key)
+        self.assertIsInstance(error.__cause__, RuntimeError)
+
+        with self.assertRaisesRegex(RuntimeError, "boom"):  # a read changed nothing: what the callback raised is what you get
+            client.strategies.get(ORDER_ID, on_response=fail)
+
+    def test_an_on_response_that_raises_after_a_write_keeps_what_the_answer_said(self) -> None:
+        problem = {"type": "about:blank", "title": "Refused", "status": 422, "code": "validation_failed", "detail": "no"}
+        answers = [(422, {"X-Request-Id": "req_123", "Retry-After": "7", "Content-Type": "application/problem+json"}, problem),
+                   (200, {"X-Request-Id": "req_200", "Retry-After": "3"}, {})]
+        server = self.serve(lambda path, attempt: answers[attempt - 1])
+        client = self.client(server)
+
+        def fail(info: Any) -> None:
+            raise RuntimeError("boom")
+
+        with self.assertRaises(ValidationFailedError) as refused:
+            client.strategies.delete(ORDER_ID, on_response=fail)
+
+        error = refused.exception
+        self.assertEqual(("validation_failed", "req_123", 7.0, False), (error.code, error.request_id, error.retry_after, error.outcome_unknown))
+        self.assertEqual("req_123", error.headers["x-request-id"])
+        self.assertIsNotNone(error.problem)
+        self.assertEqual(server.seen[0]["key"], error.idempotency_key)
+        self.assertIsInstance(error.__cause__, RuntimeError)
+
+        with self.assertRaises(ApiError) as applied:
+            client.strategies.delete(ORDER_ID, on_response=fail)
+
+        self.assertEqual(("req_200", 3.0, True), (applied.exception.request_id, applied.exception.retry_after, applied.exception.outcome_unknown))
+        self.assertEqual("req_200", applied.exception.headers["x-request-id"])
+
+    def test_a_header_that_cannot_be_sent_is_refused_before_anything_is(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {}, page([], None)))
+        client = self.client(server)
+
+        for headers in ({"X Trace": "a"}, {"": "a"}, {"X-Tr\u00e9": "a"}, {"X-Trace:": "a"}, {"X-Trace": "a\r\nb"}, {"X-Trace": "\u2019"}):
+            with self.assertRaises(InvalidArgumentError, msg=repr(headers)):
+                client.strategies.list(headers=headers)
+
+        self.assertEqual([], server.seen)
+
+    def test_an_answer_that_names_identity_beside_gzip_is_read(self) -> None:
+        body = gzip.compress(json.dumps(page([ORDER_ID], None)).encode())
+        server = self.serve(lambda path, attempt: (200, {"Content-Encoding": "identity, gzip"}, Raw(body)))
+
+        self.assertEqual([ORDER_ID], [item.id for item in self.client(server).strategies.list().data])
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SecretAnswerTest(unittest.TestCase):
+    """An operation whose answer holds a secret keeps no 2xx body on any error, and chains nothing that holds it."""
+
+    serve = ClientTest.serve
+    client = ClientTest.client
+    MARKER = "s3cret-marker"
+
+    def assert_left_out(self, error: BaseException) -> None:
+        self.assertIsNone(getattr(error, "body", None))
+        self.assertIsNone(error.__cause__)
+        self.assertIsNone(error.__context__)
+        self.assertNotIn(self.MARKER, "".join(traceback.format_exception(type(error), error, error.__traceback__)))
+        self.assertIn("body is left out", str(error))
+
+    def test_an_answer_that_cannot_be_read(self) -> None:
+        answers = [(200, {"url": {"nested": self.MARKER}}), (201, {"endpoints": self.MARKER}), (200, {"dry_run": False, "result": {"url": [self.MARKER]}})]
+        server = self.serve(lambda path, attempt: (answers[attempt - 1][0], {"X-Request-Id": "req_9"}, answers[attempt - 1][1]))
+        client = self.client(server)
+
+        for call in (lambda: client.strategies.get_webhook(ORDER_ID), lambda: client.streaming.open(), lambda: client.strategies.rotate_webhook(ORDER_ID)):
+            with self.assertRaises(ApiError) as raised:
+                call()
+
+            self.assertEqual("req_9", raised.exception.request_id)
+            self.assert_left_out(raised.exception)
+
+    def test_a_replayed_rotation(self) -> None:
+        answer = {"dry_run": False, "result": {"url": None, "replayed": True, "note": self.MARKER}}
+        server = self.serve(lambda path, attempt: (200, {}, answer))
+
+        with self.assertRaises(ApiError) as raised:
+            self.client(server).strategies.rotate_webhook(ORDER_ID, idempotency_key="k1")
+
+        self.assertEqual("secret_not_replayed", raised.exception.code)
+        self.assert_left_out(raised.exception)
+
+    def test_any_other_operation_keeps_the_body_and_its_message_does_not_repeat_it(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {}, {"data": self.MARKER}))
+
+        with self.assertRaises(ApiError) as raised:
+            self.client(server).strategies.list()
+
+        self.assertIn(self.MARKER, raised.exception.body or "")
+        self.assertNotIn(self.MARKER, str(raised.exception))
+
+
+class CallersClientTest(unittest.TestCase):
+    """A write whose HTTP client fails before an answer may have been applied, whatever the client raises."""
+
+    serve = ClientTest.serve
+    client = ClientTest.client
+
+    class Pool:
+        def __init__(self, error: BaseException) -> None:
+            self.error = error
+
+        def request(self, *args: Any, **options: Any) -> Any:
+            raise self.error
+
+    def failing(self, error: BaseException) -> Client:
+        return Client("t0ken", base_url="https://api.invalid", http_client=self.Pool(error))  # type: ignore[arg-type]
+
+    def assert_unknown(self, error: BaseException, raised: BaseException) -> None:
+        self.assertIsInstance(error, APIConnectionError)
+        self.assertEqual((False, True, "k1"), (error.retryable, error.outcome_unknown, error.idempotency_key))  # type: ignore[attr-defined]
+        self.assertIsNone(error.__cause__)
+        printed = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        self.assertNotIn("s3cret", printed)
+        self.assertIn(type(raised).__name__, str(error))
+
+    def test_a_write_is_of_unknown_outcome_whatever_the_client_raises(self) -> None:
+        for raised in (RuntimeError("s3cret"), InvalidArgumentError("s3cret"), TradersPostError("s3cret"), KeyError("s3cret")):
+            with self.subTest(raised=type(raised).__name__):
+                with self.assertRaises(TradersPostError) as caught:
+                    self.failing(raised).strategies.rotate_webhook(ORDER_ID, idempotency_key="k1")
+
+                self.assert_unknown(caught.exception, raised)
+
+    def test_reads_and_previews_raise_what_the_client_raised_and_fatal_errors_stay(self) -> None:
+        error = RuntimeError("boom")
+
+        for call in (lambda c: c.strategies.list(), lambda c: c.strategies.preview_rotate_webhook(ORDER_ID)):
+            with self.assertRaises(RuntimeError) as caught:
+                call(self.failing(error))
+
+            self.assertIs(error, caught.exception)
+
+        with self.assertRaises(MemoryError):
+            self.failing(MemoryError()).strategies.rotate_webhook(ORDER_ID)
+
+    def test_a_connection_your_client_could_not_open_is_not_called_unsent(self) -> None:
+        # A client of yours may have retried: the last attempt opening nothing says nothing about the ones before it.
+        for raised in (NewConnectionError(None, "refused"), ConnectTimeoutError("s3cret"), MaxRetryError(None, "/", NewConnectionError(None, "refused"))):  # type: ignore[arg-type]
+            with self.subTest(raised=type(raised).__name__):
+                with self.assertRaises((APIConnectionError, APITimeoutError)) as caught:
+                    self.failing(raised).strategies.rotate_webhook(ORDER_ID, idempotency_key="k1")
+
+                error = caught.exception
+                self.assertEqual((False, True, "k1"), (error.retryable, error.outcome_unknown, error.idempotency_key))
+
+                with self.assertRaises((APIConnectionError, APITimeoutError)) as read:
+                    self.failing(raised).strategies.list()
+
+                self.assertEqual((True, False), (read.exception.retryable, read.exception.outcome_unknown))
+
+        if not importlib.util.find_spec("httpx"):
+            return
+
+        import httpx
+
+        def handle(request: Any) -> Any:
+            raise httpx.ConnectError("refused")
+
+        async def call() -> None:
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as http:
+                async with AsyncClient("t0ken", base_url="https://api.invalid", http_client=http) as client:
+                    await client.strategies.rotate_webhook(ORDER_ID, idempotency_key="k1")
+
+        with self.assertRaises(APIConnectionError) as caught:
+            asyncio.run(call())
+
+        self.assertEqual((False, True), (caught.exception.retryable, caught.exception.outcome_unknown))
+
+    def test_what_cannot_be_serialized_is_not_sent(self) -> None:
+        client = self.failing(RuntimeError("never reached"))
+
+        with self.assertRaises(TypeError):
+            client._api_client.call_api("POST", "https://api.invalid/v1/strategies", {"Content-Type": "application/json"}, {"a": object()})
+
+    def test_the_asynchronous_client(self) -> None:
+        if not importlib.util.find_spec("httpx"):
+            self.skipTest("httpx")
+
+        import httpx
+
+        for raised in (RuntimeError("s3cret"), TradersPostError("s3cret")):
+            def handle(request: Any, raised: Exception = raised) -> Any:
+                raise raised
+
+            async def call() -> None:
+                async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as http:
+                    async with AsyncClient("t0ken", base_url="https://api.invalid", http_client=http) as client:
+                        await client.strategies.rotate_webhook(ORDER_ID, idempotency_key="k1")
+
+            with self.assertRaises(TradersPostError) as caught:
+                asyncio.run(call())
+
+            self.assert_unknown(caught.exception, raised)
+
+    def test_a_rotation_without_a_url_is_never_a_success(self) -> None:
+        bodies = [{"dry_run": False, "result": {}}, {"dry_run": False, "result": {"url": None}}, {"dry_run": False, "result": {"url": ""}},
+                  {"dry_run": False, "result": None}, {"result": {"url": "", "replayed": False}}]
+        server = self.serve(lambda path, attempt: (200, {}, bodies[attempt - 1]))
+
+        for body in bodies:
+            with self.subTest(body=body), self.assertRaises(ApiError) as caught:
+                self.client(server).strategies.rotate_webhook(ORDER_ID)
+
+            error = caught.exception
+            self.assertEqual(("secret_not_replayed", False, False), (error.code, error.retryable, error.outcome_unknown))
+            self.assertNotIn("already", error.message)
+            self.assertIn("get_webhook", error.message)
+
+    def test_a_replayed_header_says_the_rotation_was_applied(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {"Idempotent-Replayed": "true"}, {"dry_run": False, "result": {}}))
+
+        with self.assertRaises(ApiError) as caught:
+            self.client(server).strategies.rotate_webhook(ORDER_ID)
+
+        self.assertIn("already rotated", caught.exception.message)
+
+    def test_a_callback_error_of_a_secret_operation_is_not_kept(self) -> None:
+        answers = [(200, {"dry_run": False, "result": {"url": "https://hooks.invalid/x"}}), (422, {"title": "refused"})]
+        server = self.serve(lambda path, attempt: (answers[attempt - 1][0], {}, answers[attempt - 1][1]))
+
+        def callback(info: Any) -> None:
+            raise LookupError("s3cret")
+
+        for _ in answers:
+            with self.assertRaises(ApiError) as caught:
+                self.client(server).strategies.rotate_webhook(ORDER_ID, on_response=callback)
+
+            error = caught.exception
+            self.assertIn("LookupError", str(error))
+            self.assertIsNone(error.__cause__)
+            self.assertIsNone(error.__context__)
+            self.assertNotIn("s3cret", "".join(traceback.format_exception(type(error), error, error.__traceback__)))
+
+
+class ListFilterTest(unittest.TestCase):
+    """A filter that names nothing is refused before it is sent: the API answers 422 to one."""
+
+    serve = ClientTest.serve
+    client = ClientTest.client
+
+    def test_a_filter_that_names_nothing_is_refused_before_anything_is_sent(self) -> None:
+        server = self.serve(lambda path, attempt: (200, {}, {}))
+        client = self.client(server)
+
+        for value in ("", " , ", [], ["AAPL", ""], [","], b"AAPL", [b"AAPL"], 5):
+            for call in (lambda bad=value: client.orders.cancel_all(ORDER_ID, symbols=bad), lambda bad=value: client.positions.close_all(ORDER_ID, symbols=bad),
+                         lambda bad=value: client.positions.close_all(ORDER_ID, asset_classes=bad), lambda bad=value: client.orders.list(ORDER_ID, symbols=bad)):
+                with self.subTest(value=value), self.assertRaises(InvalidArgumentError):
+                    call()
+
+        self.assertEqual([], server.seen)
+
+    def test_oauth_takes_one_string_as_one_value(self) -> None:
+        oauth = OAuth(OAuthConfig(client_id="app"))
+        url = oauth.new_authorization_request("https://app.invalid/cb", scopes="read:trading").url
+        self.assertIn("scope=read%3Atrading&", url + "&")
+
+        body = oauth._register_request("x", "https://app.invalid/cb", "none")[3]
+        self.assertEqual(["https://app.invalid/cb"], json.loads(body or b"{}")["redirect_uris"])
+        refresh = oauth._refresh_request("r", "read:trading", None)[3]
+        self.assertIn(b"scope=read%3Atrading", refresh or b"")
+
+
+class PartialInputTest(unittest.TestCase):
+    """A model read from JSON sends what the JSON held: an absent member is not sent, and a null one is sent as null."""
+
+    def test_only_the_members_present_are_sent(self) -> None:
+        for model in (UpdateStrategyInput, UpdateSubscriptionInput, UpdateTradeInput, ModifyOrderInput):
+            nullable = next(name for name, field in model.model_fields.items() if type(None) in typing.get_args(field.annotation))
+
+            for build in (model.from_dict, lambda data, kind=model: kind.from_json(json.dumps(data)), model.model_validate,
+                          lambda data, kind=model: kind.model_validate_json(json.dumps(data)), lambda data, kind=model: kind(**data)):
+                with self.subTest(model=model.__name__, field=nullable):
+                    self.assertEqual({}, build({}).to_dict())  # type: ignore[union-attr]
+                    self.assertEqual({nullable: None}, build({nullable: None}).to_dict())  # type: ignore[union-attr]
+
+    def test_json_of_a_partial_change_holds_that_change_alone(self) -> None:
+        model = UpdateStrategyInput.from_dict({"name": "x"})
+
+        self.assertEqual({"name": "x"}, model.to_dict())  # type: ignore[union-attr]
+        self.assertEqual('{"name": "x"}', model.to_json())  # type: ignore[union-attr]

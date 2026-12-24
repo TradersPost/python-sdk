@@ -25,8 +25,9 @@ from traderspost._generated.models.locked_connection import LockedConnection
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class LockResult(BaseModel):
+class LockResult(Model):
     """
     What an entry lock did. A lock is never shortened or removed early: what is already locked at least as long is `unchanged`, with the end of the lock that holds it. An id that does not exist or belongs to another account (the two look alike) is listed in `not_found`, and the others are locked; the call is a 404 only when none of the ids exists.
     """ # noqa: E501
@@ -47,7 +48,7 @@ class LockResult(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -105,6 +106,11 @@ class LockResult(BaseModel):
             "unchanged": [LockedConnection.from_dict(_item) for _item in obj["unchanged"]] if obj.get("unchanged") is not None else None,
             "not_found": obj.get("not_found")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

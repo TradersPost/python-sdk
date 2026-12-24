@@ -23,8 +23,9 @@ from typing import Any, ClassVar, Dict, List
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class StreamingLimits(BaseModel):
+class StreamingLimits(Model):
     """
     What the streaming connections may do. The same numbers arrive in the `hello` message of each endpoint.
     """ # noqa: E501
@@ -45,7 +46,7 @@ class StreamingLimits(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -91,6 +92,11 @@ class StreamingLimits(BaseModel):
             "max_symbols": obj.get("max_symbols"),
             "max_message_bytes": obj.get("max_message_bytes")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

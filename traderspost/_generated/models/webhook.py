@@ -25,8 +25,9 @@ from traderspost._generated.models.asset_class import AssetClass
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class Webhook(BaseModel):
+class Webhook(Model):
     """
     A strategy's webhook. The address signals are sent to is a secret and is never part of it: read it with `GET /v1/strategies/{id}/webhook`, which needs the `write:config` scope. `allowed_sender` is `any` when senders are not limited.
     """ # noqa: E501
@@ -53,7 +54,7 @@ class Webhook(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -105,6 +106,11 @@ class Webhook(BaseModel):
             "created_at": obj.get("created_at"),
             "updated_at": obj.get("updated_at")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

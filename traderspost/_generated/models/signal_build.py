@@ -25,8 +25,9 @@ from traderspost._generated.models.signal_payload import SignalPayload
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class SignalBuild(BaseModel):
+class SignalBuild(Model):
     """
     A signal payload as TradersPost reads it, and the text to paste into an alert.
     """ # noqa: E501
@@ -47,7 +48,7 @@ class SignalBuild(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -102,6 +103,11 @@ class SignalBuild(BaseModel):
             "valid": obj.get("valid"),
             "errors": [SignalError.from_dict(_item) for _item in obj["errors"]] if obj.get("errors") is not None else None
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

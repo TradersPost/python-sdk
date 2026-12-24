@@ -25,8 +25,9 @@ from traderspost._generated.models.write_status import WriteStatus
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class OrderModified(BaseModel):
+class OrderModified(Model):
     """
     What changing an open order answered: the order as it was sent, and what the planner warned about. A broker that answers a modify with a new order id (see `modify_returns_new_order_id` of its capabilities) makes `order_id` differ from `previous_order_id`, and later reads and cancels use the new one.
     """ # noqa: E501
@@ -49,7 +50,7 @@ class OrderModified(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -100,6 +101,11 @@ class OrderModified(BaseModel):
             "order": Order.from_dict(obj["order"]) if obj.get("order") is not None else None,
             "warnings": obj.get("warnings")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

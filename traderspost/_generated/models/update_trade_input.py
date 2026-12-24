@@ -47,8 +47,9 @@ from traderspost._generated.models.trading_window_input import TradingWindowInpu
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class UpdateTradeInput(BaseModel):
+class UpdateTradeInput(Model):
     """
     Changes a new manual trade before it is approved. Only what is sent changes.
     """ # noqa: E501
@@ -382,7 +383,7 @@ class UpdateTradeInput(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -802,6 +803,11 @@ class UpdateTradeInput(BaseModel):
             "connection_account_id": obj.get("connection_account_id"),
             "mode": obj.get("mode")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

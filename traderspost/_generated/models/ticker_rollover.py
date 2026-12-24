@@ -24,8 +24,9 @@ from traderspost._generated.models.ticker_rollover_log import TickerRolloverLog
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class TickerRollover(BaseModel):
+class TickerRollover(Model):
     """
     A ticker a subscription trades, compared to the platform's front and next month for a futures contract.
     """ # noqa: E501
@@ -48,7 +49,7 @@ class TickerRollover(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -117,6 +118,11 @@ class TickerRollover(BaseModel):
             "recent_rollovers": [TickerRolloverLog.from_dict(_item) for _item in obj["recent_rollovers"]] if obj.get("recent_rollovers") is not None else None,
             "recommendation": obj.get("recommendation")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

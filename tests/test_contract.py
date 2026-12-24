@@ -7,7 +7,7 @@ import os
 import socket
 import unittest
 import urllib.request
-from typing import Any
+from typing import Any, List
 from unittest import mock as unittest_mock
 from uuid import UUID
 
@@ -40,10 +40,15 @@ def scenario(suffix: str) -> UUID:
     return UUID("00000000-0000-0000-0000-" + suffix.rjust(12, "0"))
 
 
+HELD: List[socket.socket] = []  # bound and not listening: a connection is refused, and nobody else is given the port
+
+
 def closed_port() -> str:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return f"http://127.0.0.1:{probe.getsockname()[1]}"
+    probe = socket.socket()
+    probe.bind(("127.0.0.1", 0))
+    HELD.append(probe)
+
+    return f"http://127.0.0.1:{probe.getsockname()[1]}"
 
 
 def mock(path: str) -> Any:
@@ -300,7 +305,7 @@ class ContractTest(unittest.TestCase):
         with self.assertRaises(APIConnectionError) as raised:
             client.account.get()
 
-        self.assertTrue(str(raised.exception).startswith("Could not reach 127.0.0.1:"), str(raised.exception))
+        self.assertTrue(str(raised.exception).startswith("No whole answer from 127.0.0.1:"), str(raised.exception))
         self.assertNotIn(TOKEN, str(raised.exception))
 
     def test_a_new_enum_value_from_the_server_is_kept(self) -> None:

@@ -24,8 +24,9 @@ from typing import Any, ClassVar, Dict, List
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class StreamingEndpoint(BaseModel):
+class StreamingEndpoint(Model):
     """
     One of the streaming API's endpoints, as a session opens it: where it is and the ticket to open it with. The ticket is valid for 60 seconds and once, and carries only this endpoint's permission, so it is accepted nowhere else. Send it as `Authorization: Bearer <ticket>` on the WebSocket upgrade, or, from a browser, as the subprotocol `ticket.<ticket>` next to `subprotocol`. Never put it in the URL.
     """ # noqa: E501
@@ -45,7 +46,7 @@ class StreamingEndpoint(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -90,6 +91,11 @@ class StreamingEndpoint(BaseModel):
             "ticket": obj.get("ticket"),
             "expires_at": obj.get("expires_at")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

@@ -112,4 +112,3 @@ answer carries `Cache-Control: no-store` and `Pragma: no-cache`; `/oauth/registe
 `http` for `localhost`, `127.0.0.1` and `[::1]` only, or a private-use scheme with a dot and a path; no userinfo, fragment or browser
 scheme), at most 20 URIs and a `client_name` of at most 100 bytes, and answers a body that is not a JSON object with
 `invalid_client_metadata`. A request the mock cannot answer is a `500` for that request and never stops the server.
-`sh selftest.sh http://127.0.0.1:8089` probes each of these rules against a running mock.

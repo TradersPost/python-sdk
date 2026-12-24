@@ -6,6 +6,7 @@ import inspect
 import subprocess
 import sys
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict
 
 from test_client import Server, closed_port
@@ -150,11 +151,16 @@ class EnumArgumentsTest(unittest.TestCase):
         asyncio.run(run())
 
     def test_the_result_does_not_depend_on_what_was_built_first(self) -> None:
-        for name, run in RUNS.items():
-            with self.subTest(name):
-                code = ORDERED.format(order=repr(_order()), run=run)
-                result = subprocess.run([sys.executable, "-W", "error", "-c", code], capture_output=True, text=True, check=False)
+        def fresh(run: str) -> "subprocess.CompletedProcess[str]":
+            code = ORDERED.format(order=repr(_order()), run=run)
 
+            return subprocess.run([sys.executable, "-W", "error", "-c", code], capture_output=True, text=True, check=False)
+
+        with ThreadPoolExecutor(len(RUNS)) as interpreters:  # each is a process of its own: they share nothing
+            results = dict(zip(RUNS, interpreters.map(fresh, RUNS.values()), strict=True))
+
+        for name, result in results.items():
+            with self.subTest(name):
                 self.assertEqual("ok", result.stdout.strip(), result.stderr)
 
 

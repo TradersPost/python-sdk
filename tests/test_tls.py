@@ -323,7 +323,7 @@ class TlsFailureAfterSendingTest(unittest.TestCase):
     def fail_a_write(self) -> APIConnectionError:
         url = f"https://127.0.0.1:{self.listener.getsockname()[1]}"
 
-        with Client("t0ken", base_url=url, ca_bundle=str(self.authority.ca_file), timeout=5) as client:
+        with Client("t0ken", base_url=url, ca_bundle=str(self.authority.ca_file), timeout=60) as client:
             with self.assertRaises(APIConnectionError) as caught:
                 client.orders.cancel_all("00000000-0000-4000-8000-000000000000")
 
@@ -339,6 +339,70 @@ class TlsFailureAfterSendingTest(unittest.TestCase):
         error = self.fail_a_write()
 
         self.assertEqual((False, True), (error.retryable, error.outcome_unknown))
+
+
+
+def another() -> ssl.SSLCertVerificationError:
+    error = ssl.SSLCertVerificationError("another client's")
+    error.verify_message = "self signed certificate"
+
+    return error
+
+
+@unittest.skipUnless(OPENSSL, "needs the openssl command line")
+class AnotherErrorsCertificateTest(unittest.IsolatedAsyncioTestCase):
+    """An order placed while another certificate error is being handled: only what happened to the order itself says whether it was sent."""
+
+    def setUp(self) -> None:
+        self.authority = Authority()
+        self.addCleanup(self.authority.close)
+        self.requests: List[bytes] = []
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(4)
+        self.addCleanup(listener.close)
+        self.url = f"https://127.0.0.1:{listener.getsockname()[1]}"
+        context = self.authority.server_context()
+
+        def serve() -> None:
+            while True:
+                try:
+                    connection, _ = listener.accept()
+                except OSError:
+                    return
+
+                with context.wrap_socket(connection, server_side=True) as tls_socket:
+                    self.requests.append(tls_socket.recv(65536))
+                    socket.socket.send(tls_socket, b"not a TLS record " * 8)  # past the TLS layer: the answer cannot be read
+
+        threading.Thread(target=serve, daemon=True).start()
+
+    def assert_unknown(self, error: APIConnectionError) -> None:
+        self.assertTrue(self.requests, "the order reached the server")
+        self.assertEqual((False, True), (error.retryable, error.outcome_unknown))
+        self.assertNotIn("not trusted", str(error))
+
+    def test_the_synchronous_client(self) -> None:
+        client = Client("t0ken", base_url=self.url, ca_bundle=str(self.authority.ca_file))
+
+        try:
+            raise another()
+        except ssl.SSLCertVerificationError:
+            with self.assertRaises(APIConnectionError) as raised:
+                client.strategies.enable("00000000-0000-0000-0000-000000000001")
+
+        self.assert_unknown(raised.exception)
+
+    @unittest.skipUnless(HTTPX, "httpx is not installed")
+    async def test_the_asynchronous_client(self) -> None:
+        async with AsyncClient("t0ken", base_url=self.url, ca_bundle=str(self.authority.ca_file)) as client:
+            try:
+                raise another()
+            except ssl.SSLCertVerificationError:
+                with self.assertRaises(APIConnectionError) as raised:
+                    await client.strategies.enable("00000000-0000-0000-0000-000000000001")
+
+        self.assert_unknown(raised.exception)
 
 
 if __name__ == "__main__":

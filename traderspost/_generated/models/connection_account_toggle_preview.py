@@ -25,8 +25,9 @@ from traderspost._generated.models.connection_account_toggle_change import Conne
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class ConnectionAccountTogglePreview(BaseModel):
+class ConnectionAccountTogglePreview(Model):
     """
     What an enable or disable of connection accounts would do: the ones it would change, the ones that exist and are already in that state, and the ids that are not on the account.
     """ # noqa: E501
@@ -46,7 +47,7 @@ class ConnectionAccountTogglePreview(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -103,6 +104,11 @@ class ConnectionAccountTogglePreview(BaseModel):
             "unchanged": [ConnectionAccountReference.from_dict(_item) for _item in obj["unchanged"]] if obj.get("unchanged") is not None else None,
             "not_found": obj.get("not_found")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 

@@ -29,8 +29,9 @@ from traderspost._generated.models.quantity_setting import QuantitySetting
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
+from traderspost._secrets import Model
 
-class LiveReadiness(BaseModel):
+class LiveReadiness(Model):
     """
     The checklist before a subscription goes live: sizing, asset support, market hours and the connection it would trade through. It changes nothing. `ready` is false when anything blocks it, a disabled subscription included.
     """ # noqa: E501
@@ -57,7 +58,7 @@ class LiveReadiness(BaseModel):
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
-        return pprint.pformat(self.model_dump(by_alias=True))
+        return str(self)  # masks the secrets (see _secrets.py)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
@@ -142,6 +143,11 @@ class LiveReadiness(BaseModel):
             "live_account": LiveAccount.from_dict(obj["live_account"]) if obj.get("live_account") is not None else None,
             "next": obj.get("next")
         })
+        # a member the data does not hold is not set: an input read from JSON sends only what the JSON held
+        for _name, _field in cls.model_fields.items():
+            if (_field.alias or _name) not in obj:
+                _obj.__pydantic_fields_set__.discard(_name)
+
         return _obj
 
 
